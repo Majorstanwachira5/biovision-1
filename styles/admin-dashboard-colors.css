@@ -1,0 +1,207 @@
+/* ===================================
+   ADMIN DASHBOARD COLOR PALETTE
+   =================================== */
+
+:root {
+  /* Primary Background Colors */
+  --bg-primary: #FBFAFA;        /* Main dashboard background */
+  --bg-card: #FFFFFF;            /* Card background - pure white */
+  --bg-card-muted: #F8F8F6;     /* Slightly warm card background */
+
+  /* Accent Card Colors (Muted/Pastel) */
+  --accent-pink: #FADADD;        /* Users card - soft peachy pink */
+  --accent-peach: #FFE4DC;       /* Outlets card - warm peach */
+  --accent-blue: #D9E8F5;        /* Products card - soft powder blue */
+  --accent-green-light: #E8F4E8; /* Recent activity card - pale sage green */
+
+  /* Text Colors */
+  --text-primary: #2C2C2C;       /* Main headings - very dark gray */
+  --text-secondary: #666666;     /* Secondary text - medium gray */
+  --text-muted: #999999;         /* Muted text - light gray */
+
+  /* Success/Growth Colors */
+  --success-green: #4CAF50;      /* Growth indicators, buttons */
+  --success-light: #81C784;      /* Lighter success variant */
+
+  /* Chart/Graph Colors */
+  --chart-line: #90C090;         /* Main chart line - muted sage green */
+  --chart-fill: rgba(144, 192, 144, 0.2); /* Chart area fill */
+  --chart-dotted: #A8D5A8;       /* Dotted lines in charts */
+
+  /* Status Indicators */
+  --status-up: #4CAF50;          /* Up arrow - green */
+  --status-down: #EF5350;        /* Down arrow - red */
+
+  /* Border Colors */
+  --border-light: #E8E8E4;       /* Very light borders */
+  --border-card: #F0F0ED;        /* Card borders - subtle */
+
+  /* Interactive Elements */
+  --button-primary: #4A7C4E;     /* Primary button - dark sage green */
+  --button-hover: #3D6641;       /* Button hover state */
+  --icon-gray: #B0B0AC;          /* Icon color */
+}
+
+/* ===================================
+   UTILITY CLASSES
+   =================================== */
+
+/* Background Colors */
+.bg-admin-primary { background-color: var(--bg-primary); }
+.bg-admin-card { background-color: var(--bg-card); }
+.bg-admin-card-muted { background-color: var(--bg-card-muted); }
+
+.bg-accent-pink { background-color: var(--accent-pink); }
+.bg-accent-peach { background-color: var(--accent-peach); }
+.bg-accent-blue { background-color: var(--accent-blue); }
+.bg-accent-green-light { background-color: var(--accent-green-light); }
+
+.bg-success-green { background-color: var(--success-green); }
+.bg-success-light { background-color: var(--success-light); }
+
+.bg-button-primary { background-color: var(--button-primary); }
+.bg-button-hover { background-color: var(--button-hover); }
+
+/* Text Colors */
+.text-admin-primary { color: var(--text-primary); }
+.text-admin-secondary { color: var(--text-secondary); }
+.text-admin-muted { color: var(--text-muted); }
+
+.text-success-green { color: var(--success-green); }
+.text-success-light { color: var(--success-light); }
+
+.text-status-up { color: var(--status-up); }
+.text-status-down { color: var(--status-down); }
+
+.text-icon-gray { color: var(--icon-gray); }
+
+/* Border Colors */
+.border-admin-light { border-color: var(--border-light); }
+.border-admin-card { border-color: var(--border-card); }
+
+/* ===================================
+   COMPONENT CLASSES
+   =================================== */
+
+/* Dashboard Cards */
+.dashboard-card {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-card);
+  color: var(--text-primary);
+}
+
+.dashboard-card-users {
+  background-color: var(--accent-pink);
+  border: 1px solid var(--border-light);
+  color: var(--text-primary);
+}
+
+.dashboard-card-outlets {
+  background-color: var(--accent-peach);
+  border: 1px solid var(--border-light);
+  color: var(--text-primary);
+}
+
+.dashboard-card-products {
+  background-color: var(--accent-blue);
+  border: 1px solid var(--border-light);
+  color: var(--text-primary);
+}
+
+.dashboard-card-activity {
+  background-color: var(--accent-green-light);
+  border: 1px solid var(--border-light);
+  color: var(--text-primary);
+}
+
+/* Buttons */
+.btn-admin-primary {
+  background-color: var(--button-primary);
+  color: var(--bg-card);
+  border: none;
+  transition: background-color 0.2s ease;
+}
+
+.btn-admin-primary:hover {
+  background-color: var(--button-hover);
+}
+
+/* Status Indicators */
+.status-up {
+  color: var(--status-up);
+}
+
+.status-down {
+  color: var(--status-down);
+}
+
+/* Chart Elements */
+.chart-line {
+  stroke: var(--chart-line);
+}
+
+.chart-fill {
+  fill: var(--chart-fill);
+}
+
+.chart-dotted {
+  stroke: var(--chart-dotted);
+  stroke-dasharray: 5,5;
+}
+
+/* ===================================
+   RESPONSIVE DESIGN
+   =================================== */
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    /* Adjust colors for dark mode if needed */
+    --bg-primary: #1a1a1a;
+    --bg-card: #2a2a2a;
+    --text-primary: #ffffff;
+    --text-secondary: #cccccc;
+    --text-muted: #999999;
+    --border-light: #404040;
+    --border-card: #333333;
+  }
+}
+
+/* ===================================
+   ACCESSIBILITY
+   =================================== */
+
+/* Ensure sufficient contrast ratios */
+.high-contrast {
+  --text-primary: #000000;
+  --text-secondary: #333333;
+  --border-light: #666666;
+}
+
+/* Focus states */
+.btn-admin-primary:focus,
+.dashboard-card:focus {
+  outline: 2px solid var(--button-primary);
+  outline-offset: 2px;
+}
+
+/* ===================================
+   ANIMATION SUPPORT
+   =================================== */
+
+.dashboard-card {
+  transition: all 0.2s ease;
+}
+
+.dashboard-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.btn-admin-primary {
+  transition: all 0.2s ease;
+}
+
+.status-up,
+.status-down {
+  transition: color 0.2s ease;
+}

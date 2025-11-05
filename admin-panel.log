@@ -1,0 +1,53 @@
+
+> biovision@0.1.0 dev
+> next dev --turbopack
+
+ ⚠ Port 3000 is in use, using available port 3001 instead.
+   ▲ Next.js 15.3.5 (Turbopack)
+   - Local:        http://localhost:3001
+   - Network:      http://172.16.1.119:3001
+   - Environments: .env.local
+
+ ✓ Starting...
+ ✓ Ready in 1681ms
+ ○ Compiling /_not-found/page ...
+ ✓ Compiled /_not-found/page in 4s
+ OPTIONS /api/events/upcoming/all 404 in 4556ms
+ OPTIONS /api/products?limit=6 404 in 4599ms
+ OPTIONS /api/products?limit=6 404 in 161ms
+ OPTIONS /api/events/upcoming/all 404 in 223ms
+ OPTIONS /api/events/upcoming/all 404 in 305ms
+ OPTIONS /api/products?limit=6 404 in 299ms
+ OPTIONS /api/products?page=1&limit=12 404 in 221ms
+ OPTIONS /api/products?page=1&limit=12 404 in 232ms
+ OPTIONS /api/products/categories/all 404 in 309ms
+ OPTIONS /api/products/categories/all 404 in 327ms
+ OPTIONS /api/events/upcoming/all 404 in 271ms
+ OPTIONS /api/products?limit=6 404 in 276ms
+ OPTIONS /api/events/upcoming/all 404 in 346ms
+ OPTIONS /api/products?limit=6 404 in 350ms
+ OPTIONS /api/products/categories/all 404 in 179ms
+ OPTIONS /api/products?page=1&limit=12 404 in 189ms
+ OPTIONS /api/products?page=1&limit=12 404 in 236ms
+ OPTIONS /api/products/categories/all 404 in 307ms
+ OPTIONS /api/products?page=1&limit=12 404 in 115ms
+ OPTIONS /api/products?page=1&limit=12 404 in 104ms
+ OPTIONS /api/products?page=1&limit=12 404 in 99ms
+ OPTIONS /api/products?page=1&limit=12 404 in 125ms
+ OPTIONS /api/products?page=1&limit=12 404 in 102ms
+ OPTIONS /api/products?limit=6 404 in 124ms
+ OPTIONS /api/events/upcoming/all 404 in 129ms
+ OPTIONS /api/products/categories/all 404 in 152ms
+ OPTIONS /api/products?page=1&limit=12 404 in 421ms
+ OPTIONS /api/products/categories/all 404 in 424ms
+ OPTIONS /api/products?page=1&limit=12 404 in 438ms
+ OPTIONS /api/products?page=1&limit=12 404 in 314ms
+ OPTIONS /api/products/categories/all 404 in 384ms
+ OPTIONS /api/products?page=1&limit=12 404 in 538ms
+ OPTIONS /api/products/categories/all 404 in 552ms
+ OPTIONS /api/products?page=2&limit=12 404 in 188ms
+ OPTIONS /api/products?page=3&limit=12 404 in 243ms
+ OPTIONS /api/products?page=4&limit=12 404 in 150ms
+ OPTIONS /api/products?limit=6 404 in 225ms
+ OPTIONS /api/events/upcoming/all 404 in 319ms
+[?25h

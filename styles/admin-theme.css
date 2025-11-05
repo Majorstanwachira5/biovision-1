@@ -1,0 +1,528 @@
+/* Admin Theme Variables - Updated with New Color Palette */
+:root {
+  /* Primary Background Colors */
+  --admin-primary: #4A7C4E; /* Primary button - dark sage green */
+  --admin-primary-hover: #3D6641; /* Button hover state */
+  --admin-primary-light: #4CAF50; /* Growth indicators, buttons */
+  --admin-secondary: #FBFAFA; /* Main dashboard background */
+  --admin-background: #FBFAFA; /* Main dashboard background */
+  
+  /* Text Colors */
+  --admin-text-primary: #2C2C2C; /* Main headings - very dark gray */
+  --admin-text-secondary: #666666; /* Secondary text - medium gray */
+  --admin-text-muted: #999999; /* Muted text - light gray */
+  
+  /* Surface Colors */
+  --admin-surface: #FFFFFF; /* Card background - pure white */
+  --admin-surface-hover: #F8F8F6; /* Slightly warm card background */
+  --admin-border: #E8E8E4; /* Very light borders */
+  --admin-border-light: #F0F0ED; /* Card borders - subtle */
+  
+  /* Status Colors */
+  --admin-success: #4CAF50; /* Growth indicators, buttons */
+  --admin-success-light: #E8F4E8; /* Recent activity card - pale sage green */
+  --admin-warning: #F59E0B;
+  --admin-warning-light: #FFFBEB;
+  --admin-error: #EF5350; /* Down arrow - red */
+  --admin-error-light: #FEF2F2;
+  --admin-info: #3B82F6;
+  --admin-info-light: #D9E8F5; /* Products card - soft powder blue */
+  
+  /* Spacing */
+  --admin-spacing-xs: 4px;
+  --admin-spacing-sm: 8px;
+  --admin-spacing-md: 16px;
+  --admin-spacing-lg: 24px;
+  --admin-spacing-xl: 32px;
+  --admin-spacing-2xl: 48px;
+  
+  /* Border Radius */
+  --admin-radius-sm: 4px;
+  --admin-radius-md: 8px;
+  --admin-radius-lg: 12px;
+  --admin-radius-xl: 16px;
+  
+  /* Shadows */
+  --admin-shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  --admin-shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+  --admin-shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+}
+
+/* Base Admin Container */
+.admin-container {
+  @apply flex flex-col items-start p-6 min-h-screen w-full max-w-[1277px] mx-auto;
+  background-color: var(--admin-background); /* #F5F5F0 - Main creamy/warm off-white */
+  gap: 2rem; /* 32px - equivalent to gap-8 */
+}
+
+@media (min-width: 640px) {
+  .admin-container {
+    @apply p-8;
+  }
+}
+
+/* Admin Header */
+.admin-header {
+  color: var(--admin-text-primary); /* #2C2C2C - Main headings */
+}
+
+.admin-header h1 {
+  @apply text-2xl sm:text-3xl lg:text-[32px] font-bold tracking-[-0.96px];
+  color: var(--admin-text-primary);
+}
+
+.admin-header p {
+  @apply text-lg sm:text-xl font-normal mt-2.5;
+  color: var(--admin-text-secondary);
+}
+
+/* Admin Cards */
+.admin-card {
+  background-color: var(--admin-surface); /* #FFFFFF - Card background */
+  border: 1px solid var(--admin-border-light); /* #F0F0ED - Card borders */
+  @apply rounded-2xl shadow-sm p-6 mb-6;
+}
+
+.admin-card-header {
+  @apply pb-4 border-b border-gray-100 mb-4;
+}
+
+.admin-card-title {
+  @apply text-lg font-semibold;
+  color: var(--admin-text-primary);
+}
+
+.admin-card-description {
+  @apply text-sm mt-1;
+  color: var(--admin-text-secondary);
+}
+
+/* Admin Stats Cards */
+.admin-stats-card {
+  @apply bg-white rounded-2xl p-6 shadow-sm border-0 mb-4;
+}
+
+/* Admin Stats Cards */
+.admin-stats-grid {
+  @apply grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-[20px] w-full min-w-0;
+}
+
+.admin-stat-card {
+  @apply bg-white rounded-lg p-6 shadow-sm border border-gray-200;
+}
+
+/* Admin Buttons */
+.admin-btn-primary {
+  background-color: var(--admin-primary); /* #4A7C4E - Primary button */
+  @apply text-white font-medium py-2 px-4 rounded-lg transition-colors duration-200;
+}
+
+.admin-btn-primary:hover {
+  background-color: var(--admin-primary-hover); /* #3D6641 - Button hover */
+}
+
+.admin-btn-secondary {
+  @apply bg-white hover:bg-gray-50 text-gray-700 border border-gray-300 font-medium py-2 px-4 rounded-lg transition-colors duration-200;
+}
+
+.admin-btn-success {
+  @apply bg-green-600 hover:bg-green-700 text-white font-medium py-2 px-4 rounded-lg transition-colors duration-200;
+}
+
+.admin-btn-danger {
+  @apply bg-red-600 hover:bg-red-700 text-white font-medium py-2 px-4 rounded-lg transition-colors duration-200;
+}
+
+/* Admin Forms */
+.admin-form-group {
+  @apply space-y-2;
+}
+
+.admin-label {
+  @apply block text-sm font-medium text-gray-700;
+}
+
+.admin-input {
+  @apply w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm focus:ring-1 focus:ring-[#2E7D32] focus:border-[#2E7D32] outline-none transition-colors;
+}
+
+.admin-textarea {
+  @apply w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:ring-2 focus:ring-[#2E7D32] focus:border-[#2E7D32] outline-none resize-vertical;
+}
+
+.admin-select {
+  @apply w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:ring-2 focus:ring-[#2E7D32] focus:border-[#2E7D32] outline-none bg-white;
+}
+
+/* Admin Tables */
+.admin-table {
+  @apply w-full divide-y divide-gray-200 bg-white rounded-lg overflow-hidden shadow-sm border border-gray-200;
+}
+
+.admin-table-header {
+  @apply bg-gray-50;
+}
+
+.admin-table-header th {
+  @apply px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider;
+}
+
+.admin-table-body td {
+  @apply px-6 py-4 whitespace-nowrap text-sm text-gray-900;
+}
+
+.admin-table-row {
+  @apply hover:bg-gray-50 transition-colors duration-150;
+}
+
+/* Admin Badges */
+.admin-badge {
+  @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium;
+}
+
+.admin-badge-success {
+  @apply bg-green-100 text-green-800;
+}
+
+.admin-badge-warning {
+  @apply bg-yellow-100 text-yellow-800;
+}
+
+.admin-badge-error {
+  @apply bg-red-100 text-red-800;
+}
+
+.admin-badge-info {
+  @apply bg-blue-100 text-blue-800;
+}
+
+.admin-badge-neutral {
+  @apply bg-gray-100 text-gray-800;
+}
+
+/* Admin Search */
+.admin-search-container {
+  @apply flex w-full sm:w-[280px] lg:w-[355px] h-[48px] px-[10px] items-center gap-[10px] rounded-[8px] border border-gray-300 bg-white;
+}
+
+.admin-search-input {
+  @apply w-full outline-none text-gray-400 font-helvetica text-[14px] font-normal bg-transparent;
+}
+
+/* Admin Action Button */
+.admin-action-btn {
+  @apply flex hover:cursor-pointer w-[48px] h-[48px] p-[11px_13px] justify-center items-center rounded-full bg-[#2E7D32] flex-shrink-0 hover:bg-[#1B5E20] transition-colors duration-200;
+}
+
+/* Admin Grid Layouts */
+.admin-grid-2 {
+  @apply grid grid-cols-1 md:grid-cols-2 gap-6;
+}
+
+.admin-grid-3 {
+  @apply grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6;
+}
+
+.admin-grid-4 {
+  @apply grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6;
+}
+
+/* Admin Modal */
+.admin-modal-overlay {
+  @apply fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50;
+}
+
+.admin-modal-content {
+  @apply bg-white rounded-lg p-6 max-w-md w-full mx-4 max-h-[90vh] overflow-y-auto;
+}
+
+.admin-modal-header {
+  @apply flex items-center justify-between mb-4 pb-4 border-b border-gray-200;
+}
+
+.admin-modal-title {
+  @apply text-lg font-semibold text-gray-900;
+}
+
+.admin-modal-close {
+  @apply text-gray-400 hover:text-gray-600 transition-colors duration-200;
+}
+
+/* Admin Pagination */
+.admin-pagination {
+  @apply flex items-center justify-between p-4 bg-white border border-gray-200 rounded-lg;
+}
+
+.admin-pagination-info {
+  @apply text-sm text-gray-600;
+}
+
+.admin-pagination-controls {
+  @apply flex items-center gap-2;
+}
+
+/* Utility Classes */
+.admin-section-title {
+  @apply text-[#2C2A29] font-helvetica text-[24px] font-medium leading-[36px] flex items-center;
+}
+
+.admin-flex-between {
+  @apply flex flex-col sm:flex-row justify-between items-start sm:items-center w-full gap-[15px];
+}
+
+.admin-flex-end {
+  @apply flex flex-col sm:flex-row items-start sm:items-center gap-[15px] w-full sm:w-auto;
+}
+
+/* Section Spacing */
+.admin-section {
+  @apply mb-8;
+}
+
+.admin-content-section {
+  @apply mb-6;
+}
+
+/* Modal Z-index Fix */
+.admin-modal-overlay {
+  @apply fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center;
+  z-index: 9999;
+}
+
+.admin-modal-content {
+  @apply bg-white rounded-lg p-6 max-w-md w-full mx-4 max-h-[90vh] overflow-y-auto;
+  z-index: 10000;
+}
+
+/* Action Button Fixed Position */
+.admin-action-btn-fixed {
+  @apply fixed bottom-6 right-6 w-14 h-14 bg-[#2E7D32] hover:bg-[#1B5E20] rounded-full flex items-center justify-center shadow-lg transition-colors duration-200;
+  z-index: 1000;
+}
+
+/* Unified Design System Utilities */
+
+/* Page Layouts */
+.admin-page {
+  @apply min-h-screen bg-[#F8F9FA] w-full;
+}
+
+.admin-page-content {
+  @apply flex flex-col gap-[20px] w-full max-w-[1277px] mx-auto p-4 sm:p-6 lg:p-8;
+}
+
+/* Stats Card Variants - New Admin Dashboard Palette */
+.stats-card-users {
+  background-color: #FADADD; /* Users card - soft peachy pink */
+  color: var(--admin-text-primary);
+  border: 1px solid var(--admin-border-light);
+}
+
+.stats-card-outlets {
+  background-color: #FFE4DC; /* Outlets card - warm peach */
+  color: var(--admin-text-primary);
+  border: 1px solid var(--admin-border-light);
+}
+
+.stats-card-products {
+  background-color: #D9E8F5; /* Products card - soft powder blue */
+  color: var(--admin-text-primary);
+  border: 1px solid var(--admin-border-light);
+}
+
+.stats-card-activity {
+  background-color: #E8F4E8; /* Recent activity card - pale sage green */
+  color: var(--admin-text-primary);
+  border: 1px solid var(--admin-border-light);
+}
+
+/* Legacy card variants for backward compatibility */
+.stats-card-orange {
+  background-color: #FFE4DC; /* Outlets card - warm peach */
+}
+
+.stats-card-red {
+  background-color: #FADADD; /* Users card - soft peachy pink */
+}
+
+.stats-card-blue {
+  background-color: #D9E8F5; /* Products card - soft powder blue */
+}
+
+.stats-card-green {
+  background-color: #E8F4E8; /* Recent activity card - pale sage green */
+}
+
+.stats-card-purple {
+  background-color: #D9E8F5; /* Products card - soft powder blue */
+}
+
+.stats-card-indigo {
+  background-color: #D9E8F5; /* Products card - soft powder blue */
+}
+
+/* Content Sections */
+.admin-content-wrapper {
+  @apply bg-white rounded-[10px] border border-gray-200 shadow-[1px_6px_10px_0px_rgba(0,0,0,0.04)] p-6;
+}
+
+.admin-content-header {
+  @apply flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6 pb-4 border-b border-gray-200;
+}
+
+.admin-content-title {
+  @apply text-[#2C2A29] text-xl font-semibold;
+}
+
+.admin-content-subtitle {
+  @apply text-[#2C2A29]/60 text-sm;
+}
+
+/* Activity Cards */
+.admin-activity-card {
+  @apply flex w-full lg:w-[506px] min-h-[317px] p-6 md:p-8 flex-col justify-center items-start gap-2.5 rounded-[10px] border border-gray-200 bg-[#2E7D32]/10;
+}
+
+.admin-activity-card-header {
+  @apply h-7 self-stretch text-[#2C2A29] text-xl md:text-2xl font-bold leading-7;
+}
+
+.admin-activity-card-time {
+  @apply self-stretch text-[#2C2A29] text-xs font-medium leading-normal opacity-60;
+}
+
+.admin-activity-card-title {
+  @apply self-stretch text-[#2C2A29] text-base md:text-lg font-medium leading-7;
+}
+
+.admin-activity-card-subtitle {
+  @apply self-stretch text-[#2C2A29] text-sm font-normal leading-5 opacity-80;
+}
+
+.admin-activity-card-footer {
+  @apply text-[#2C2A29] text-sm font-normal leading-normal;
+}
+
+.admin-activity-card-button {
+  @apply flex h-9 px-4 py-2.5 justify-center items-center gap-2.5 rounded-[20px] bg-[#2E7D32] whitespace-nowrap hover:opacity-90 transition-opacity;
+}
+
+/* Data Tables */
+.admin-data-table {
+  @apply bg-white rounded-[10px] border border-gray-200 shadow-[1px_6px_10px_0px_rgba(0,0,0,0.04)] overflow-hidden;
+}
+
+.admin-data-table-header {
+  @apply bg-gray-50 border-b border-gray-200;
+}
+
+.admin-data-table-row {
+  @apply border-b border-gray-100 last:border-b-0 hover:bg-gray-50 transition-colors duration-150;
+}
+
+.admin-data-table-cell {
+  @apply px-6 py-4 text-sm text-[#2C2A29];
+}
+
+.admin-data-table-cell-header {
+  @apply px-6 py-3 text-xs font-medium text-[#2C2A29]/70 uppercase tracking-wider;
+}
+
+/* Status Indicators */
+.admin-status-active {
+  @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800;
+}
+
+.admin-status-inactive {
+  @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800;
+}
+
+.admin-status-pending {
+  @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800;
+}
+
+.admin-status-error {
+  @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800;
+}
+
+/* Trend Indicators */
+.admin-trend-up {
+  @apply text-green-600 flex items-center gap-1;
+}
+
+.admin-trend-down {
+  @apply text-red-600 flex items-center gap-1;
+}
+
+.admin-trend-neutral {
+  @apply text-gray-600 flex items-center gap-1;
+}
+
+/* Loading States */
+.admin-loading {
+  @apply animate-pulse;
+}
+
+.admin-loading-card {
+  @apply bg-gray-200 rounded-[10px] h-[136px];
+}
+
+.admin-loading-text {
+  @apply bg-gray-200 rounded h-4 w-3/4;
+}
+
+.admin-loading-text-sm {
+  @apply bg-gray-200 rounded h-3 w-1/2;
+}
+
+/* Empty States */
+.admin-empty-state {
+  @apply flex flex-col items-center justify-center py-12 px-6 text-center;
+}
+
+.admin-empty-state-icon {
+  @apply w-16 h-16 text-gray-300 mb-4;
+}
+
+.admin-empty-state-title {
+  @apply text-lg font-semibold text-[#2C2A29] mb-2;
+}
+
+.admin-empty-state-description {
+  @apply text-sm text-[#2C2A29]/60 max-w-sm;
+}
+
+/* Responsive Utilities */
+@media (max-width: 640px) {
+  .admin-container {
+    @apply p-4 gap-4;
+  }
+  
+  .admin-stats-grid {
+    @apply grid-cols-1 gap-4;
+  }
+  
+  .admin-content-header {
+    @apply flex-col items-start gap-3;
+  }
+  
+  .admin-search-container {
+    @apply w-full;
+  }
+}
+
+/* Print Styles */
+@media print {
+  .admin-page {
+    @apply bg-white;
+  }
+  
+  .admin-action-btn,
+  .admin-action-btn-fixed {
+    @apply hidden;
+  }
+  
+  .admin-search-container {
+    @apply hidden;
+  }
+}

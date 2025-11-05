@@ -1,0 +1,113 @@
+# GitLab CI/CD Pipeline for BioVision CRM Service (Admin Panel)
+# This pipeline builds and deploys the Dockerized CRM service
+
+stages:
+  - build
+  - test
+  - deploy
+
+variables:
+  DOCKER_IMAGE_NAME: "biovision-crm-service"
+  DOCKER_TAG: "$CI_COMMIT_SHORT_SHA"
+
+# Build Docker image
+build:
+  stage: build
+  image: docker:latest
+  services:
+    - docker:dind
+  before_script:
+    - docker info
+  script:
+    - echo "Building Docker image for BioVision CRM Service..."
+    - docker build -t $DOCKER_IMAGE_NAME:$DOCKER_TAG .
+    - docker build -t $DOCKER_IMAGE_NAME:latest .
+    - echo "Docker build completed successfully"
+  rules:
+    - if: $CI_COMMIT_BRANCH == "main"
+    - if: $CI_COMMIT_BRANCH == "develop"
+    - if: $CI_MERGE_REQUEST_IID
+
+# Test the built image
+test:
+  stage: test
+  image: docker:latest
+  services:
+    - docker:dind
+  script:
+    - echo "Testing Docker image..."
+    - docker run --rm -d --name test-crm-container -p 3000:3000 $DOCKER_IMAGE_NAME:$DOCKER_TAG
+    - sleep 45
+    - docker ps
+    - echo "Testing container health..."
+    - docker exec test-crm-container wget --no-verbose --tries=1 --spider http://localhost:3000 || exit 1
+    - docker stop test-crm-container
+    - echo "Docker image test completed successfully"
+  dependencies:
+    - build
+  rules:
+    - if: $CI_COMMIT_BRANCH == "main"
+    - if: $CI_COMMIT_BRANCH == "develop"
+
+# Deploy to staging/production
+deploy:staging:
+  stage: deploy
+  image: docker:latest
+  services:
+    - docker:dind
+  script:
+    - echo "Deploying CRM Service to staging environment..."
+    - docker-compose -f docker-compose.yml up -d
+    - echo "CRM Service deployment to staging completed"
+  environment:
+    name: staging
+    url: http://staging-crm.biovision.webmasters.co.ke
+  dependencies:
+    - test
+  rules:
+    - if: $CI_COMMIT_BRANCH == "develop"
+  when: manual
+
+deploy:production:
+  stage: deploy
+  image: docker:latest
+  services:
+    - docker:dind
+  script:
+    - echo "Deploying CRM Service to production environment..."
+    - docker-compose -f docker-compose.yml up -d
+    - echo "CRM Service deployment to production completed"
+  environment:
+    name: production
+    url: http://crm.biovision.webmasters.co.ke
+  dependencies:
+    - test
+  rules:
+    - if: $CI_COMMIT_BRANCH == "main"
+  when: manual
+
+# Build information
+build_info:
+  stage: .post
+  image: alpine:latest
+  script:
+    - echo "=== Build Information ==="
+    - echo "Project: BioVision CRM Service (Admin Panel)"
+    - echo "Service: Admin Panel & Customer Relationship Management"
+    - echo "Port: 3000"
+    - echo "Branch: $CI_COMMIT_BRANCH"
+    - echo "Commit: $CI_COMMIT_SHA"
+    - echo "Tag: $DOCKER_TAG"
+    - echo "Docker Image: $DOCKER_IMAGE_NAME:$DOCKER_TAG"
+    - echo "Built at: $(date)"
+    - echo "=== Features ==="
+    - echo "• User Management & Analytics"
+    - echo "• Content Management System"
+    - echo "• Product Catalog Management"
+    - echo "• Event Management"
+    - echo "• Survey Creation & Analytics"
+    - echo "• Newsletter Management"
+    - echo "• System Settings & Configuration"
+  rules:
+    - if: $CI_COMMIT_BRANCH == "main"
+    - if: $CI_COMMIT_BRANCH == "develop"

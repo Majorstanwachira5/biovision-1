@@ -1,0 +1,756 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+/*---break---
+   */
+@custom-variant dark (&:is(.dark *));
+
+@layer base {
+  /* Ensure full width at all zoom levels */
+  html, body {
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow-x: hidden;
+  }
+  
+  * {
+    box-sizing: border-box;
+  }
+  
+  /* Mobile-specific optimizations */
+  @media (max-width: 768px) {
+    html {
+      -webkit-text-size-adjust: 100%;
+      -ms-text-size-adjust: 100%;
+      text-size-adjust: 100%;
+    }
+    
+    body {
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      touch-action: manipulation;
+    }
+    
+    /* Prevent horizontal scrolling on mobile */
+    * {
+      max-width: 100%;
+      word-wrap: break-word;
+      overflow-wrap: break-word;
+    }
+    
+    /* Better touch targets */
+    button, [role="button"], input[type="button"], input[type="submit"] {
+      min-height: 44px;
+      min-width: 44px;
+      touch-action: manipulation;
+    }
+    
+    /* Input field optimizations */
+    input, textarea, select {
+      font-size: 16px; /* Prevents zoom on iOS */
+      -webkit-appearance: none;
+      appearance: none;
+    }
+    
+    /* Fix for Android viewport issues */
+    .container {
+      padding-left: 1rem !important;
+      padding-right: 1rem !important;
+    }
+    
+    /* Prevent mobile Safari zoom and Android layout issues */
+    input[type="email"],
+    input[type="tel"],
+    input[type="number"],
+    input[type="url"] {
+      font-size: 16px !important;
+    }
+    
+    /* Force proper mobile viewport handling */
+    #__next {
+      overflow-x: hidden;
+      min-height: 100vh;
+      min-height: 100dvh;
+    }
+  }
+  
+  /**
+   * Design system colors based on the admin dashboard
+   * Using HSL format for consistency with Tailwind CSS
+   */
+  :root {
+    --background: 0 0% 98%; /* #FBFAFA - Admin background */
+    --foreground: 25 20% 17%;
+    --card: 0 0% 100%;
+    --card-foreground: 25 20% 17%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 25 20% 17%;
+    --primary: 123 48% 33%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 210 40% 96.1%;
+    --secondary-foreground: 25 20% 17%;
+    --muted: 210 40% 96.1%;
+    --muted-foreground: 215.4 16.3% 46.9%;
+    --accent: 210 40% 96.1%;
+    --accent-foreground: 25 20% 17%;
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 220 13% 91%;
+    --input: 220 13% 91%;
+    --ring: 123 48% 33%;
+    --radius: 0.5rem; /* Defined here for borderRadius */
+
+    /* Custom dashboard colors */
+    --dashboard-text: 25 20% 17%;
+    --dashboard-text-light: 25 10% 45%;
+    --dashboard-users-bg: 44 100% 97%;
+    --dashboard-outlets-bg: 24 100% 93%;
+    --dashboard-products-bg: 203 100% 94%;
+    --dashboard-activity-bg: 123 48% 85%;
+    --dashboard-green: 123 48% 33%;
+    --dashboard-green-light: 123 48% 50%;
+    --dashboard-success: 123 48% 45%;
+    --dashboard-gray: 25% 37% 45%;
+
+    /* BioVision specific colors */
+    --biovision-dark: 25 20% 17%;
+    --biovision-dark-alt: 25 15% 18%;
+    --biovision-cream: 42 89% 96%;
+    --biovision-green: 123 48% 33%;
+    --biovision-gold: 44 85% 46%;
+    --biovision-text-light: 42 89% 96%;
+
+    /* Shadcn sidebar colors - Updated background to gray-100 */
+    --sidebar-background: 0 0% 98%;
+    --sidebar-foreground: 240 5.3% 26.1%;
+    --sidebar-primary: 240 5.9% 10%;
+    --sidebar-primary-foreground: 0 0% 98%;
+    --sidebar-accent: 240 4.8% 95.9%;
+    --sidebar-accent-foreground: 240 5.9% 10%;
+    --sidebar-border: 220 13% 91%;
+    --sidebar-ring: 217.2 91.2% 59.8%;
+
+    /* New Design-specific colors (converted to HSL) */
+    --green-primary: 123 48% 33%; /* #2E7D32 */
+    --text-primary: 25 20% 17%; /* #2C2A29 */
+    --text-secondary: 25 20% 17% / 0.4; /* rgba(44, 42, 41, 0.40) */
+    --surface-light: 220 13% 97%; /* #F5F6F8 */
+    --line-light: 220 13% 94%; /* #EDEEF3 */
+    --line-border: 220 13% 92%; /* #E6E7EC */
+    --black-text: 0 0% 7.5%; /* #131313 */
+    --orange-tag: 40 100% 72%; /* #FFCD71 */
+    --red-logout: 0 80% 38%; /* #B01212 */
+
+    /* ===================================
+       ADMIN DASHBOARD COLOR PALETTE
+       =================================== */
+
+    /* Primary Background Colors */
+    --bg-primary: 60 6% 93%; /* #ECECE8 - Main dashboard background */
+    --bg-card: 0 0% 100%; /* #FFFFFF - Card background - pure white */
+    --bg-card-muted: 42 89% 97%; /* #F8F8F6 - Slightly warm card background */
+
+    /* Accent Card Colors (Muted/Pastel) */
+    --accent-pink: 350 100% 92%; /* #FADADD - Users card - soft peachy pink */
+    --accent-peach: 24 100% 93%; /* #FFE4DC - Outlets card - warm peach */
+    --accent-blue: 203 100% 94%; /* #D9E8F5 - Products card - soft powder blue */
+    --accent-green-light: 120 50% 92%; /* #E8F4E8 - Recent activity card - pale sage green */
+
+    /* Text Colors */
+    --text-primary: 0 0% 17%; /* #2C2C2C - Main headings - very dark gray */
+    --text-secondary: 0 0% 40%; /* #666666 - Secondary text - medium gray */
+    --text-muted: 0 0% 60%; /* #999999 - Muted text - light gray */
+
+    /* Success/Growth Colors */
+    --success-green: 122 39% 49%; /* #4CAF50 - Growth indicators, buttons */
+    --success-light: 122 39% 64%; /* #81C784 - Lighter success variant */
+
+    /* Chart/Graph Colors */
+    --chart-line: 120 25% 65%; /* #90C090 - Main chart line - muted sage green */
+    --chart-fill: 120 25% 65% / 0.2; /* Chart area fill with opacity */
+    --chart-dotted: 120 25% 70%; /* #A8D5A8 - Dotted lines in charts */
+
+    /* Status Indicators */
+    --status-up: 122 39% 49%; /* #4CAF50 - Up arrow - green */
+    --status-down: 4 90% 58%; /* #EF5350 - Down arrow - red */
+
+    /* Border Colors */
+    --border-light: 42 89% 91%; /* #E8E8E4 - Very light borders */
+    --border-card: 42 89% 94%; /* #F0F0ED - Card borders - subtle */
+
+    /* Interactive Elements */
+    --button-primary: 123 25% 29%; /* #4A7C4E - Primary button - dark sage green */
+    --button-hover: 123 25% 24%; /* #3D6641 - Button hover state */
+    --icon-gray: 42 89% 69%; /* #B0B0AC - Icon color */
+
+    /* Legacy card colors updated to match new palette */
+    --card-users-bg: var(--accent-pink);
+    --card-users-text: var(--text-primary);
+    --card-users-accent: var(--button-primary);
+    
+    --card-outlets-bg: var(--accent-peach);
+    --card-outlets-text: var(--text-primary);
+    --card-outlets-accent: var(--button-primary);
+    
+    --card-products-bg: var(--accent-blue);
+    --card-products-text: var(--text-primary);
+    --card-products-accent: var(--button-primary);
+    
+    --card-activity-bg: var(--accent-green-light);
+    --card-activity-text: var(--text-primary);
+    --card-activity-accent: var(--success-green);
+    
+    --card-survey-bg: var(--bg-card);
+    --card-survey-accent: var(--success-green);
+    
+    --card-newsletter-bg: var(--bg-card);
+    --card-newsletter-accent: var(--success-green);
+  }
+
+  .dark {
+    --background: 222.2 84% 4.9%;
+    --foreground: 210 40% 98%;
+    --card: 222.2 84% 4.9%;
+    --card-foreground: 210 40% 98%;
+    --popover: 222.2 84% 4.9%;
+    --popover-foreground: 210 40% 98%;
+    --primary: 123 48% 40%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 217.2 32.6% 17.5%;
+    --secondary-foreground: 210 40% 98%;
+    --muted: 217.2 32.6% 17.5%;
+    --muted-foreground: 215 20.2% 65.1%;
+    --accent: 217.2 32.6% 17.5%;
+    --accent-foreground: 210 40% 98%;
+    --destructive: 0 62.8% 30.6%;
+    --destructive-foreground: 210 40% 98%;
+    --border: 217.2 32.6% 17.5%;
+    --input: 217.2 32.6% 17.5%;
+    --ring: 123 48% 40%;
+
+    --dashboard-text: 210 40% 98%;
+    --dashboard-text-light: 215 20.2% 65.1%;
+    --dashboard-users-bg: 44 50% 15%;
+    --dashboard-outlets-bg: 24 50% 15%;
+    --dashboard-products-bg: 203 50% 15%;
+    --dashboard-activity-bg: 123 48% 15%;
+    --dashboard-green: 123 48% 40%;
+    --dashboard-green-light: 123 48% 50%;
+    --dashboard-success: 123 48% 45%;
+
+    /* BioVision specific colors */
+    --biovision-dark: 25 20% 17%;
+    --biovision-dark-alt: 25 15% 18%;
+    --biovision-cream: 42 89% 96%;
+    --biovision-green: 123 48% 33%;
+    --biovision-gold: 44 85% 46%;
+    --biovision-text-light: 42 89% 96%;
+
+    /* Shadcn sidebar colors - Updated background for dark mode */
+    --sidebar-background: 240 5.9% 10%;
+    --sidebar-foreground: 240 4.8% 95.9%;
+    --sidebar-primary: 224.3 76.3% 48%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 240 3.7% 15.9%;
+    --sidebar-accent-foreground: 240 4.8% 95.9%;
+    --sidebar-border: 240 3.7% 15.9%;
+    --sidebar-ring: 217.2 91.2% 59.8%;
+
+    /* New Design-specific colors (converted to HSL) */
+    --green-primary: 123 48% 40%; /* Darker green for dark mode */
+    --text-primary: 210 40% 98%; /* Lighter text for dark mode */
+    --text-secondary: 215 20.2% 65.1%; /* Lighter muted text for dark mode */
+    --surface-light: 217.2 32.6% 17.5%; /* Darker surface for dark mode */
+    --line-light: 217.2 32.6% 17.5%; /* Darker line for dark mode */
+    --line-border: 217.2 32.6% 17.5%; /* Darker line for dark mode */
+    --black-text: 210 40% 98%; /* White text for dark mode */
+    --orange-tag: 40 100% 60%; /* Slightly darker orange for dark mode */
+    --red-logout: 0 62.8% 30.6%; /* Darker red for dark mode */
+  }
+}
+
+/*
+ * Tailwind CSS v4 @theme inline directive
+ * All theme extensions (colors, borderRadius, keyframes, animations, container, font families)
+ * are defined here, replacing tailwind.config.ts.
+ */
+@theme inline {
+  /* Container configuration */
+  --container-center: true;
+  --container-padding: 2rem;
+  --container-screens-2xl: 1400px;
+
+  /* Font Families */
+  --font-helvetica: "Helvetica Neue", -apple-system, "Roboto", "Helvetica", sans-serif;
+  --font-sans: system-ui, -apple-system, "Segoe UI", "Roboto", "Ubuntu", "Cantarell", "Noto Sans", sans-serif;
+
+  /* Colors */
+  --color-border: hsl(var(--border));
+  --color-input: hsl(var(--input));
+  --color-ring: hsl(var(--ring));
+  --color-background: hsl(var(--background));
+  --color-foreground: hsl(var(--foreground));
+
+  --color-primary: hsl(var(--primary));
+  --color-primary-foreground: hsl(var(--primary-foreground));
+
+  --color-secondary: hsl(var(--secondary));
+  --color-secondary-foreground: hsl(var(--secondary-foreground));
+
+  --color-destructive: hsl(var(--destructive));
+  --color-destructive-foreground: hsl(var(--destructive-foreground));
+
+  --color-muted: hsl(var(--muted));
+  --color-muted-foreground: hsl(var(--muted-foreground));
+
+  --color-accent: hsl(var(--accent));
+  --color-accent-foreground: hsl(var(--accent-foreground));
+
+  --color-popover: hsl(var(--popover));
+  --color-popover-foreground: hsl(var(--popover-foreground));
+
+  --color-card: hsl(var(--card));
+  --color-card-foreground: hsl(var(--card-foreground));
+
+  --color-sidebar: hsl(var(--sidebar-background));
+  --color-sidebar-foreground: hsl(var(--sidebar-foreground));
+  --color-sidebar-primary: hsl(var(--sidebar-primary));
+  --color-sidebar-primary-foreground: hsl(var(--sidebar-primary-foreground));
+  --color-sidebar-accent: hsl(var(--sidebar-accent));
+  --color-sidebar-accent-foreground: hsl(var(--sidebar-accent-foreground));
+  --color-sidebar-border: hsl(var(--sidebar-border));
+  --color-sidebar-ring: hsl(var(--sidebar-ring));
+
+  --color-biovision-dark: hsl(var(--biovision-dark));
+  --color-biovision-dark-alt: hsl(var(--biovision-dark-alt));
+  --color-biovision-cream: hsl(var(--biovision-cream));
+  --color-biovision-green: hsl(var(--biovision-green));
+  --color-biovision-gold: hsl(var(--biovision-gold));
+  --color-biovision-text-light: hsl(var(--biovision-text-light));
+
+  --color-dashboard-text: hsl(var(--dashboard-text));
+  --color-dashboard-text-light: hsl(var(--dashboard-text-light));
+  --color-dashboard-users-bg: hsl(var(--dashboard-users-bg));
+  --color-dashboard-outlets-bg: hsl(var(--dashboard-outlets-bg));
+  --color-dashboard-products-bg: hsl(var(--dashboard-products-bg));
+  --color-dashboard-activity-bg: hsl(var(--dashboard-activity-bg));
+  --color-dashboard-green: hsl(var(--dashboard-green));
+  --color-dashboard-green-light: hsl(var(--dashboard-green-light));
+  --color-dashboard-success: hsl(var(--dashboard-success));
+
+  /* New Design-specific colors */
+  --color-green-primary: hsl(var(--green-primary));
+  --color-text-primary: hsl(var(--text-primary));
+  --color-text-secondary: hsl(var(--text-secondary));
+  --color-surface-light: hsl(var(--surface-light));
+  --color-line-light: hsl(var(--line-light));
+  --color-line-border: hsl(var(--line-border));
+  --color-black-text: hsl(var(--black-text));
+  --color-orange-tag: hsl(var(--orange-tag));
+  --color-red-logout: hsl(var(--red-logout));
+
+  /* Top Section Card Colors */
+  --color-card-users-bg: hsl(var(--card-users-bg));
+  --color-card-users-text: hsl(var(--card-users-text));
+  --color-card-users-accent: hsl(var(--card-users-accent));
+  
+  --color-card-outlets-bg: hsl(var(--card-outlets-bg));
+  --color-card-outlets-text: hsl(var(--card-outlets-text));
+  --color-card-outlets-accent: hsl(var(--card-outlets-accent));
+  
+  --color-card-products-bg: hsl(var(--card-products-bg));
+  --color-card-products-text: hsl(var(--card-products-text));
+  --color-card-products-accent: hsl(var(--card-products-accent));
+  
+  --color-card-activity-bg: hsl(var(--card-activity-bg));
+  --color-card-activity-text: hsl(var(--card-activity-text));
+  --color-card-activity-accent: hsl(var(--card-activity-accent));
+  
+  --color-card-survey-bg: hsl(var(--card-survey-bg));
+  --color-card-survey-accent: hsl(var(--card-survey-accent));
+  
+  --color-card-newsletter-bg: hsl(var(--card-newsletter-bg));
+  --color-card-newsletter-accent: hsl(var(--card-newsletter-accent));
+
+  /* New Admin Dashboard Palette Colors */
+  --color-bg-primary: hsl(var(--bg-primary));
+  --color-bg-card: hsl(var(--bg-card));
+  --color-bg-card-muted: hsl(var(--bg-card-muted));
+  
+  --color-accent-pink: hsl(var(--accent-pink));
+  --color-accent-peach: hsl(var(--accent-peach));
+  --color-accent-blue: hsl(var(--accent-blue));
+  --color-accent-green-light: hsl(var(--accent-green-light));
+  
+  --color-text-primary: hsl(var(--text-primary));
+  --color-text-secondary: hsl(var(--text-secondary));
+  --color-text-muted: hsl(var(--text-muted));
+  
+  --color-success-green: hsl(var(--success-green));
+  --color-success-light: hsl(var(--success-light));
+  
+  --color-chart-line: hsl(var(--chart-line));
+  --color-chart-fill: hsl(var(--chart-fill));
+  --color-chart-dotted: hsl(var(--chart-dotted));
+  
+  --color-status-up: hsl(var(--status-up));
+  --color-status-down: hsl(var(--status-down));
+  
+  --color-border-light: hsl(var(--border-light));
+  --color-border-card: hsl(var(--border-card));
+  
+  --color-button-primary: hsl(var(--button-primary));
+  --color-button-hover: hsl(var(--button-hover));
+  --color-icon-gray: hsl(var(--icon-gray));
+
+  /* Border Radius */
+  --border-radius-lg: var(--radius);
+  --border-radius-md: calc(var(--radius) - 2px);
+  --border-radius-sm: calc(var(--radius) - 4px);
+  
+  /* Spacing/Gap utilities - Tailwind CSS v4 compatible */
+  --spacing-0: 0;
+  --spacing-1: 0.25rem;  /* 4px */
+  --spacing-2: 0.5rem;   /* 8px */
+  --spacing-3: 0.75rem;  /* 12px */
+  --spacing-4: 1rem;     /* 16px */
+  --spacing-5: 1.25rem;  /* 20px */
+  --spacing-6: 1.5rem;   /* 24px */
+  --spacing-7: 1.75rem;  /* 28px */
+  --spacing-8: 2rem;     /* 32px */
+  --spacing-10: 2.5rem;  /* 40px */
+  --spacing-12: 3rem;    /* 48px */
+  --spacing-16: 4rem;    /* 64px */
+  --spacing-20: 5rem;    /* 80px */
+  --spacing-24: 6rem;    /* 96px */
+
+  /* Keyframes */
+  @keyframes accordion-down {
+    from {
+      height: "0";
+    }
+    to {
+      height: "var(--radix-accordion-content-height)";
+    }
+  }
+  @keyframes accordion-up {
+    from {
+      height: "var(--radix-accordion-content-height)";
+    }
+    to {
+      height: "0";
+    }
+  }
+  
+  @keyframes notification-slide-in {
+    from {
+      opacity: 0;
+      transform: translateY(-10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  
+  @keyframes notification-pulse {
+    0%, 100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.7;
+    }
+  }
+  
+  @keyframes bell-shake {
+    0%, 100% { transform: rotate(0deg); }
+    25% { transform: rotate(-10deg); }
+    75% { transform: rotate(10deg); }
+  }
+
+  /* Animations */
+  --animation-accordion-down: accordion-down 0.2s ease-out;
+  --animation-accordion-up: accordion-up 0.2s ease-out;
+  --animation-notification-slide-in: notification-slide-in 0.3s ease-out;
+  --animation-notification-pulse: notification-pulse 2s ease-in-out infinite;
+  --animation-bell-shake: bell-shake 0.6s ease-in-out;
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  html, body {
+    margin: 0;
+    padding: 0;
+  }
+  body {
+    @apply bg-background text-foreground;
+    /* Use system fonts for better compatibility */
+    font-family: var(--font-sans), var(--font-helvetica), system-ui, sans-serif;
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+  
+  /* Top Section Card Utility Classes */
+  .card-users {
+    background-color: hsl(var(--card-users-bg));
+    color: hsl(var(--card-users-text));
+  }
+  .card-users-accent {
+    color: hsl(var(--card-users-accent));
+  }
+  .bg-card-users-accent {
+    background-color: hsl(var(--card-users-accent));
+  }
+  
+  .card-outlets {
+    background-color: hsl(var(--card-outlets-bg));
+    color: hsl(var(--card-outlets-text));
+  }
+  .card-outlets-accent {
+    color: hsl(var(--card-outlets-accent));
+  }
+  .bg-card-outlets-accent {
+    background-color: hsl(var(--card-outlets-accent));
+  }
+  
+  .card-products {
+    background-color: hsl(var(--card-products-bg));
+    color: hsl(var(--card-products-text));
+  }
+  .card-products-accent {
+    color: hsl(var(--card-products-accent));
+  }
+  .bg-card-products-accent {
+    background-color: hsl(var(--card-products-accent));
+  }
+  
+  .card-activity {
+    background-color: hsl(var(--card-activity-bg));
+    color: hsl(var(--card-activity-text));
+  }
+  .card-activity-accent {
+    color: hsl(var(--card-activity-accent));
+  }
+  .bg-card-activity-accent {
+    background-color: hsl(var(--card-activity-accent));
+  }
+  
+  .card-survey {
+    background-color: hsl(var(--card-survey-bg));
+    color: hsl(var(--card-activity-text)); /* Using activity text color */
+  }
+  .card-survey-accent {
+    color: hsl(var(--card-survey-accent));
+  }
+  .bg-card-survey-accent {
+    background-color: hsl(var(--card-survey-accent));
+  }
+  
+  .card-newsletter {
+    background-color: hsl(var(--card-newsletter-bg));
+    color: hsl(var(--card-activity-text)); /* Using activity text color */
+  }
+  .card-newsletter-accent {
+    color: hsl(var(--card-newsletter-accent));
+  }
+  .bg-card-newsletter-accent {
+    background-color: hsl(var(--card-newsletter-accent));
+  }
+  
+  /* Notification-specific utility classes */
+  .notification-slide-in {
+    animation: var(--animation-notification-slide-in);
+  }
+  
+  .notification-pulse {
+    animation: var(--animation-notification-pulse);
+  }
+  
+  .bell-shake {
+    animation: var(--animation-bell-shake);
+  }
+  
+  .notification-item-enter {
+    animation: notification-slide-in 0.3s ease-out;
+  }
+  
+  /* New Admin Dashboard Palette Utility Classes */
+  .bg-admin-primary {
+    background-color: hsl(var(--bg-primary));
+  }
+  .bg-admin-card {
+    background-color: hsl(var(--bg-card));
+  }
+  .bg-admin-card-muted {
+    background-color: hsl(var(--bg-card-muted));
+  }
+  
+  .bg-accent-pink {
+    background-color: hsl(var(--accent-pink));
+  }
+  .bg-accent-peach {
+    background-color: hsl(var(--accent-peach));
+  }
+  .bg-accent-blue {
+    background-color: hsl(var(--accent-blue));
+  }
+  .bg-accent-green-light {
+    background-color: hsl(var(--accent-green-light));
+  }
+  
+  .text-admin-primary {
+    color: hsl(var(--text-primary));
+  }
+  .text-admin-secondary {
+    color: hsl(var(--text-secondary));
+  }
+  .text-admin-muted {
+    color: hsl(var(--text-muted));
+  }
+  
+  .text-success-green {
+    color: hsl(var(--success-green));
+  }
+  .bg-success-green {
+    background-color: hsl(var(--success-green));
+  }
+  .text-success-light {
+    color: hsl(var(--success-light));
+  }
+  .bg-success-light {
+    background-color: hsl(var(--success-light));
+  }
+  
+  .text-status-up {
+    color: hsl(var(--status-up));
+  }
+  .text-status-down {
+    color: hsl(var(--status-down));
+  }
+  
+  .border-admin-light {
+    border-color: hsl(var(--border-light));
+  }
+  .border-admin-card {
+    border-color: hsl(var(--border-card));
+  }
+  
+  .bg-button-primary {
+    background-color: hsl(var(--button-primary));
+  }
+  .hover\:bg-button-hover:hover {
+    background-color: hsl(var(--button-hover));
+  }
+  .text-icon-gray {
+    color: hsl(var(--icon-gray));
+  }
+}
+
+/*---break---
+   */
+
+:root {
+  --radius: 0.625rem;
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.145 0 0);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.145 0 0);
+  --primary: oklch(0.205 0 0);
+  --primary-foreground: oklch(0.985 0 0);
+  --secondary: oklch(0.97 0 0);
+  --secondary-foreground: oklch(0.205 0 0);
+  --muted: oklch(0.97 0 0);
+  --muted-foreground: oklch(0.556 0 0);
+  --accent: oklch(0.97 0 0);
+  --accent-foreground: oklch(0.205 0 0);
+  --destructive: oklch(0.577 0.245 27.325);
+  --border: oklch(0.922 0 0);
+  --input: oklch(0.922 0 0);
+  --ring: oklch(0.708 0 0);
+  --chart-1: oklch(0.646 0.222 41.116);
+  --chart-2: oklch(0.6 0.118 184.704);
+  --chart-3: oklch(0.398 0.07 227.392);
+  --chart-4: oklch(0.828 0.189 84.429);
+  --chart-5: oklch(0.769 0.188 70.08);
+  --sidebar: oklch(0.967 0.003 264.542); /* Updated to gray-100 */
+  --sidebar-foreground: oklch(0.145 0 0);
+  --sidebar-primary: oklch(0.205 0 0);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.97 0 0);
+  --sidebar-accent-foreground: oklch(0.205 0 0);
+  --sidebar-border: oklch(0.922 0 0);
+  --sidebar-ring: oklch(0.708 0 0);
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.145 0 0);
+}
+
+/*---break---
+   */
+
+.dark {
+  --background: oklch(0.145 0 0);
+  --foreground: oklch(0.985 0 0);
+  --card: oklch(0.205 0 0);
+  --card-foreground: oklch(0.985 0 0);
+  --popover: oklch(0.205 0 0);
+  --popover-foreground: oklch(0.985 0 0);
+  --primary: oklch(0.922 0 0);
+  --primary-foreground: oklch(0.205 0 0);
+  --secondary: oklch(0.269 0 0);
+  --secondary-foreground: oklch(0.985 0 0);
+  --muted: oklch(0.269 0 0);
+  --muted-foreground: oklch(0.708 0 0);
+  --accent: oklch(0.269 0 0);
+  --accent-foreground: oklch(0.985 0 0);
+  --destructive: oklch(0.704 0.191 22.216);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.556 0 0);
+  --chart-1: oklch(0.488 0.243 264.376);
+  --chart-2: oklch(0.696 0.17 162.48);
+  --chart-3: oklch(0.769 0.188 70.08);
+  --chart-4: oklch(0.627 0.265 303.9);
+  --chart-5: oklch(0.645 0.246 16.439);
+  --sidebar: oklch(0.269 0 0); /* Updated dark mode sidebar background */
+  --sidebar-foreground: oklch(0.985 0 0);
+  --sidebar-primary: oklch(0.488 0.243 264.376);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.269 0 0);
+  --sidebar-accent-foreground: oklch(0.985 0 0);
+  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-ring: oklch(0.556 0 0);
+}
+
+/*---break---
+   */
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+    margin: 0;
+    padding: 0;
+  }
+  html {
+    margin: 0;
+    padding: 0;
+  }
+}

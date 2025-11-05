@@ -1,0 +1,307 @@
+/**
+ * Real User Service Permission Mapping
+ * Maps BioVision features to actual User Service database permissions
+ */
+
+// Real permissions from User Service database
+export const REAL_PERMISSIONS = {
+  // User Management
+  USERS_VIEW: 'users:view',
+  USERS_LIST: 'users:list', 
+  USERS_CREATE: 'users:create',
+  USERS_UPDATE: 'users:update',
+  USERS_DELETE: 'users:delete',
+
+  // Admin User Management
+  ADMIN_USERS_LIST: 'admin_users:list',
+  ADMIN_USERS_VIEW: 'admin_users:view',
+  ADMIN_USERS_CREATE: 'admin_users:create',
+  ADMIN_USERS_UPDATE: 'admin_users:update',
+  ADMIN_USERS_DELETE: 'admin_users:delete',
+  ADMIN_USERS_MANAGE_ROLES: 'admin_users:manage_roles',
+  ADMIN_USERS_MANAGE_PERMISSIONS: 'admin_users:manage_permissions',
+
+  // Role Management
+  ROLES_VIEW: 'roles:view',
+  ROLES_LIST: 'roles:list',
+  ROLES_CREATE: 'roles:create', 
+  ROLES_UPDATE: 'roles:update',
+  ROLES_DELETE: 'roles:delete',
+
+  // Permission Management
+  PERMISSIONS_VIEW: 'permissions:view',
+  PERMISSIONS_LIST: 'permissions:list',
+  PERMISSIONS_CREATE: 'permissions:create',
+  PERMISSIONS_UPDATE: 'permissions:update',
+  PERMISSIONS_DELETE: 'permissions:delete',
+
+  // Content Management
+  CONTENT_VIEW: 'content:view',
+  CONTENT_LIST: 'content:list',
+  CONTENT_CREATE: 'content:create',
+  CONTENT_UPDATE: 'content:update',
+  CONTENT_DELETE: 'content:delete',
+  CONTENT_PUBLISH: 'content:publish',
+  CONTENT_MODERATE: 'content:moderate',
+
+  // Product Management
+  PRODUCTS_VIEW: 'products:view',
+  PRODUCTS_LIST: 'products:list',
+  PRODUCTS_CREATE: 'products:create',
+  PRODUCTS_UPDATE: 'products:update',
+  PRODUCTS_DELETE: 'products:delete',
+  PRODUCTS_MANAGE_VARIANTS: 'products:manage_variants',
+
+  // Event Management
+  EVENTS_VIEW: 'events:view',
+  EVENTS_LIST: 'events:list',
+  EVENTS_CREATE: 'events:create',
+  EVENTS_UPDATE: 'events:update',
+  EVENTS_DELETE: 'events:delete',
+  EVENTS_MANAGE: 'events:manage',
+  EVENTS_REGISTER: 'events:register',
+
+  // Newsletter Management
+  NEWSLETTERS_VIEW: 'newsletters:view',
+  NEWSLETTERS_LIST: 'newsletters:list',
+  NEWSLETTERS_CREATE: 'newsletters:create',
+  NEWSLETTERS_UPDATE: 'newsletters:update',
+  NEWSLETTERS_DELETE: 'newsletters:delete',
+  NEWSLETTERS_SEND: 'newsletters:send',
+  NEWSLETTERS_MANAGE_SUBSCRIBERS: 'newsletters:manage_subscribers',
+  NEWSLETTERS_ANALYTICS: 'newsletters:analytics',
+
+  // Survey Management
+  SURVEYS_VIEW: 'surveys:view',
+  SURVEYS_LIST: 'surveys:list',
+  SURVEYS_CREATE: 'surveys:create',
+  SURVEYS_UPDATE: 'surveys:update',
+  SURVEYS_DELETE: 'surveys:delete',
+  SURVEYS_RESPOND: 'surveys:respond',
+  SURVEYS_ANALYZE: 'surveys:analyze',
+
+  // Analytics & Reporting
+  ANALYTICS_VIEW: 'analytics:view',
+  ANALYTICS_EXPORT: 'analytics:export',
+  ANALYTICS_DASHBOARD: 'analytics:dashboard',
+  ANALYTICS_REPORT: 'analytics:report',
+
+  // Order Management
+  ORDERS_VIEW: 'orders:view',
+  ORDERS_LIST: 'orders:list',
+  ORDERS_CREATE: 'orders:create',
+  ORDERS_UPDATE: 'orders:update',
+  ORDERS_DELETE: 'orders:delete',
+  ORDERS_MANAGE: 'orders:manage',
+  ORDERS_REFUNDS: 'orders:refunds',
+
+  // Outlet Management
+  OUTLETS_VIEW: 'outlets:view',
+  OUTLETS_LIST: 'outlets:list',
+  OUTLETS_CREATE: 'outlets:create',
+  OUTLETS_UPDATE: 'outlets:update',
+  OUTLETS_DELETE: 'outlets:delete',
+  OUTLETS_MANAGE: 'outlets:manage',
+
+  // System Management
+  SYSTEM_MANAGE: 'system:manage',
+  SYSTEM_CONFIG: 'system:config',
+  SYSTEM_MONITORING: 'system:monitoring',
+
+  // Media Management
+  MEDIA_VIEW: 'media:view',
+  MEDIA_LIST: 'media:list',
+  MEDIA_UPLOAD: 'media:upload',
+  MEDIA_UPDATE: 'media:update',
+  MEDIA_DELETE: 'media:delete',
+  MEDIA_MANAGE: 'media:manage',
+
+  // Messaging & Notifications
+  MESSAGES_SEND: 'messages:send',
+  MESSAGES_RECEIVE: 'messages:receive',
+  MESSAGES_MODERATE: 'messages:moderate',
+  NOTIFICATIONS_SEND: 'notifications:send',
+  NOTIFICATIONS_MANAGE: 'notifications:manage',
+
+  // Search & Discovery
+  SEARCH_BASIC: 'search:basic',
+  SEARCH_ADVANCED: 'search:advanced',
+  SEARCH_ADMIN: 'search:admin',
+
+  // API Keys
+  API_KEYS_CREATE: 'apiKeys:create',
+  API_KEYS_LIST: 'apiKeys:list',
+  API_KEYS_VIEW: 'apiKeys:view',
+  API_KEYS_UPDATE: 'apiKeys:update',
+  API_KEYS_DELETE: 'apiKeys:delete',
+
+  // Cart & Inventory
+  CART_MANAGE: 'cart:manage',
+  INVENTORY_MANAGE: 'inventory:manage',
+  INVENTORY_LOCAL: 'inventory:local',
+} as const;
+
+// Feature to Permission Mapping for BioVision modules
+export const FEATURE_PERMISSIONS = {
+  // Dashboard access
+  DASHBOARD: [REAL_PERMISSIONS.ANALYTICS_DASHBOARD],
+
+  // User Management page
+  USER_MANAGEMENT: [REAL_PERMISSIONS.USERS_VIEW, REAL_PERMISSIONS.USERS_LIST],
+  USER_CREATE: [REAL_PERMISSIONS.USERS_CREATE],
+  USER_EDIT: [REAL_PERMISSIONS.USERS_UPDATE],
+  USER_DELETE: [REAL_PERMISSIONS.USERS_DELETE],
+
+  // Role Management (Super Admin only)
+  ROLE_MANAGEMENT: [REAL_PERMISSIONS.ROLES_VIEW, REAL_PERMISSIONS.ROLES_LIST],
+  ROLE_CREATE: [REAL_PERMISSIONS.ROLES_CREATE],
+  ROLE_EDIT: [REAL_PERMISSIONS.ROLES_UPDATE],
+  ROLE_DELETE: [REAL_PERMISSIONS.ROLES_DELETE],
+  PERMISSION_MANAGEMENT: [REAL_PERMISSIONS.PERMISSIONS_VIEW, REAL_PERMISSIONS.PERMISSIONS_LIST],
+
+  // Content Management
+  CONTENT_MANAGEMENT: [REAL_PERMISSIONS.CONTENT_VIEW, REAL_PERMISSIONS.CONTENT_LIST],
+  CONTENT_CREATE: [REAL_PERMISSIONS.CONTENT_CREATE],
+  CONTENT_EDIT: [REAL_PERMISSIONS.CONTENT_UPDATE],
+  CONTENT_DELETE: [REAL_PERMISSIONS.CONTENT_DELETE],
+  CONTENT_PUBLISH: [REAL_PERMISSIONS.CONTENT_PUBLISH],
+
+  // Product Management
+  PRODUCT_MANAGEMENT: [REAL_PERMISSIONS.PRODUCTS_VIEW, REAL_PERMISSIONS.PRODUCTS_LIST],
+  PRODUCT_CREATE: [REAL_PERMISSIONS.PRODUCTS_CREATE],
+  PRODUCT_EDIT: [REAL_PERMISSIONS.PRODUCTS_UPDATE],
+  PRODUCT_DELETE: [REAL_PERMISSIONS.PRODUCTS_DELETE],
+
+  // Event Management
+  EVENT_MANAGEMENT: [REAL_PERMISSIONS.EVENTS_VIEW, REAL_PERMISSIONS.EVENTS_LIST],
+  EVENT_CREATE: [REAL_PERMISSIONS.EVENTS_CREATE],
+  EVENT_EDIT: [REAL_PERMISSIONS.EVENTS_UPDATE],
+  EVENT_DELETE: [REAL_PERMISSIONS.EVENTS_DELETE],
+
+  // Newsletter Management
+  NEWSLETTER_MANAGEMENT: [REAL_PERMISSIONS.NEWSLETTERS_VIEW, REAL_PERMISSIONS.NEWSLETTERS_LIST],
+  NEWSLETTER_CREATE: [REAL_PERMISSIONS.NEWSLETTERS_CREATE],
+  NEWSLETTER_EDIT: [REAL_PERMISSIONS.NEWSLETTERS_UPDATE],
+  NEWSLETTER_DELETE: [REAL_PERMISSIONS.NEWSLETTERS_DELETE],
+  NEWSLETTER_SEND: [REAL_PERMISSIONS.NEWSLETTERS_SEND],
+
+  // Survey Management
+  SURVEY_MANAGEMENT: [REAL_PERMISSIONS.SURVEYS_VIEW, REAL_PERMISSIONS.SURVEYS_LIST],
+  SURVEY_CREATE: [REAL_PERMISSIONS.SURVEYS_CREATE],
+  SURVEY_EDIT: [REAL_PERMISSIONS.SURVEYS_UPDATE],
+  SURVEY_DELETE: [REAL_PERMISSIONS.SURVEYS_DELETE],
+
+  // Analytics & Reports
+  ANALYTICS: [REAL_PERMISSIONS.ANALYTICS_VIEW],
+  REPORTS: [REAL_PERMISSIONS.ANALYTICS_REPORT],
+
+  // Outlet Management
+  OUTLET_MANAGEMENT: [REAL_PERMISSIONS.OUTLETS_VIEW, REAL_PERMISSIONS.OUTLETS_LIST],
+  OUTLET_CREATE: [REAL_PERMISSIONS.OUTLETS_CREATE],
+  OUTLET_EDIT: [REAL_PERMISSIONS.OUTLETS_UPDATE],
+  OUTLET_DELETE: [REAL_PERMISSIONS.OUTLETS_DELETE],
+
+  // System Settings
+  SYSTEM_SETTINGS: [REAL_PERMISSIONS.SYSTEM_MANAGE],
+  SYSTEM_CONFIG: [REAL_PERMISSIONS.SYSTEM_CONFIG],
+} as const;
+
+// Permission checking utility
+export function hasAnyPermission(userPermissions: string[], requiredPermissions: string[]): boolean {
+  return requiredPermissions.some(permission => userPermissions.includes(permission));
+}
+
+export function hasAllPermissions(userPermissions: string[], requiredPermissions: string[]): boolean {
+  return requiredPermissions.every(permission => userPermissions.includes(permission));
+}
+
+// Get user permissions from User Service role data (synchronous fallback)
+export function extractUserPermissions(user: any): string[] {
+  // Handle case where user data is not fully loaded yet
+  if (!user) {
+    console.log('[PERMISSIONS] No user provided');
+    return [];
+  }
+  
+  // First try to get from nested role data if available
+  if (user.role?.role_permissions) {
+    try {
+      const permissions = user.role.role_permissions
+        .map((rp: any) => rp.permissions?.title)
+        .filter(Boolean);
+      
+      console.log('[PERMISSIONS] Extracted permissions from role data for user:', user.email, permissions);
+      return permissions;
+    } catch (error) {
+      console.error('[PERMISSIONS] Error extracting permissions from role data:', error);
+    }
+  }
+  
+  // If no role permissions, log that we need to fetch them asynchronously
+  console.log('[PERMISSIONS] No role permissions found for user:', user.email, 'role_id:', user.role_id);
+  
+  // Return empty array - permissions should be fetched asynchronously
+  return [];
+}
+
+// Async function to fetch user permissions from User Service API
+export async function fetchUserPermissions(userId: string): Promise<string[]> {
+  try {
+    // Dynamic import to avoid circular dependencies
+    const { UserServiceAPI } = await import('./user-service-api');
+    
+    // Try to get permissions via current user endpoint first
+    try {
+      const permissions = await UserServiceAPI.getCurrentUserPermissions();
+      if (permissions.length > 0) {
+        console.log('[PERMISSIONS] Fetched current user permissions:', permissions);
+        return permissions;
+      }
+    } catch (error) {
+      console.warn('[PERMISSIONS] Current user permissions endpoint failed:', error);
+    }
+    
+    // Fallback: Get user role and extract permissions
+    const { permissions } = await UserServiceAPI.getUserRoleWithPermissions(userId);
+    console.log('[PERMISSIONS] Fetched user role permissions for userId:', userId, permissions);
+    return permissions;
+  } catch (error) {
+    console.error('[PERMISSIONS] Failed to fetch user permissions:', error);
+    return [];
+  }
+}
+
+// Critical permissions that should show warnings
+export const CRITICAL_PERMISSIONS = [
+  REAL_PERMISSIONS.USERS_DELETE,
+  REAL_PERMISSIONS.ADMIN_USERS_DELETE,
+  REAL_PERMISSIONS.ROLES_DELETE,
+  REAL_PERMISSIONS.PERMISSIONS_DELETE,
+  REAL_PERMISSIONS.SYSTEM_MANAGE,
+  REAL_PERMISSIONS.ADMIN_USERS_MANAGE_PERMISSIONS,
+  REAL_PERMISSIONS.ADMIN_USERS_MANAGE_ROLES,
+] as const;
+
+// Permission module icons for UI
+export const PERMISSION_MODULE_ICONS = {
+  users: 'Users',
+  admin_users: 'UserCog', 
+  roles: 'Shield',
+  permissions: 'Key',
+  content: 'FileText',
+  products: 'Package',
+  events: 'Calendar',
+  newsletters: 'Mail',
+  surveys: 'PieChart',
+  analytics: 'BarChart3',
+  orders: 'ShoppingCart',
+  outlets: 'MapPin',
+  system: 'Settings',
+  media: 'Image',
+  messages: 'MessageCircle',
+  notifications: 'Bell',
+  search: 'Search',
+  apiKeys: 'Key',
+  cart: 'ShoppingCart',
+  inventory: 'Package',
+} as const;

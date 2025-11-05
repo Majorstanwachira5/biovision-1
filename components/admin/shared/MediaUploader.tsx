@@ -1,0 +1,306 @@
+'use client';
+
+import React, { useState, useRef } from 'react';
+import { Upload, X, Eye, Trash2, Image, Video, File, CheckCircle, AlertCircle } from 'lucide-react';
+import { biovisionApi } from '@/lib/api-config';
+import { uploadUtils } from '@/lib/upload-utils';
+
+interface MediaItem {
+  id: number;
+  uuid: string;
+  filename: string;
+  originalName: string;
+  mimeType: string;
+  size: number;
+  path: string;
+  type: 'image' | 'video' | 'document' | 'other';
+  category: string;
+  sizeFormatted: string;
+  isActive: boolean;
+  isPublic: boolean;
+  createdAt: string;
+}
+
+interface MediaUploaderProps {
+  category: string; // product, content, user, outlet, etc.
+  onMediaUploaded?: (media: MediaItem) => void;
+  onMediaDeleted?: (mediaId: number) => void;
+  allowMultiple?: boolean;
+  allowedTypes?: string[]; // ['image/*', 'video/*', etc.]
+  maxSize?: number; // in bytes
+  existingMedia?: MediaItem[];
+  className?: string;
+}
+
+export const MediaUploader: React.FC<MediaUploaderProps> = ({
+  category,
+  onMediaUploaded,
+  onMediaDeleted,
+  allowMultiple = false,
+  allowedTypes = ['image/*', 'video/*'],
+  maxSize = 10 * 1024 * 1024, // 10MB default
+  existingMedia = [],
+  className = ''
+}) => {
+  const [uploading, setUploading] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState(0);
+  const [error, setError] = useState<string | null>(null);
+  const [mediaList, setMediaList] = useState<MediaItem[]>(existingMedia);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const handleFileSelect = async (files: FileList | null) => {
+    if (!files) return;
+
+    const fileArray = Array.from(files);
+    
+    if (!allowMultiple && fileArray.length > 1) {
+      setError('Only one file is allowed');
+      return;
+    }
+
+    for (const file of fileArray) {
+      await uploadFile(file);
+    }
+  };
+
+  const uploadFile = async (file: File) => {
+    // Validate file
+    const validation = uploadUtils.validateFile(file, allowedTypes, maxSize);
+    if (!validation.valid) {
+      setError(validation.error!);
+      return;
+    }
+
+    setUploading(true);
+    setError(null);
+    setUploadProgress(0);
+
+    try {
+      console.log('[MEDIA-UPLOADER] Uploading file:', file.name, 'to category:', category, 'size:', (file.size / 1024 / 1024).toFixed(2) + 'MB');
+      
+      // Better progress simulation based on file size
+      const fileSize = file.size;
+      const isLargeFile = fileSize > 5 * 1024 * 1024; // 5MB
+      const progressStep = isLargeFile ? 5 : 15;
+      const progressDelay = isLargeFile ? 500 : 200;
+      
+      const progressInterval = setInterval(() => {
+        setUploadProgress(prev => Math.min(prev + progressStep, 85));
+      }, progressDelay);
+
+      const metadata = {
+        category,
+        uploadedAt: new Date().toISOString(),
+        originalSize: file.size,
+        uploadedBy: 'admin'
+      };
+
+      // Use optimized upload with compression if needed
+      let processedFile = file;
+      if (uploadUtils.shouldCompress(file)) {
+        console.log('[MEDIA-UPLOADER] Compressing image before upload');
+        processedFile = await uploadUtils.compressImage(file);
+        console.log('[MEDIA-UPLOADER] Compressed from', uploadUtils.formatFileSize(file.size), 'to', uploadUtils.formatFileSize(processedFile.size));
+      }
+
+      const response = await biovisionApi.uploadMedia(processedFile, category, metadata);
+      
+      clearInterval(progressInterval);
+      setUploadProgress(100);
+
+      console.log('[MEDIA-UPLOADER] Upload successful:', response);
+
+      if (response.success && response.data) {
+        // Extract URL from various possible response formats
+        const mediaUrl = response.data.path || response.data.url || response.data.file_url || response.data.publicUrl || '';
+        
+        console.log('[MEDIA-UPLOADER] Media URL extracted:', mediaUrl);
+        
+        const newMedia: MediaItem = {
+          id: response.data.id || Date.now(),
+          uuid: response.data.uuid || `temp-${Date.now()}`,
+          filename: response.data.filename || file.name,
+          originalName: response.data.originalName || file.name,
+          mimeType: file.type,
+          size: file.size,
+          path: mediaUrl,
+          type: file.type.startsWith('image/') ? 'image' : 
+                file.type.startsWith('video/') ? 'video' : 'other',
+          category,
+          sizeFormatted: formatFileSize(file.size),
+          isActive: true,
+          isPublic: true,
+          createdAt: new Date().toISOString()
+        };
+
+        setMediaList(prev => [...prev, newMedia]);
+        onMediaUploaded?.(newMedia);
+      }
+
+    } catch (error) {
+      console.error('[MEDIA-UPLOADER] Upload failed:', error);
+      
+      let errorMessage = 'Upload failed';
+      if (error instanceof Error) {
+        if (error.message.includes('timeout') || error.message.includes('AbortError')) {
+          errorMessage = 'Upload timed out. Please try a smaller file or check your connection.';
+        } else if (error.message.includes('413') || error.message.includes('too large')) {
+          errorMessage = 'File too large. Please reduce file size and try again.';
+        } else if (error.message.includes('network') || error.message.includes('fetch')) {
+          errorMessage = 'Network error. Please check your connection and try again.';
+        } else {
+          errorMessage = error.message;
+        }
+      }
+      
+      setError(errorMessage);
+    } finally {
+      setUploading(false);
+      setTimeout(() => setUploadProgress(0), 1000); // Keep progress visible briefly
+    }
+  };
+
+  const handleDelete = async (mediaId: number) => {
+    if (!confirm('Are you sure you want to delete this media file?')) return;
+
+    try {
+      await biovisionApi.deleteMedia(mediaId.toString());
+      setMediaList(prev => prev.filter(m => m.id !== mediaId));
+      onMediaDeleted?.(mediaId);
+      console.log('[MEDIA-UPLOADER] Media deleted:', mediaId);
+    } catch (error) {
+      console.error('[MEDIA-UPLOADER] Delete failed:', error);
+      setError('Failed to delete media file');
+    }
+  };
+
+  const formatFileSize = uploadUtils.formatFileSize;
+
+  const getFileIcon = (type: string) => {
+    if (type.startsWith('image/')) return <Image className="w-4 h-4" />;
+    if (type.startsWith('video/')) return <Video className="w-4 h-4" />;
+    return <File className="w-4 h-4" />;
+  };
+
+  return (
+    <div className={`media-uploader ${className}`}>
+      {/* Upload Area */}
+      <div 
+        className="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center hover:border-green-400 transition-colors cursor-pointer"
+        onClick={() => fileInputRef.current?.click()}
+        onDrop={(e) => {
+          e.preventDefault();
+          handleFileSelect(e.dataTransfer.files);
+        }}
+        onDragOver={(e) => e.preventDefault()}
+      >
+        {uploading ? (
+          <div className="space-y-2">
+            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-green-600 mx-auto"></div>
+            <p className="text-sm text-gray-600">Uploading... {uploadProgress}%</p>
+            <div className="w-full bg-gray-200 rounded-full h-2">
+              <div 
+                className="bg-green-600 h-2 rounded-full transition-all duration-300"
+                style={{ width: `${uploadProgress}%` }}
+              ></div>
+            </div>
+          </div>
+        ) : (
+          <div className="space-y-2">
+            <Upload className="w-8 h-8 text-gray-400 mx-auto" />
+            <p className="text-sm font-medium text-gray-900">
+              Click to upload or drag and drop
+            </p>
+            <p className="text-xs text-gray-500">
+              JPG, PNG, JPEG, WEBP, PDF up to {formatFileSize(maxSize)}
+            </p>
+          </div>
+        )}
+      </div>
+
+      <input
+        type="file"
+        ref={fileInputRef}
+        onChange={(e) => handleFileSelect(e.target.files)}
+        accept={allowedTypes.join(',')}
+        multiple={allowMultiple}
+        className="hidden"
+      />
+
+      {/* Error Message */}
+      {error && (
+        <div className="mt-2 p-2 bg-red-50 border border-red-200 rounded text-red-700 text-sm flex items-center gap-2">
+          <AlertCircle className="w-4 h-4" />
+          {error}
+          <button onClick={() => setError(null)} className="ml-auto">
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+      )}
+
+      {/* Media List */}
+      {mediaList.length > 0 && (
+        <div className="mt-4 space-y-2">
+          <h4 className="text-sm font-medium text-gray-900">Uploaded Media</h4>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+            {mediaList.map((media) => (
+              <div
+                key={media.id}
+                className="flex items-center gap-3 p-3 border border-gray-200 rounded-lg hover:border-gray-300 transition-colors"
+              >
+                {/* Preview */}
+                <div className="flex-shrink-0">
+                  {media.type === 'image' && media.path ? (
+                    <img
+                      src={media.path}
+                      alt={media.originalName}
+                      className="w-12 h-12 object-cover rounded border"
+                    />
+                  ) : (
+                    <div className="w-12 h-12 bg-gray-100 rounded border flex items-center justify-center">
+                      {getFileIcon(media.mimeType)}
+                    </div>
+                  )}
+                </div>
+
+                {/* File Info */}
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm font-medium text-gray-900 truncate">
+                    {media.originalName}
+                  </p>
+                  <p className="text-xs text-gray-500">
+                    {media.sizeFormatted} • {media.category}
+                  </p>
+                </div>
+
+                {/* Actions */}
+                <div className="flex items-center gap-1">
+                  {media.path && (
+                    <a
+                      href={media.path}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="p-1 text-blue-600 hover:bg-blue-50 rounded"
+                      title="View"
+                    >
+                      <Eye className="w-4 h-4" />
+                    </a>
+                  )}
+                  <button
+                    onClick={() => handleDelete(media.id)}
+                    className="p-1 text-red-600 hover:bg-red-50 rounded"
+                    title="Delete"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default MediaUploader;
