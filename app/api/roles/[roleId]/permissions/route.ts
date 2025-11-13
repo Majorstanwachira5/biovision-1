@@ -1,12 +1,14 @@
 import { API_CONFIG } from "@/lib/api-config";
 import { NextRequest, NextResponse } from "next/server";
 
+type RouteParams = {
+  params: Promise<{ roleId: string }>;
+};
+
 // Update role permissions
-export async function PUT(
-  request: NextRequest,
-  { params }: { params: { roleId: string } }
-) {
+export async function PUT(request: NextRequest, { params }: RouteParams) {
   try {
+    const { roleId } = await params;
     const authHeader = request.headers.get("Authorization");
     if (!authHeader) {
       return NextResponse.json(
@@ -16,7 +18,6 @@ export async function PUT(
     }
 
     const { permissions } = await request.json();
-    const { roleId } = params;
 
     console.log(
       `[ROLE-PERMISSIONS-API] Updating permissions for role ${roleId}:`,
@@ -64,11 +65,9 @@ export async function PUT(
 }
 
 // Get role permissions
-export async function GET(
-  request: NextRequest,
-  { params }: { params: { roleId: string } }
-) {
+export async function GET(request: NextRequest, { params }: RouteParams) {
   try {
+    const { roleId } = await params;
     const authHeader = request.headers.get("Authorization");
     if (!authHeader) {
       return NextResponse.json(
@@ -76,8 +75,6 @@ export async function GET(
         { status: 401 }
       );
     }
-
-    const { roleId } = params;
 
     const response = await fetch(
       `${API_CONFIG.USER_SERVICE.BASE_URL}/roles/${roleId}/permissions`,
@@ -115,11 +112,9 @@ export async function GET(
 }
 
 // Delete role permissions
-export async function DELETE(
-  request: NextRequest,
-  { params }: { params: { roleId: string } }
-) {
+export async function DELETE(request: NextRequest, { params }: RouteParams) {
   try {
+    const { roleId } = await params;
     const authHeader = request.headers.get("Authorization");
     if (!authHeader) {
       return NextResponse.json(
@@ -127,8 +122,6 @@ export async function DELETE(
         { status: 401 }
       );
     }
-
-    const { roleId } = params;
 
     const response = await fetch(
       `${API_CONFIG.USER_SERVICE.BASE_URL}/roles/${roleId}/permissions`,
