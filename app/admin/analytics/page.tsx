@@ -11,11 +11,9 @@ import {
   Activity,
   ArrowUpRight,
   CheckCircle,
-  Download,
   Eye,
   Filter,
   Image,
-  LineChart,
   MapPin,
   Package,
   TrendingUp,
@@ -23,24 +21,50 @@ import {
 } from "lucide-react";
 import { useEffect, useState } from "react";
 
+// Define the analytics type
+interface TopRegion {
+  region: string;
+  count: number;
+}
+
+interface AnalyticsData {
+  totalProducts: number;
+  totalOutlets: number;
+  certifiedProducts: number;
+  pendingProducts: number;
+  totalUsers: number;
+  activeUsers: number;
+  contentViews: number;
+  platformGrowth: number;
+  avgSessionDuration: number;
+  topRegions: TopRegion[];
+  mediaStats: {
+    totalImages: number;
+    totalVideos: number;
+    totalMedia: number;
+  };
+}
+
+const initialAnalytics: AnalyticsData = {
+  totalProducts: 0,
+  totalOutlets: 0,
+  certifiedProducts: 0,
+  pendingProducts: 0,
+  totalUsers: 0,
+  activeUsers: 0,
+  contentViews: 0,
+  platformGrowth: 0,
+  avgSessionDuration: 0,
+  topRegions: [],
+  mediaStats: {
+    totalImages: 0,
+    totalVideos: 0,
+    totalMedia: 0,
+  },
+};
+
 export default function AnalyticsPage() {
-  const [analytics, setAnalytics] = useState({
-    totalProducts: 0,
-    totalOutlets: 0,
-    certifiedProducts: 0,
-    pendingProducts: 0,
-    totalUsers: 0,
-    activeUsers: 0,
-    contentViews: 0,
-    platformGrowth: 0,
-    avgSessionDuration: 0,
-    topRegions: [],
-    mediaStats: {
-      totalImages: 0,
-      totalVideos: 0,
-      totalMedia: 0,
-    },
-  });
+  const [analytics, setAnalytics] = useState<AnalyticsData>(initialAnalytics);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -138,22 +162,25 @@ export default function AnalyticsPage() {
         return acc;
       }, {});
 
-      const topRegions = Object.entries(locationGroups)
-        .map(([region, count]) => ({ region, count }))
-        .sort((a: any, b: any) => b.count - a.count)
+      const topRegions: TopRegion[] = Object.entries(locationGroups)
+        .map(([region, count]) => ({
+          region,
+          count: typeof count === "number" ? count : 0,
+        }))
+        .sort((a: TopRegion, b: TopRegion) => b.count - a.count)
         .slice(0, 5);
 
       // PURE REAL DATA ANALYTICS - NO ESTIMATES OR FAKE NUMBERS
-      const realAnalytics = {
+      const realAnalytics: AnalyticsData = {
         totalProducts: products.length,
         totalOutlets: outlets.length,
         certifiedProducts,
         pendingProducts,
-        totalUsers: users.length, // Real user count
-        activeUsers: users.length, // All users considered active (no fake calculation)
-        contentViews: totalViews, // Real view counts from API
-        platformGrowth: 0, // No growth data available - show zero
-        avgSessionDuration: 0, // No session data available - show zero
+        totalUsers: users.length,
+        activeUsers: users.length,
+        contentViews: totalViews,
+        platformGrowth: 0,
+        avgSessionDuration: 0,
         topRegions,
         mediaStats: {
           totalImages: imageCount,
@@ -195,7 +222,21 @@ export default function AnalyticsPage() {
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-3">
-          <DateRangeFilter />
+          <DateRangeFilter
+            onDateRangeChange={(
+              range: string,
+              startDate?: string,
+              endDate?: string
+            ) => {
+              // handle date range selection (update state, refetch, or log as needed)
+              console.log("[ANALYTICS] Date range changed:", {
+                range,
+                startDate,
+                endDate,
+              });
+            }}
+            defaultRange="30d"
+          />
           <button className="flex items-center gap-2 px-4 py-2 bg-white rounded-lg hover:bg-gray-50 transition-colors">
             <Filter className="w-4 h-4" />
             <span className="text-sm">Filter</span>
@@ -206,93 +247,94 @@ export default function AnalyticsPage() {
       {/* Key Metrics Overview */}
       <div className="flex flex-col justify-center items-start w-full mb-6">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 w-full">
-        <div className="bg-white p-6 rounded-xl">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm text-gray-600">Total Products</p>
-              <p className="text-2xl font-bold text-[#2c2a29]">
-                {dataUtils.formatNumber(analytics.totalProducts)}
-              </p>
+          <div className="bg-white p-6 rounded-xl">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm text-gray-600">Total Products</p>
+                <p className="text-2xl font-bold text-[#2c2a29]">
+                  {dataUtils.formatNumber(analytics.totalProducts)}
+                </p>
+              </div>
+              <Package className="w-8 h-8 text-[#2E7D32]" />
             </div>
-            <Package className="w-8 h-8 text-[#2E7D32]" />
+            <div className="flex items-center mt-2 text-sm">
+              <ArrowUpRight className="w-4 h-4 text-green-600 mr-1" />
+              <span className="text-green-600">
+                {analytics.certifiedProducts} certified
+              </span>
+              <span className="text-gray-500 ml-1">in database</span>
+            </div>
           </div>
-          <div className="flex items-center mt-2 text-sm">
-            <ArrowUpRight className="w-4 h-4 text-green-600 mr-1" />
-            <span className="text-green-600">
-              {analytics.certifiedProducts} certified
-            </span>
-            <span className="text-gray-500 ml-1">in database</span>
-          </div>
-        </div>
 
-        <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-200">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm text-gray-600">Total Outlets</p>
-              <p className="text-2xl font-bold text-[#2c2a29]">
-                {dataUtils.formatNumber(analytics.totalOutlets)}
-              </p>
+          <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-200">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm text-gray-600">Total Outlets</p>
+                <p className="text-2xl font-bold text-[#2c2a29]">
+                  {dataUtils.formatNumber(analytics.totalOutlets)}
+                </p>
+              </div>
+              <MapPin className="w-8 h-8 text-[#2E7D32]" />
             </div>
-            <MapPin className="w-8 h-8 text-[#2E7D32]" />
+            <div className="flex items-center mt-2 text-sm">
+              <ArrowUpRight className="w-4 h-4 text-gray-400 mr-1" />
+              <span className="text-gray-500">No growth data</span>
+            </div>
           </div>
-          <div className="flex items-center mt-2 text-sm">
-            <ArrowUpRight className="w-4 h-4 text-gray-400 mr-1" />
-            <span className="text-gray-500">No growth data</span>
-          </div>
-        </div>
 
-        <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-200">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm text-gray-600">Platform Activity</p>
-              <p className="text-2xl font-bold text-[#2c2a29]">
-                {dataUtils.formatNumber(analytics.contentViews)}
-              </p>
+          <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-200">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm text-gray-600">Platform Activity</p>
+                <p className="text-2xl font-bold text-[#2c2a29]">
+                  {dataUtils.formatNumber(analytics.contentViews)}
+                </p>
+              </div>
+              <Activity className="w-8 h-8 text-[#2E7D32]" />
             </div>
-            <Activity className="w-8 h-8 text-[#2E7D32]" />
+            <div className="flex items-center mt-2 text-sm">
+              {analytics.platformGrowth > 0 ? (
+                <>
+                  <ArrowUpRight className="w-4 h-4 text-green-600 mr-1" />
+                  <span className="text-green-600">
+                    +{analytics.platformGrowth}%
+                  </span>
+                  <span className="text-gray-500 ml-1">growth rate</span>
+                </>
+              ) : (
+                <>
+                  <ArrowUpRight className="w-4 h-4 text-gray-400 mr-1" />
+                  <span className="text-gray-500">No growth data</span>
+                </>
+              )}
+            </div>
           </div>
-          <div className="flex items-center mt-2 text-sm">
-            {analytics.platformGrowth > 0 ? (
-              <>
-                <ArrowUpRight className="w-4 h-4 text-green-600 mr-1" />
-                <span className="text-green-600">
-                  +{analytics.platformGrowth}%
-                </span>
-                <span className="text-gray-500 ml-1">growth rate</span>
-              </>
-            ) : (
-              <>
-                <ArrowUpRight className="w-4 h-4 text-gray-400 mr-1" />
-                <span className="text-gray-500">No growth data</span>
-              </>
-            )}
-          </div>
-        </div>
 
-        <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-200">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm text-gray-600">Certification Rate</p>
-              <p className="text-2xl font-bold text-[#2c2a29]">
-                {analytics.totalProducts > 0
-                  ? Math.round(
-                      (analytics.certifiedProducts / analytics.totalProducts) *
-                        100
-                    )
-                  : 0}
-                %
-              </p>
+          <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-200">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm text-gray-600">Certification Rate</p>
+                <p className="text-2xl font-bold text-[#2c2a29]">
+                  {analytics.totalProducts > 0
+                    ? Math.round(
+                        (analytics.certifiedProducts /
+                          analytics.totalProducts) *
+                          100
+                      )
+                    : 0}
+                  %
+                </p>
+              </div>
+              <TrendingUp className="w-8 h-8 text-[#2E7D32]" />
             </div>
-            <TrendingUp className="w-8 h-8 text-[#2E7D32]" />
+            <div className="flex items-center mt-2 text-sm">
+              <ArrowUpRight className="w-4 h-4 text-green-600 mr-1" />
+              <span className="text-green-600">
+                {analytics.pendingProducts} pending
+              </span>
+              <span className="text-gray-500 ml-1">review</span>
+            </div>
           </div>
-          <div className="flex items-center mt-2 text-sm">
-            <ArrowUpRight className="w-4 h-4 text-green-600 mr-1" />
-            <span className="text-green-600">
-              {analytics.pendingProducts} pending
-            </span>
-            <span className="text-gray-500 ml-1">review</span>
-          </div>
-        </div>
         </div>
       </div>
 
@@ -494,8 +536,6 @@ export default function AnalyticsPage() {
             )}
           </div>
         </div>
-
-
       </div>
 
       {/* Recent Activity with Real Images */}
@@ -604,8 +644,6 @@ export default function AnalyticsPage() {
           </div>
         </div>
       </div>
-
-
     </div>
   );
 }
