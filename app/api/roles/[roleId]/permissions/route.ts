@@ -1,13 +1,14 @@
 import { API_CONFIG } from "@/lib/api-config";
 import { NextRequest, NextResponse } from "next/server";
 
-// Define the proper type for params
-interface RouteParams {
-  params: { roleId: string };
-}
+// Correct type definition for route context
+type RouteParams = { roleId: string };
 
 // Update role permissions
-export async function PUT(request: NextRequest, { params }: RouteParams) {
+export async function PUT(
+  request: NextRequest,
+  { params }: { params: RouteParams }
+) {
   try {
     const authHeader = request.headers.get("Authorization");
     if (!authHeader) {
@@ -66,7 +67,10 @@ export async function PUT(request: NextRequest, { params }: RouteParams) {
 }
 
 // Get role permissions
-export async function GET(request: NextRequest, { params }: RouteParams) {
+export async function GET(
+  request: NextRequest,
+  { params }: { params: RouteParams }
+) {
   try {
     const authHeader = request.headers.get("Authorization");
     if (!authHeader) {
@@ -76,7 +80,7 @@ export async function GET(request: NextRequest, { params }: RouteParams) {
       );
     }
 
-    const { roleId } = params;
+    const { roleId } = await params;
 
     const response = await fetch(
       `${API_CONFIG.USER_SERVICE.BASE_URL}/roles/${roleId}/permissions`,
