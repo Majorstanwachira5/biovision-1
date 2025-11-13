@@ -57,32 +57,19 @@ export default function MediaManagementPage() {
   );
 
   return (
-    <AdminLayout>
-      <div className="max-w-7xl mx-auto p-6">
+    <div className="flex w-full min-h-screen flex-col items-start gap-5 px-6 bg-admin-primary font-sans">
         {/* Page Header */}
-        <div className="mb-8">
-          <div className="flex items-center justify-between">
-            <div>
-              <h1 className="text-3xl font-bold text-gray-900">Media Management</h1>
-              <p className="text-gray-600 mt-2">
-                Upload, organize, and manage all media files across your BioVision platform
-              </p>
-            </div>
-            
-            <button
-              onClick={() => setRefreshKey(prev => prev + 1)}
-              className="flex items-center gap-2 px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors"
-              title="Refresh Gallery"
-            >
-              <RefreshCw className="w-4 h-4" />
-              Refresh
-            </button>
+        <section className="relative w-full flex items-center justify-between pt-6">
+          <div className="flex flex-col">
+            <h1 className="text-3xl font-bold text-gray-900">Media Management</h1>
+            <p className="text-gray-600 mt-2">
+              Upload, organize, and manage all media files across your BioVision platform
+            </p>
           </div>
-        </div>
-
+        </section>
 
         {/* Tab Navigation */}
-        <div className="flex items-center justify-between mb-6">
+        <div className="w-full flex items-center justify-between mb-6">
           <div className="flex items-center gap-4">
             <TabButton
               id="gallery"
@@ -118,8 +105,8 @@ export default function MediaManagementPage() {
         </div>
 
         {/* Content Area */}
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
-          {activeTab === 'upload' ? (
+        {activeTab === 'upload' ? (
+          <div className="w-full bg-white rounded-xl border border-gray-200 overflow-hidden">
             <div className="p-6">
               <div className="max-w-2xl">
                 <h2 className="text-xl font-semibold text-gray-900 mb-4">Upload Media Files</h2>
@@ -129,8 +116,8 @@ export default function MediaManagementPage() {
                 
                 <MediaUploader
                   category={selectedCategory !== 'all' ? selectedCategory : 'general'}
-                  onUploadComplete={handleUploadComplete}
-                  maxFiles={10}
+                  onMediaUploaded={handleUploadComplete}
+                  allowMultiple={true}
                   className="border-2 border-dashed border-gray-300 rounded-lg"
                 />
 
@@ -145,8 +132,10 @@ export default function MediaManagementPage() {
                 </div>
               </div>
             </div>
-          ) : (
-            <div className="p-6">
+          </div>
+        ) : (
+          <div className="w-full">
+            <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
               <MediaGallery
                 key={refreshKey}
                 category={selectedCategory !== 'all' ? selectedCategory : undefined}
@@ -155,12 +144,12 @@ export default function MediaManagementPage() {
                 className="min-h-[600px]"
               />
             </div>
-          )}
-        </div>
+          </div>
+        )}
 
         {/* Usage Examples */}
         {activeTab === 'gallery' && (
-          <div className="mt-8 bg-gray-50 rounded-xl p-6">
+          <div className="w-full mt-4 mb-4 bg-gray-50 rounded-xl p-6">
             <h3 className="font-semibold text-gray-900 mb-4">Media Usage by Category</h3>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               {categories.slice(1).map((category) => {
@@ -184,7 +173,6 @@ export default function MediaManagementPage() {
             </div>
           </div>
         )}
-      </div>
-    </AdminLayout>
+    </div>
   );
 }

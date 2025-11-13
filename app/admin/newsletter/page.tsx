@@ -183,13 +183,25 @@ const NewsletterPage = () => {
   }
 
   return (
-    <div className="flex w-full min-h-screen flex-col items-start gap-5 px-6 bg-admin-primary font-sans">
+    <div className="flex w-full min-h-screen flex-col items-start px-6 bg-admin-primary font-sans">
       {/* BioVision5 Elegant Header */}
-      <section className="mb-4 pt-4">
-        <h1 className={typography.pageTitle}>Newsletter Management</h1>
-        <p className={typography.pageSubtitle}>
-          Create and manage email campaigns to engage your community.
-        </p>
+      <section className="relative w-full flex items-center justify-between pt-6">
+        <div className="flex flex-col">
+          <h1 className={typography.pageTitle}>Newsletter Management</h1>
+          <p className={typography.pageSubtitle}>
+            Create and manage email campaigns to engage your community.
+          </p>
+        </div>
+        <div className="relative">
+          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
+          <input
+            type="text"
+            placeholder="Search newsletters..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className="w-96 pl-10 px-4 py-2 bg-white border-0 rounded-lg focus:ring-2 focus:ring-[#2E7D32] outline-none transition-all"
+          />
+        </div>
       </section>
 
       {/* Success/Error Messages */}
@@ -209,12 +221,12 @@ const NewsletterPage = () => {
       )}
 
       {/* BioVision5 Exact Stats Cards Design */}
-      <div className="flex flex-col justify-center items-start gap-[20px] w-full">
+      <div className="flex flex-col justify-center items-start w-full mb-6">
         <div className="flex flex-col lg:flex-row justify-between items-start w-full gap-[20px]">
           {/* Stats Cards */}
           <div className="flex flex-1 flex-col items-start gap-[10px] w-full">
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-[20px] w-full min-w-0">
-              <div className="flex w-full min-w-[200px] h-[160px] p-[16px_16px_24px] flex-col justify-center items-start gap-[18px] rounded-[10px] border border-[#2C2A29]/10 bg-[#FFFDF7] shadow-[1px_6px_10px_0px_rgba(0,0,0,0.04)]">
+              <div className="flex w-full min-w-[200px] h-[160px] pt-0 px-[16px] pb-[24px] flex-col justify-center items-start gap-[18px] rounded-[10px] border border-[#2C2A29]/10 bg-[#FFFDF7]">
                 <div className="text-[#2C2A29] font-helvetica text-[18px] font-medium leading-[28px]">
                   Newsletters
                 </div>
@@ -226,7 +238,7 @@ const NewsletterPage = () => {
                 </div>
               </div>
 
-              <div className="flex w-full min-w-[200px] h-[160px] p-[16px_16px_24px] flex-col justify-center items-start gap-[18px] rounded-[10px] border border-[#2C2A29]/10 bg-[#F8FFEF] shadow-[1px_6px_10px_0px_rgba(0,0,0,0.04)]">
+              <div className="flex w-full min-w-[200px] h-[160px] p-[16px_16px_24px] flex-col justify-center items-start gap-[18px] rounded-[10px] border border-[#2C2A29]/10 bg-[#F8FFEF]">
                 <div className="text-[#2C2A29] font-helvetica text-[18px] font-medium leading-[28px]">
                   Sent
                 </div>
@@ -238,7 +250,7 @@ const NewsletterPage = () => {
                 </div>
               </div>
 
-              <div className="flex w-full min-w-[200px] h-[160px] p-[16px_16px_24px] flex-col justify-center items-start gap-[18px] rounded-[10px] border border-[#2C2A29]/10 bg-[#DFF1FF] shadow-[1px_6px_10px_0px_rgba(0,0,0,0.04)]">
+              <div className="flex w-full min-w-[200px] h-[160px] p-[16px_16px_24px] flex-col justify-center items-start gap-[18px] rounded-[10px] border border-[#2C2A29]/10 bg-[#DFF1FF]">
                 <div className="text-[#2C2A29] font-helvetica text-[18px] font-medium leading-[28px]">
                   Drafts
                 </div>
@@ -278,16 +290,6 @@ const NewsletterPage = () => {
             <div className={typography.sectionTitle}>All Newsletters</div>
           </div>
           <div className="flex items-center gap-3">
-            <div className="relative">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
-              <input
-                type="text"
-                placeholder="Search newsletters..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className={`${components.input.search} pl-10`}
-              />
-            </div>
             <button
               onClick={() => setShowAddModal(true)}
               className="text-white text-center font-helvetica text-[14px] font-medium leading-normal flex h-[38px] px-4 py-[10px] justify-center items-center gap-[10px] rounded-[20px] bg-[#2E7D32] whitespace-nowrap hover:bg-[#1B5E20] transition-colors"

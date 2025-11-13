@@ -6,18 +6,19 @@
 
 @layer base {
   /* Ensure full width at all zoom levels */
-  html, body {
+  html,
+  body {
     width: 100% !important;
     max-width: none !important;
     margin: 0 !important;
     padding: 0 !important;
     overflow-x: hidden;
   }
-  
+
   * {
     box-sizing: border-box;
   }
-  
+
   /* Mobile-specific optimizations */
   @media (max-width: 768px) {
     html {
@@ -25,40 +26,45 @@
       -ms-text-size-adjust: 100%;
       text-size-adjust: 100%;
     }
-    
+
     body {
       -webkit-font-smoothing: antialiased;
       -moz-osx-font-smoothing: grayscale;
       touch-action: manipulation;
     }
-    
+
     /* Prevent horizontal scrolling on mobile */
     * {
       max-width: 100%;
       word-wrap: break-word;
       overflow-wrap: break-word;
     }
-    
+
     /* Better touch targets */
-    button, [role="button"], input[type="button"], input[type="submit"] {
+    button,
+    [role="button"],
+    input[type="button"],
+    input[type="submit"] {
       min-height: 44px;
       min-width: 44px;
       touch-action: manipulation;
     }
-    
+
     /* Input field optimizations */
-    input, textarea, select {
+    input,
+    textarea,
+    select {
       font-size: 16px; /* Prevents zoom on iOS */
       -webkit-appearance: none;
       appearance: none;
     }
-    
+
     /* Fix for Android viewport issues */
     .container {
       padding-left: 1rem !important;
       padding-right: 1rem !important;
     }
-    
+
     /* Prevent mobile Safari zoom and Android layout issues */
     input[type="email"],
     input[type="tel"],
@@ -66,7 +72,7 @@
     input[type="url"] {
       font-size: 16px !important;
     }
-    
+
     /* Force proper mobile viewport handling */
     #__next {
       overflow-x: hidden;
@@ -74,7 +80,7 @@
       min-height: 100dvh;
     }
   }
-  
+
   /**
    * Design system colors based on the admin dashboard
    * Using HSL format for consistency with Tailwind CSS
@@ -128,7 +134,7 @@
     --sidebar-primary-foreground: 0 0% 98%;
     --sidebar-accent: 240 4.8% 95.9%;
     --sidebar-accent-foreground: 240 5.9% 10%;
-    --sidebar-border: 220 13% 91%;
+    --sidebar-border: 220% 10% 91%;
     --sidebar-ring: 217.2 91.2% 59.8%;
 
     /* New Design-specific colors (converted to HSL) */
@@ -188,22 +194,22 @@
     --card-users-bg: var(--accent-pink);
     --card-users-text: var(--text-primary);
     --card-users-accent: var(--button-primary);
-    
+
     --card-outlets-bg: var(--accent-peach);
     --card-outlets-text: var(--text-primary);
     --card-outlets-accent: var(--button-primary);
-    
+
     --card-products-bg: var(--accent-blue);
     --card-products-text: var(--text-primary);
     --card-products-accent: var(--button-primary);
-    
+
     --card-activity-bg: var(--accent-green-light);
     --card-activity-text: var(--text-primary);
     --card-activity-accent: var(--success-green);
-    
+
     --card-survey-bg: var(--bg-card);
     --card-survey-accent: var(--success-green);
-    
+
     --card-newsletter-bg: var(--bg-card);
     --card-newsletter-accent: var(--success-green);
   }
@@ -254,7 +260,7 @@
     --sidebar-primary-foreground: 0 0% 100%;
     --sidebar-accent: 240 3.7% 15.9%;
     --sidebar-accent-foreground: 240 4.8% 95.9%;
-    --sidebar-border: 240 3.7% 15.9%;
+    --sidebar-border: 240 2.5% 15.9%;
     --sidebar-ring: 217.2 91.2% 59.8%;
 
     /* New Design-specific colors (converted to HSL) */
@@ -282,8 +288,10 @@
   --container-screens-2xl: 1400px;
 
   /* Font Families */
-  --font-helvetica: "Helvetica Neue", -apple-system, "Roboto", "Helvetica", sans-serif;
-  --font-sans: system-ui, -apple-system, "Segoe UI", "Roboto", "Ubuntu", "Cantarell", "Noto Sans", sans-serif;
+  --font-helvetica: "Helvetica Neue", -apple-system, "Roboto", "Helvetica",
+    sans-serif;
+  --font-sans: system-ui, -apple-system, "Segoe UI", "Roboto", "Ubuntu",
+    "Cantarell", "Noto Sans", sans-serif;
 
   /* Colors */
   --color-border: hsl(var(--border));
@@ -354,22 +362,22 @@
   --color-card-users-bg: hsl(var(--card-users-bg));
   --color-card-users-text: hsl(var(--card-users-text));
   --color-card-users-accent: hsl(var(--card-users-accent));
-  
+
   --color-card-outlets-bg: hsl(var(--card-outlets-bg));
   --color-card-outlets-text: hsl(var(--card-outlets-text));
   --color-card-outlets-accent: hsl(var(--card-outlets-accent));
-  
+
   --color-card-products-bg: hsl(var(--card-products-bg));
   --color-card-products-text: hsl(var(--card-products-text));
   --color-card-products-accent: hsl(var(--card-products-accent));
-  
+
   --color-card-activity-bg: hsl(var(--card-activity-bg));
   --color-card-activity-text: hsl(var(--card-activity-text));
   --color-card-activity-accent: hsl(var(--card-activity-accent));
-  
+
   --color-card-survey-bg: hsl(var(--card-survey-bg));
   --color-card-survey-accent: hsl(var(--card-survey-accent));
-  
+
   --color-card-newsletter-bg: hsl(var(--card-newsletter-bg));
   --color-card-newsletter-accent: hsl(var(--card-newsletter-accent));
 
@@ -377,29 +385,29 @@
   --color-bg-primary: hsl(var(--bg-primary));
   --color-bg-card: hsl(var(--bg-card));
   --color-bg-card-muted: hsl(var(--bg-card-muted));
-  
+
   --color-accent-pink: hsl(var(--accent-pink));
   --color-accent-peach: hsl(var(--accent-peach));
   --color-accent-blue: hsl(var(--accent-blue));
   --color-accent-green-light: hsl(var(--accent-green-light));
-  
+
   --color-text-primary: hsl(var(--text-primary));
   --color-text-secondary: hsl(var(--text-secondary));
   --color-text-muted: hsl(var(--text-muted));
-  
+
   --color-success-green: hsl(var(--success-green));
   --color-success-light: hsl(var(--success-light));
-  
+
   --color-chart-line: hsl(var(--chart-line));
   --color-chart-fill: hsl(var(--chart-fill));
   --color-chart-dotted: hsl(var(--chart-dotted));
-  
+
   --color-status-up: hsl(var(--status-up));
   --color-status-down: hsl(var(--status-down));
-  
+
   --color-border-light: hsl(var(--border-light));
   --color-border-card: hsl(var(--border-card));
-  
+
   --color-button-primary: hsl(var(--button-primary));
   --color-button-hover: hsl(var(--button-hover));
   --color-icon-gray: hsl(var(--icon-gray));
@@ -408,22 +416,22 @@
   --border-radius-lg: var(--radius);
   --border-radius-md: calc(var(--radius) - 2px);
   --border-radius-sm: calc(var(--radius) - 4px);
-  
+
   /* Spacing/Gap utilities - Tailwind CSS v4 compatible */
   --spacing-0: 0;
-  --spacing-1: 0.25rem;  /* 4px */
-  --spacing-2: 0.5rem;   /* 8px */
-  --spacing-3: 0.75rem;  /* 12px */
-  --spacing-4: 1rem;     /* 16px */
-  --spacing-5: 1.25rem;  /* 20px */
-  --spacing-6: 1.5rem;   /* 24px */
-  --spacing-7: 1.75rem;  /* 28px */
-  --spacing-8: 2rem;     /* 32px */
-  --spacing-10: 2.5rem;  /* 40px */
-  --spacing-12: 3rem;    /* 48px */
-  --spacing-16: 4rem;    /* 64px */
-  --spacing-20: 5rem;    /* 80px */
-  --spacing-24: 6rem;    /* 96px */
+  --spacing-1: 0.25rem; /* 4px */
+  --spacing-2: 0.5rem; /* 8px */
+  --spacing-3: 0.75rem; /* 12px */
+  --spacing-4: 1rem; /* 16px */
+  --spacing-5: 1.25rem; /* 20px */
+  --spacing-6: 1.5rem; /* 24px */
+  --spacing-7: 1.75rem; /* 28px */
+  --spacing-8: 2rem; /* 32px */
+  --spacing-10: 2.5rem; /* 40px */
+  --spacing-12: 3rem; /* 48px */
+  --spacing-16: 4rem; /* 64px */
+  --spacing-20: 5rem; /* 80px */
+  --spacing-24: 6rem; /* 96px */
 
   /* Keyframes */
   @keyframes accordion-down {
@@ -442,7 +450,7 @@
       height: "0";
     }
   }
-  
+
   @keyframes notification-slide-in {
     from {
       opacity: 0;
@@ -453,20 +461,28 @@
       transform: translateY(0);
     }
   }
-  
+
   @keyframes notification-pulse {
-    0%, 100% {
+    0%,
+    100% {
       opacity: 1;
     }
     50% {
       opacity: 0.7;
     }
   }
-  
+
   @keyframes bell-shake {
-    0%, 100% { transform: rotate(0deg); }
-    25% { transform: rotate(-10deg); }
-    75% { transform: rotate(10deg); }
+    0%,
+    100% {
+      transform: rotate(0deg);
+    }
+    25% {
+      transform: rotate(-10deg);
+    }
+    75% {
+      transform: rotate(10deg);
+    }
   }
 
   /* Animations */
@@ -490,7 +506,8 @@
   * {
     @apply border-border;
   }
-  html, body {
+  html,
+  body {
     margin: 0;
     padding: 0;
   }
@@ -505,7 +522,7 @@
   .text-balance {
     text-wrap: balance;
   }
-  
+
   /* Top Section Card Utility Classes */
   .card-users {
     background-color: hsl(var(--card-users-bg));
@@ -517,7 +534,7 @@
   .bg-card-users-accent {
     background-color: hsl(var(--card-users-accent));
   }
-  
+
   .card-outlets {
     background-color: hsl(var(--card-outlets-bg));
     color: hsl(var(--card-outlets-text));
@@ -528,7 +545,7 @@
   .bg-card-outlets-accent {
     background-color: hsl(var(--card-outlets-accent));
   }
-  
+
   .card-products {
     background-color: hsl(var(--card-products-bg));
     color: hsl(var(--card-products-text));
@@ -539,7 +556,7 @@
   .bg-card-products-accent {
     background-color: hsl(var(--card-products-accent));
   }
-  
+
   .card-activity {
     background-color: hsl(var(--card-activity-bg));
     color: hsl(var(--card-activity-text));
@@ -550,7 +567,7 @@
   .bg-card-activity-accent {
     background-color: hsl(var(--card-activity-accent));
   }
-  
+
   .card-survey {
     background-color: hsl(var(--card-survey-bg));
     color: hsl(var(--card-activity-text)); /* Using activity text color */
@@ -561,7 +578,7 @@
   .bg-card-survey-accent {
     background-color: hsl(var(--card-survey-accent));
   }
-  
+
   .card-newsletter {
     background-color: hsl(var(--card-newsletter-bg));
     color: hsl(var(--card-activity-text)); /* Using activity text color */
@@ -572,24 +589,24 @@
   .bg-card-newsletter-accent {
     background-color: hsl(var(--card-newsletter-accent));
   }
-  
+
   /* Notification-specific utility classes */
   .notification-slide-in {
     animation: var(--animation-notification-slide-in);
   }
-  
+
   .notification-pulse {
     animation: var(--animation-notification-pulse);
   }
-  
+
   .bell-shake {
     animation: var(--animation-bell-shake);
   }
-  
+
   .notification-item-enter {
     animation: notification-slide-in 0.3s ease-out;
   }
-  
+
   /* New Admin Dashboard Palette Utility Classes */
   .bg-admin-primary {
     background-color: hsl(var(--bg-primary));
@@ -600,7 +617,7 @@
   .bg-admin-card-muted {
     background-color: hsl(var(--bg-card-muted));
   }
-  
+
   .bg-accent-pink {
     background-color: hsl(var(--accent-pink));
   }
@@ -613,7 +630,7 @@
   .bg-accent-green-light {
     background-color: hsl(var(--accent-green-light));
   }
-  
+
   .text-admin-primary {
     color: hsl(var(--text-primary));
   }
@@ -623,7 +640,7 @@
   .text-admin-muted {
     color: hsl(var(--text-muted));
   }
-  
+
   .text-success-green {
     color: hsl(var(--success-green));
   }
@@ -636,21 +653,21 @@
   .bg-success-light {
     background-color: hsl(var(--success-light));
   }
-  
+
   .text-status-up {
     color: hsl(var(--status-up));
   }
   .text-status-down {
     color: hsl(var(--status-down));
   }
-  
+
   .border-admin-light {
     border-color: hsl(var(--border-light));
   }
   .border-admin-card {
     border-color: hsl(var(--border-card));
   }
-  
+
   .bg-button-primary {
     background-color: hsl(var(--button-primary));
   }

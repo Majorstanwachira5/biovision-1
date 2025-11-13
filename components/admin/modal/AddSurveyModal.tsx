@@ -1,8 +1,8 @@
-"use client"
+"use client";
 
-import { useRef, useEffect, useState } from "react";
-import { MediaUploader } from '../shared/MediaUploader';
-import { biovisionApi } from '@/lib/api-config';
+import { biovisionApi } from "@/lib/api-config";
+import { useEffect, useRef, useState } from "react";
+import { MediaUploader } from "../shared/MediaUploader";
 
 interface ModalProps {
   isOpen: boolean;
@@ -12,7 +12,7 @@ interface ModalProps {
 
 interface Question {
   id: string;
-  type: 'text' | 'multiple-choice' | 'rating' | 'yes-no' | 'date' | 'textarea';
+  type: "text" | "multiple-choice" | "rating" | "yes-no" | "date" | "textarea";
   title: string;
   description?: string;
   required: boolean;
@@ -20,53 +20,67 @@ interface Question {
 }
 
 const surveyCategories = [
-  "Customer Feedback", "Product Research", "Event Feedback", "Market Survey", 
-  "User Experience", "Community Poll", "Research Study", "Opinion Poll"
+  "Customer Feedback",
+  "Product Research",
+  "Event Feedback",
+  "Market Survey",
+  "User Experience",
+  "Community Poll",
+  "Research Study",
+  "Opinion Poll",
 ];
 
 const surveyTypes = [
-  "Feedback Survey", "Research Survey", "Poll", "Quiz", "Application Form", 
-  "Registration Form", "Evaluation Form", "Customer Survey"
+  "Feedback Survey",
+  "Research Survey",
+  "Poll",
+  "Quiz",
+  "Application Form",
+  "Registration Form",
+  "Evaluation Form",
+  "Customer Survey",
 ];
 
 const questionTypes = [
-  { value: 'text', label: 'Short Text' },
-  { value: 'textarea', label: 'Long Text' },
-  { value: 'multiple-choice', label: 'Multiple Choice' },
-  { value: 'rating', label: 'Rating Scale (1-5)' },
-  { value: 'yes-no', label: 'Yes/No' },
-  { value: 'date', label: 'Date Picker' }
+  { value: "text", label: "Short Text" },
+  { value: "textarea", label: "Long Text" },
+  { value: "multiple-choice", label: "Multiple Choice" },
+  { value: "rating", label: "Rating Scale (1-5)" },
+  { value: "yes-no", label: "Yes/No" },
+  { value: "date", label: "Date Picker" },
 ];
 
-function AddSurveyModal ({
-  isOpen,
-  onClose,
-  onSuccess
-}: ModalProps) {
+function AddSurveyModal({ isOpen, onClose, onSuccess }: ModalProps) {
   const modalRef = useRef<HTMLDivElement>(null);
   const [uploadedImageUrls, setUploadedImageUrls] = useState<string[]>([]);
-  const [surveyId, setSurveyId] = useState<string | undefined>();
   const [isCreating, setIsCreating] = useState(false);
   const [showFileUpload, setShowFileUpload] = useState(false);
   const [outlets, setOutlets] = useState<any[]>([]);
-  
+
+  // Add the missing state declarations
+  const [surveyId, setSurveyId] = useState<string | undefined>(undefined);
+  const [expiryDate, setExpiryDate] = useState("");
+
   // Survey-specific form fields
-  const [surveyTitle, setSurveyTitle] = useState('');
-  const [description, setDescription] = useState('');
-  const [surveyCategory, setSurveyCategory] = useState('Customer Feedback');
-  const [surveyType, setSurveyType] = useState('Feedback Survey');
-  const [targetOutlet, setTargetOutlet] = useState('');
-  const [publishDate, setPublishDate] = useState('');
-  const [publishTime, setPublishTime] = useState('');
-  const [expiryDate, setExpiryDate] = useState('');
-  const [expiryTime, setExpiryTime] = useState('');
-  const [status, setStatus] = useState<'draft' | 'published' | 'scheduled'>('draft');
+  const [surveyTitle, setSurveyTitle] = useState("");
+  const [description, setDescription] = useState("");
+  const [surveyCategory, setSurveyCategory] = useState("Customer Feedback");
+  const [surveyType, setSurveyType] = useState("Feedback Survey");
+  const [targetOutlet, setTargetOutlet] = useState("");
+  const [publishDate, setPublishDate] = useState("");
+  const [publishTime, setPublishTime] = useState("");
+  const [expiryTime, setExpiryTime] = useState("");
+  const [status, setStatus] = useState<"draft" | "published" | "scheduled">(
+    "draft"
+  );
   const [isAnonymous, setIsAnonymous] = useState(true);
   const [allowMultipleResponses, setAllowMultipleResponses] = useState(false);
   const [requireLogin, setRequireLogin] = useState(false);
   const [showResults, setShowResults] = useState(false);
   const [maxResponses, setMaxResponses] = useState<number | undefined>();
-  const [thankYouMessage, setThankYouMessage] = useState('Thank you for your response!');
+  const [thankYouMessage, setThankYouMessage] = useState(
+    "Thank you for your response!"
+  );
 
   // Questions management
   const [questions, setQuestions] = useState<Question[]>([]);
@@ -88,14 +102,17 @@ function AddSurveyModal ({
         setOutlets(response.data);
       }
     } catch (error) {
-      console.error('Error loading outlets:', error);
+      console.error("Error loading outlets:", error);
     }
   };
 
   // Close modal when clicking outside
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
-      if (modalRef.current && !modalRef.current.contains(event.target as Node)) {
+      if (
+        modalRef.current &&
+        !modalRef.current.contains(event.target as Node)
+      ) {
         onClose();
       }
     }
@@ -108,7 +125,7 @@ function AddSurveyModal ({
 
     return () => {
       document.removeEventListener("mousedown", handleClickOutside);
-      document.body.style.overflow = '';
+      document.body.style.overflow = "";
     };
   }, [isOpen, onClose]);
 
@@ -122,46 +139,51 @@ function AddSurveyModal ({
   }, [isOpen]);
 
   const handleImageUpload = (imageUrl: string) => {
-    setUploadedImageUrls(prev => [...prev, imageUrl]);
-    console.log('Survey image uploaded:', imageUrl);
+    setUploadedImageUrls((prev) => [...prev, imageUrl]);
+    console.log("Survey image uploaded:", imageUrl);
   };
 
   // Question management functions
-  const addQuestion = (type: Question['type']) => {
+  const addQuestion = (type: Question["type"]) => {
     const newQuestion: Question = {
       id: `q_${Date.now()}`,
       type,
-      title: 'New Question',
+      title: "New Question",
       required: false,
-      options: type === 'multiple-choice' ? ['Option 1', 'Option 2'] : undefined
+      options:
+        type === "multiple-choice" ? ["Option 1", "Option 2"] : undefined,
     };
 
-    setQuestions(prev => [...prev, newQuestion]);
+    setQuestions((prev) => [...prev, newQuestion]);
     setActiveQuestion(newQuestion.id);
   };
 
   const updateQuestion = (questionId: string, updates: Partial<Question>) => {
-    setQuestions(prev => prev.map(q => 
-      q.id === questionId ? { ...q, ...updates } : q
-    ));
+    setQuestions((prev) =>
+      prev.map((q) => (q.id === questionId ? { ...q, ...updates } : q))
+    );
   };
 
   const deleteQuestion = (questionId: string) => {
-    setQuestions(prev => prev.filter(q => q.id !== questionId));
+    setQuestions((prev) => prev.filter((q) => q.id !== questionId));
     setActiveQuestion(null);
   };
 
   const addOption = (questionId: string) => {
-    const question = questions.find(q => q.id === questionId);
+    const question = questions.find((q) => q.id === questionId);
     if (question && question.options) {
       updateQuestion(questionId, {
-        options: [...question.options, 'New Option']
+        options: [...question.options, "New Option"],
       });
     }
   };
 
-  const updateOption = (questionId: string, optionIndex: number, value: string) => {
-    const question = questions.find(q => q.id === questionId);
+  const updateOption = (
+    questionId: string,
+    optionIndex: number,
+    value: string
+  ) => {
+    const question = questions.find((q) => q.id === questionId);
     if (question?.options) {
       const newOptions = [...question.options];
       newOptions[optionIndex] = value;
@@ -170,7 +192,7 @@ function AddSurveyModal ({
   };
 
   const removeOption = (questionId: string, optionIndex: number) => {
-    const question = questions.find(q => q.id === questionId);
+    const question = questions.find((q) => q.id === questionId);
     if (question?.options && question.options.length > 2) {
       const newOptions = question.options.filter((_, i) => i !== optionIndex);
       updateQuestion(questionId, { options: newOptions });
@@ -181,19 +203,19 @@ function AddSurveyModal ({
     // Clear previous messages
     setSuccessMessage(null);
     setErrorMessage(null);
-    
+
     if (!surveyTitle.trim()) {
-      setErrorMessage('Please enter a survey title');
+      setErrorMessage("Please enter a survey title");
       return;
     }
 
     if (!description.trim()) {
-      setErrorMessage('Please enter a survey description');
+      setErrorMessage("Please enter a survey description");
       return;
     }
 
     if (questions.length === 0) {
-      setErrorMessage('Please add at least one question to your survey');
+      setErrorMessage("Please add at least one question to your survey");
       return;
     }
 
@@ -201,9 +223,9 @@ function AddSurveyModal ({
     try {
       // Calculate publish datetime if scheduled
       let publishedAt = null;
-      if (publishDate && publishTime && status === 'scheduled') {
+      if (publishDate && publishTime && status === "scheduled") {
         publishedAt = new Date(`${publishDate}T${publishTime}`).toISOString();
-      } else if (status === 'published') {
+      } else if (status === "published") {
         publishedAt = new Date().toISOString();
       }
 
@@ -217,29 +239,33 @@ function AddSurveyModal ({
       const surveyPayload = {
         title: surveyTitle.trim(),
         description: description.trim(),
-        createdBy: "3fa85f64-5717-4562-b3fc-2c963f66afa6"
+        createdBy: "3fa85f64-5717-4562-b3fc-2c963f66afa6",
       };
 
-      console.log('Creating survey with BioVision API:', surveyPayload);
+      console.log("Creating survey with BioVision API:", surveyPayload);
       const response = await biovisionApi.createSurvey(surveyPayload);
-      
-      const newSurveyId = response.data?.id || response.id || `survey-${Date.now()}`;
+
+      const newSurveyId =
+        response.data?.id || response.id || `survey-${Date.now()}`;
       setSurveyId(newSurveyId);
-      console.log('Survey created successfully:', response);
-      
-      setSuccessMessage(`Survey "${surveyTitle}" created successfully with ${questions.length} questions!`);
-      
+      console.log("Survey created successfully:", response);
+
+      setSuccessMessage(
+        `Survey "${surveyTitle}" created successfully with ${questions.length} questions!`
+      );
+
       if (onSuccess) {
         onSuccess();
       }
-      
+
       // Close modal after a brief delay to show success message
       setTimeout(() => {
         onClose();
       }, 2000);
     } catch (error) {
-      console.error('Error creating survey:', error);
-      const errorMessage = error instanceof Error ? error.message : 'Unknown error occurred';
+      console.error("Error creating survey:", error);
+      const errorMessage =
+        error instanceof Error ? error.message : "Unknown error occurred";
       setErrorMessage(`Error creating survey: ${errorMessage}`);
     } finally {
       setIsCreating(false);
@@ -247,25 +273,24 @@ function AddSurveyModal ({
   };
 
   const resetForm = () => {
-    setSurveyTitle('');
-    setDescription('');
+    setSurveyTitle("");
     setUploadedImageUrls([]);
     setSurveyId(undefined);
     setShowFileUpload(false);
-    setSurveyCategory('Customer Feedback');
-    setSurveyType('Feedback Survey');
-    setTargetOutlet('');
-    setPublishDate('');
-    setPublishTime('');
-    setExpiryDate('');
-    setExpiryTime('');
-    setStatus('draft');
+    setSurveyCategory("Customer Feedback");
+    setSurveyType("Feedback Survey");
+    setTargetOutlet("");
+    setPublishDate("");
+    setPublishTime("");
+    setExpiryDate("");
+    setExpiryTime("");
+    setStatus("draft");
     setIsAnonymous(true);
     setAllowMultipleResponses(false);
     setRequireLogin(false);
     setShowResults(false);
     setMaxResponses(undefined);
-    setThankYouMessage('Thank you for your response!');
+    setThankYouMessage("Thank you for your response!");
     setQuestions([]);
     setActiveQuestion(null);
     setSuccessMessage(null);
@@ -283,7 +308,6 @@ function AddSurveyModal ({
 
   return (
     <div className="fixed inset-0 z-50 overflow-y-hidden">
-      
       {/* Background overlay */}
       <div className="fixed inset-0 bg-black/50 transition-opacity duration-300 ease-in-out"></div>
 
@@ -295,12 +319,12 @@ function AddSurveyModal ({
           className="relative w-full max-w-[1000px] transform rounded-[50px] bg-white/90 backdrop-blur-[10px] p-6 sm:p-8 lg:p-12 transition-all duration-300 ease-in-out max-h-[95vh] overflow-y-auto"
           style={{
             opacity: isOpen ? 1 : 0,
-            transform: isOpen ? 'scale(0.7)' : 'scale(0.64)'
+            transform: isOpen ? "scale(0.7)" : "scale(0.64)",
           }}
         >
           {/* Back Button */}
           <div className="flex items-start gap-12 mb-5">
-            <button 
+            <button
               onClick={onClose}
               className="flex w-12 h-12 items-center justify-center rounded-full border border-[#2C2A29]/40 hover:bg-gray-50 transition-colors"
             >
@@ -326,29 +350,35 @@ function AddSurveyModal ({
               Create Survey
             </h1>
             <p className="text-[#2C2A29] text-lg sm:text-xl font-normal leading-[150%] text-center">
-              Design and publish surveys to collect valuable feedback from your community.
+              Design and publish surveys to collect valuable feedback from your
+              community.
             </p>
-            
+
             {/* Success/Error Messages */}
             {successMessage && (
               <div className="w-full max-w-md p-3 bg-green-50 border border-green-200 rounded-lg">
-                <p className="text-green-700 text-sm text-center font-medium">{successMessage}</p>
+                <p className="text-green-700 text-sm text-center font-medium">
+                  {successMessage}
+                </p>
               </div>
             )}
             {errorMessage && (
               <div className="w-full max-w-md p-3 bg-red-50 border border-red-200 rounded-lg">
-                <p className="text-red-700 text-sm text-center font-medium">{errorMessage}</p>
+                <p className="text-red-700 text-sm text-center font-medium">
+                  {errorMessage}
+                </p>
               </div>
             )}
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            
             {/* Left Column - Survey Settings */}
             <div className="lg:col-span-1 bg-[#efe9e1] rounded-[25px] p-6">
               {/* Survey Title */}
               <div className="mb-5">
-                <h3 className="text-[#2C2A29] text-lg font-semibold mb-2">📊 Survey Title</h3>
+                <h3 className="text-[#2C2A29] text-lg font-semibold mb-2">
+                  📊 Survey Title
+                </h3>
                 <input
                   type="text"
                   value={surveyTitle}
@@ -361,26 +391,34 @@ function AddSurveyModal ({
               {/* Category and Type Grid */}
               <div className="grid grid-cols-1 gap-5 mb-5">
                 <div>
-                  <h3 className="text-[#2C2A29] text-lg font-semibold mb-2">📂 Survey Category</h3>
+                  <h3 className="text-[#2C2A29] text-lg font-semibold mb-2">
+                    📂 Survey Category
+                  </h3>
                   <select
                     value={surveyCategory}
                     onChange={(e) => setSurveyCategory(e.target.value)}
                     className="w-full text-[#2C2A29]/60 text-base font-normal p-3 border border-[#2C2A29]/40 rounded-[15px] focus:outline-none focus:ring-2 focus:ring-[#2E7D32] focus:border-transparent"
                   >
                     {surveyCategories.map((category) => (
-                      <option key={category} value={category}>{category}</option>
+                      <option key={category} value={category}>
+                        {category}
+                      </option>
                     ))}
                   </select>
                 </div>
                 <div>
-                  <h3 className="text-[#2C2A29] text-lg font-semibold mb-2">📝 Survey Type</h3>
+                  <h3 className="text-[#2C2A29] text-lg font-semibold mb-2">
+                    📝 Survey Type
+                  </h3>
                   <select
                     value={surveyType}
                     onChange={(e) => setSurveyType(e.target.value)}
                     className="w-full text-[#2C2A29]/60 text-base font-normal p-3 border border-[#2C2A29]/40 rounded-[15px] focus:outline-none focus:ring-2 focus:ring-[#2E7D32] focus:border-transparent"
                   >
                     {surveyTypes.map((type) => (
-                      <option key={type} value={type}>{type}</option>
+                      <option key={type} value={type}>
+                        {type}
+                      </option>
                     ))}
                   </select>
                 </div>
@@ -388,7 +426,9 @@ function AddSurveyModal ({
 
               {/* Target Outlet */}
               <div className="mb-5">
-                <h3 className="text-[#2C2A29] text-lg font-semibold mb-2">🏢 Target Outlet</h3>
+                <h3 className="text-[#2C2A29] text-lg font-semibold mb-2">
+                  🏢 Target Outlet
+                </h3>
                 <select
                   value={targetOutlet}
                   onChange={(e) => setTargetOutlet(e.target.value)}
@@ -397,19 +437,22 @@ function AddSurveyModal ({
                   <option value="">All Outlets</option>
                   {outlets.map((outlet) => {
                     // Handle location that might be a string or GeoJSON object
-                    let locationDisplay = '';
-                    if (typeof outlet.location === 'string') {
+                    let locationDisplay = "";
+                    if (typeof outlet.location === "string") {
                       locationDisplay = outlet.location;
                     } else if (outlet.address) {
                       locationDisplay = outlet.address;
                     } else if (outlet.city) {
                       locationDisplay = outlet.city;
-                    } else if (outlet.location && typeof outlet.location === 'object') {
-                      locationDisplay = 'Location Available';
+                    } else if (
+                      outlet.location &&
+                      typeof outlet.location === "object"
+                    ) {
+                      locationDisplay = "Location Available";
                     } else {
-                      locationDisplay = 'No location';
+                      locationDisplay = "No location";
                     }
-                    
+
                     return (
                       <option key={outlet.id} value={outlet.id}>
                         {outlet.name} - {locationDisplay}
@@ -421,10 +464,16 @@ function AddSurveyModal ({
 
               {/* Status and Scheduling */}
               <div className="mb-5">
-                <h3 className="text-[#2C2A29] text-lg font-semibold mb-2">📊 Publication Status</h3>
+                <h3 className="text-[#2C2A29] text-lg font-semibold mb-2">
+                  📊 Publication Status
+                </h3>
                 <select
                   value={status}
-                  onChange={(e) => setStatus(e.target.value as 'draft' | 'published' | 'scheduled')}
+                  onChange={(e) =>
+                    setStatus(
+                      e.target.value as "draft" | "published" | "scheduled"
+                    )
+                  }
                   className="w-full text-[#2C2A29]/60 text-base font-normal p-3 border border-[#2C2A29]/40 rounded-[15px] focus:outline-none focus:ring-2 focus:ring-[#2E7D32] focus:border-transparent"
                 >
                   <option value="draft">Save as Draft</option>
@@ -434,10 +483,12 @@ function AddSurveyModal ({
               </div>
 
               {/* Scheduling (only show if status is scheduled) */}
-              {status === 'scheduled' && (
+              {status === "scheduled" && (
                 <div className="grid grid-cols-2 gap-3 mb-5">
                   <div>
-                    <h3 className="text-[#2C2A29] text-lg font-semibold mb-2">📅 Publish Date</h3>
+                    <h3 className="text-[#2C2A29] text-lg font-semibold mb-2">
+                      📅 Publish Date
+                    </h3>
                     <input
                       type="date"
                       value={publishDate}
@@ -446,7 +497,9 @@ function AddSurveyModal ({
                     />
                   </div>
                   <div>
-                    <h3 className="text-[#2C2A29] text-lg font-semibold mb-2">⏰ Publish Time</h3>
+                    <h3 className="text-[#2C2A29] text-lg font-semibold mb-2">
+                      ⏰ Publish Time
+                    </h3>
                     <input
                       type="time"
                       value={publishTime}
@@ -459,7 +512,9 @@ function AddSurveyModal ({
 
               {/* Survey Settings */}
               <div className="mb-5">
-                <h3 className="text-[#2C2A29] text-lg font-semibold mb-3">⚙️ Survey Settings</h3>
+                <h3 className="text-[#2C2A29] text-lg font-semibold mb-3">
+                  ⚙️ Survey Settings
+                </h3>
                 <div className="space-y-3">
                   <label className="flex items-center">
                     <input
@@ -468,16 +523,22 @@ function AddSurveyModal ({
                       onChange={(e) => setIsAnonymous(e.target.checked)}
                       className="rounded border-gray-300 text-[#2E7D32] focus:ring-[#2E7D32]"
                     />
-                    <span className="ml-2 text-sm text-[#2C2A29]">Anonymous Responses</span>
+                    <span className="ml-2 text-sm text-[#2C2A29]">
+                      Anonymous Responses
+                    </span>
                   </label>
                   <label className="flex items-center">
                     <input
                       type="checkbox"
                       checked={allowMultipleResponses}
-                      onChange={(e) => setAllowMultipleResponses(e.target.checked)}
+                      onChange={(e) =>
+                        setAllowMultipleResponses(e.target.checked)
+                      }
                       className="rounded border-gray-300 text-[#2E7D32] focus:ring-[#2E7D32]"
                     />
-                    <span className="ml-2 text-sm text-[#2C2A29]">Allow Multiple Responses</span>
+                    <span className="ml-2 text-sm text-[#2C2A29]">
+                      Allow Multiple Responses
+                    </span>
                   </label>
                   <label className="flex items-center">
                     <input
@@ -486,7 +547,9 @@ function AddSurveyModal ({
                       onChange={(e) => setRequireLogin(e.target.checked)}
                       className="rounded border-gray-300 text-[#2E7D32] focus:ring-[#2E7D32]"
                     />
-                    <span className="ml-2 text-sm text-[#2C2A29]">Require Login</span>
+                    <span className="ml-2 text-sm text-[#2C2A29]">
+                      Require Login
+                    </span>
                   </label>
                   <label className="flex items-center">
                     <input
@@ -495,27 +558,35 @@ function AddSurveyModal ({
                       onChange={(e) => setShowResults(e.target.checked)}
                       className="rounded border-gray-300 text-[#2E7D32] focus:ring-[#2E7D32]"
                     />
-                    <span className="ml-2 text-sm text-[#2C2A29]">Show Results to Participants</span>
+                    <span className="ml-2 text-sm text-[#2C2A29]">
+                      Show Results to Participants
+                    </span>
                   </label>
                 </div>
               </div>
 
               {/* Survey Expiry (Optional) */}
               <div className="mb-5">
-                <h3 className="text-[#2C2A29] text-lg font-semibold mb-3">⏳ Survey Expiry (Optional)</h3>
+                <h3 className="text-[#2C2A29] text-lg font-semibold mb-3">
+                  ⏳ Survey Expiry (Optional)
+                </h3>
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-[#2C2A29] text-sm mb-1">📅 Expiry Date</label>
+                    <label className="block text-[#2C2A29] text-sm mb-1">
+                      📅 Expiry Date
+                    </label>
                     <input
                       type="date"
                       value={expiryDate}
                       onChange={(e) => setExpiryDate(e.target.value)}
-                      min={new Date().toISOString().split('T')[0]}
+                      min={new Date().toISOString().split("T")[0]}
                       className="w-full text-[#2C2A29]/60 text-sm p-3 border border-[#2C2A29]/40 rounded-[15px] focus:outline-none focus:ring-2 focus:ring-[#2E7D32] focus:border-transparent"
                     />
                   </div>
                   <div>
-                    <label className="block text-[#2C2A29] text-sm mb-1">⏰ Expiry Time</label>
+                    <label className="block text-[#2C2A29] text-sm mb-1">
+                      ⏰ Expiry Time
+                    </label>
                     <input
                       type="time"
                       value={expiryTime}
@@ -526,20 +597,29 @@ function AddSurveyModal ({
                 </div>
                 {expiryDate && expiryTime && (
                   <p className="text-[#2E7D32] text-xs mt-2">
-                    ✅ Survey will expire on {new Date(`${expiryDate}T${expiryTime}`).toLocaleString()}
+                    ✅ Survey will expire on{" "}
+                    {new Date(`${expiryDate}T${expiryTime}`).toLocaleString()}
                   </p>
                 )}
               </div>
 
               {/* Max Responses Limit */}
               <div className="mb-5">
-                <h3 className="text-[#2C2A29] text-lg font-semibold mb-3">👥 Response Limits</h3>
+                <h3 className="text-[#2C2A29] text-lg font-semibold mb-3">
+                  👥 Response Limits
+                </h3>
                 <div>
-                  <label className="block text-[#2C2A29] text-sm mb-1">Maximum Responses (Optional)</label>
+                  <label className="block text-[#2C2A29] text-sm mb-1">
+                    Maximum Responses (Optional)
+                  </label>
                   <input
                     type="number"
-                    value={maxResponses || ''}
-                    onChange={(e) => setMaxResponses(e.target.value ? parseInt(e.target.value) : undefined)}
+                    value={maxResponses || ""}
+                    onChange={(e) =>
+                      setMaxResponses(
+                        e.target.value ? parseInt(e.target.value) : undefined
+                      )
+                    }
                     placeholder="Leave empty for unlimited"
                     min="1"
                     className="w-full text-[#2C2A29]/60 text-sm p-3 border border-[#2C2A29]/40 rounded-[15px] focus:outline-none focus:ring-2 focus:ring-[#2E7D32] focus:border-transparent placeholder:text-[#2C2A29]/60"
@@ -554,7 +634,9 @@ function AddSurveyModal ({
 
               {/* Thank You Message */}
               <div className="mb-5">
-                <h3 className="text-[#2C2A29] text-lg font-semibold mb-3">💬 Thank You Message</h3>
+                <h3 className="text-[#2C2A29] text-lg font-semibold mb-3">
+                  💬 Thank You Message
+                </h3>
                 <textarea
                   value={thankYouMessage}
                   onChange={(e) => setThankYouMessage(e.target.value)}
@@ -566,43 +648,56 @@ function AddSurveyModal ({
 
               {/* Add Question Buttons */}
               <div className="mb-5">
-                <h3 className="text-[#2C2A29] text-lg font-semibold mb-3">➕ Add Questions</h3>
+                <h3 className="text-[#2C2A29] text-lg font-semibold mb-3">
+                  ➕ Add Questions
+                </h3>
                 <div className="grid grid-cols-1 gap-2">
-                  {questionTypes.map(type => {
+                  {questionTypes.map((type) => {
                     const getQuestionIcon = (questionType: string) => {
                       switch (questionType) {
-                        case 'text': return '📝';
-                        case 'textarea': return '📜';
-                        case 'multiple-choice': return '☑️';
-                        case 'rating': return '⭐';
-                        case 'yes-no': return '✅';
-                        case 'date': return '📅';
-                        default: return '❓';
+                        case "text":
+                          return "📝";
+                        case "textarea":
+                          return "📜";
+                        case "multiple-choice":
+                          return "☑️";
+                        case "rating":
+                          return "⭐";
+                        case "yes-no":
+                          return "✅";
+                        case "date":
+                          return "📅";
+                        default:
+                          return "❓";
                       }
                     };
-                    
+
                     return (
                       <button
                         key={type.value}
                         type="button"
                         onClick={() => {
-                          addQuestion(type.value as Question['type']);
+                          addQuestion(type.value as Question["type"]);
                           // Show a brief success indication
                           const button = document.activeElement as HTMLElement;
                           if (button) {
-                            button.style.backgroundColor = '#2E7D32';
-                            button.style.color = 'white';
+                            button.style.backgroundColor = "#2E7D32";
+                            button.style.color = "white";
                             setTimeout(() => {
-                              button.style.backgroundColor = '';
-                              button.style.color = '';
+                              button.style.backgroundColor = "";
+                              button.style.color = "";
                             }, 200);
                           }
                         }}
                         className="flex items-center gap-3 p-3 text-sm font-medium bg-[#2E7D32]/10 text-[#2C2A29] hover:bg-[#2E7D32]/20 rounded-[15px] transition-all duration-200 hover:shadow-sm border border-transparent hover:border-[#2E7D32]/30"
                       >
-                        <span className="text-lg">{getQuestionIcon(type.value)}</span>
+                        <span className="text-lg">
+                          {getQuestionIcon(type.value)}
+                        </span>
                         <span className="flex-1 text-left">{type.label}</span>
-                        <span className="text-xs text-[#2E7D32] opacity-60">+</span>
+                        <span className="text-xs text-[#2E7D32] opacity-60">
+                          +
+                        </span>
                       </button>
                     );
                   })}
@@ -610,7 +705,8 @@ function AddSurveyModal ({
                 {questions.length > 0 && (
                   <div className="mt-3 p-2 bg-green-50 border border-green-200 rounded-lg">
                     <p className="text-[#2E7D32] text-xs text-center">
-                      ✅ {questions.length} question{questions.length !== 1 ? 's' : ''} added
+                      ✅ {questions.length} question
+                      {questions.length !== 1 ? "s" : ""} added
                     </p>
                   </div>
                 )}
@@ -638,32 +734,54 @@ function AddSurveyModal ({
                 <h2 className="text-[#2C2A29] text-xl font-bold leading-normal tracking-[-0.6px] mb-2.5">
                   Survey Questions ({questions.length})
                 </h2>
-                
+
                 {questions.length === 0 ? (
                   <div className="border-2 border-dashed border-[#2C2A29]/20 rounded-[15px] p-8 text-center">
-                    <p className="text-[#2C2A29]/60 text-base">No questions added yet. Use the buttons on the left to add questions.</p>
+                    <p className="text-[#2C2A29]/60 text-base">
+                      No questions added yet. Use the buttons on the left to add
+                      questions.
+                    </p>
                   </div>
                 ) : (
                   <div className="space-y-4">
                     {questions.map((question, index) => (
-                      <div key={question.id} className="border border-[#2C2A29]/20 rounded-[15px] p-4">
+                      <div
+                        key={question.id}
+                        className="border border-[#2C2A29]/20 rounded-[15px] p-4"
+                      >
                         <div className="flex items-start justify-between mb-3">
                           <div className="flex items-center gap-2">
-                            <span className="text-sm font-medium text-[#2C2A29]">Q{index + 1}</span>
+                            <span className="text-sm font-medium text-[#2C2A29]">
+                              Q{index + 1}
+                            </span>
                             <span className="text-xs bg-[#2E7D32]/10 text-[#2E7D32] px-2 py-1 rounded-full">
-                              {questionTypes.find(t => t.value === question.type)?.label}
+                              {
+                                questionTypes.find(
+                                  (t) => t.value === question.type
+                                )?.label
+                              }
                             </span>
                             {question.required && (
-                              <span className="text-xs bg-red-100 text-red-600 px-2 py-1 rounded-full">Required</span>
+                              <span className="text-xs bg-red-100 text-red-600 px-2 py-1 rounded-full">
+                                Required
+                              </span>
                             )}
                           </div>
                           <div className="flex items-center gap-2">
                             <button
                               type="button"
-                              onClick={() => setActiveQuestion(activeQuestion === question.id ? null : question.id)}
+                              onClick={() =>
+                                setActiveQuestion(
+                                  activeQuestion === question.id
+                                    ? null
+                                    : question.id
+                                )
+                              }
                               className="text-xs text-blue-600 hover:bg-blue-50 px-2 py-1 rounded"
                             >
-                              {activeQuestion === question.id ? 'Collapse' : 'Edit'}
+                              {activeQuestion === question.id
+                                ? "Collapse"
+                                : "Edit"}
                             </button>
                             <button
                               type="button"
@@ -681,7 +799,11 @@ function AddSurveyModal ({
                               <input
                                 type="text"
                                 value={question.title}
-                                onChange={(e) => updateQuestion(question.id, { title: e.target.value })}
+                                onChange={(e) =>
+                                  updateQuestion(question.id, {
+                                    title: e.target.value,
+                                  })
+                                }
                                 placeholder="Question title"
                                 className="w-full text-[#2C2A29]/60 text-base font-normal p-3 border border-[#2C2A29]/40 rounded-[15px] focus:outline-none focus:ring-2 focus:ring-[#2E7D32] focus:border-transparent placeholder:text-[#2C2A29]/60"
                               />
@@ -689,8 +811,12 @@ function AddSurveyModal ({
                             <div>
                               <input
                                 type="text"
-                                value={question.description || ''}
-                                onChange={(e) => updateQuestion(question.id, { description: e.target.value })}
+                                value={question.description || ""}
+                                onChange={(e) =>
+                                  updateQuestion(question.id, {
+                                    description: e.target.value,
+                                  })
+                                }
                                 placeholder="Description (optional)"
                                 className="w-full text-[#2C2A29]/60 text-base font-normal p-3 border border-[#2C2A29]/40 rounded-[15px] focus:outline-none focus:ring-2 focus:ring-[#2E7D32] focus:border-transparent placeholder:text-[#2C2A29]/60"
                               />
@@ -699,34 +825,60 @@ function AddSurveyModal ({
                               <input
                                 type="checkbox"
                                 checked={question.required}
-                                onChange={(e) => updateQuestion(question.id, { required: e.target.checked })}
+                                onChange={(e) =>
+                                  updateQuestion(question.id, {
+                                    required: e.target.checked,
+                                  })
+                                }
                                 className="rounded border-gray-300 text-[#2E7D32] focus:ring-[#2E7D32]"
                               />
-                              <span className="ml-2 text-sm text-[#2C2A29]">Required question</span>
+                              <span className="ml-2 text-sm text-[#2C2A29]">
+                                Required question
+                              </span>
                             </label>
 
-                            {question.type === 'multiple-choice' && (
+                            {question.type === "multiple-choice" && (
                               <div>
-                                <h4 className="text-sm font-medium text-[#2C2A29] mb-2">Options:</h4>
+                                <h4 className="text-sm font-medium text-[#2C2A29] mb-2">
+                                  Options:
+                                </h4>
                                 <div className="space-y-2">
-                                  {question.options?.map((option, optionIndex) => (
-                                    <div key={optionIndex} className="flex items-center gap-2">
-                                      <input
-                                        type="text"
-                                        value={option}
-                                        onChange={(e) => updateOption(question.id, optionIndex, e.target.value)}
-                                        className="flex-1 text-[#2C2A29]/60 text-sm p-2 border border-[#2C2A29]/40 rounded-[10px] focus:outline-none focus:ring-1 focus:ring-[#2E7D32] focus:border-transparent"
-                                      />
-                                      <button
-                                        type="button"
-                                        onClick={() => removeOption(question.id, optionIndex)}
-                                        disabled={question.options!.length <= 2}
-                                        className="text-xs text-red-600 hover:bg-red-50 px-2 py-1 rounded disabled:opacity-50"
+                                  {question.options?.map(
+                                    (option, optionIndex) => (
+                                      <div
+                                        key={optionIndex}
+                                        className="flex items-center gap-2"
                                       >
-                                        Remove
-                                      </button>
-                                    </div>
-                                  ))}
+                                        <input
+                                          type="text"
+                                          value={option}
+                                          onChange={(e) =>
+                                            updateOption(
+                                              question.id,
+                                              optionIndex,
+                                              e.target.value
+                                            )
+                                          }
+                                          className="flex-1 text-[#2C2A29]/60 text-sm p-2 border border-[#2C2A29]/40 rounded-[10px] focus:outline-none focus:ring-1 focus:ring-[#2E7D32] focus:border-transparent"
+                                        />
+                                        <button
+                                          type="button"
+                                          onClick={() =>
+                                            removeOption(
+                                              question.id,
+                                              optionIndex
+                                            )
+                                          }
+                                          disabled={
+                                            question.options!.length <= 2
+                                          }
+                                          className="text-xs text-red-600 hover:bg-red-50 px-2 py-1 rounded disabled:opacity-50"
+                                        >
+                                          Remove
+                                        </button>
+                                      </div>
+                                    )
+                                  )}
                                   <button
                                     type="button"
                                     onClick={() => addOption(question.id)}
@@ -740,30 +892,46 @@ function AddSurveyModal ({
                           </div>
                         ) : (
                           <div>
-                            <h4 className="font-medium text-[#2C2A29] text-base mb-1">{question.title}</h4>
+                            <h4 className="font-medium text-[#2C2A29] text-base mb-1">
+                              {question.title}
+                            </h4>
                             {question.description && (
-                              <p className="text-sm text-[#2C2A29]/60 mb-2">{question.description}</p>
+                              <p className="text-sm text-[#2C2A29]/60 mb-2">
+                                {question.description}
+                              </p>
                             )}
-                            
+
                             {/* Question Preview */}
-                            {question.type === 'multiple-choice' && question.options && (
-                              <div className="space-y-1">
-                                {question.options.map((option, optionIndex) => (
-                                  <div key={optionIndex} className="flex items-center gap-2">
-                                    <div className="w-3 h-3 border border-[#2C2A29]/40 rounded-full"></div>
-                                    <span className="text-sm text-[#2C2A29]/60">{option}</span>
-                                  </div>
-                                ))}
-                              </div>
-                            )}
-                            {question.type === 'rating' && (
+                            {question.type === "multiple-choice" &&
+                              question.options && (
+                                <div className="space-y-1">
+                                  {question.options.map(
+                                    (option, optionIndex) => (
+                                      <div
+                                        key={optionIndex}
+                                        className="flex items-center gap-2"
+                                      >
+                                        <div className="w-3 h-3 border border-[#2C2A29]/40 rounded-full"></div>
+                                        <span className="text-sm text-[#2C2A29]/60">
+                                          {option}
+                                        </span>
+                                      </div>
+                                    )
+                                  )}
+                                </div>
+                              )}
+                            {question.type === "rating" && (
                               <div className="flex gap-1">
-                                {[1, 2, 3, 4, 5].map(rating => (
-                                  <div key={rating} className="w-6 h-6 border border-[#2C2A29]/40 rounded"></div>
+                                {[1, 2, 3, 4, 5].map((rating) => (
+                                  <div
+                                    key={rating}
+                                    className="w-6 h-6 border border-[#2C2A29]/40 rounded"
+                                  ></div>
                                 ))}
                               </div>
                             )}
-                            {(question.type === 'text' || question.type === 'textarea') && (
+                            {(question.type === "text" ||
+                              question.type === "textarea") && (
                               <div className="w-full h-8 border border-[#2C2A29]/40 rounded bg-gray-50"></div>
                             )}
                           </div>
@@ -779,17 +947,30 @@ function AddSurveyModal ({
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-4">
                     <div className="w-16 h-16 bg-[#2E7D32]/10 rounded-full flex items-center justify-center">
-                      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <path d="M12 16L7 11H10V4H14V11H17L12 16Z" fill="#2E7D32"/>
-                        <path d="M5 20V18H19V20H5Z" fill="#2E7D32"/>
+                      <svg
+                        width="24"
+                        height="24"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        xmlns="http://www.w3.org/2000/svg"
+                      >
+                        <path
+                          d="M12 16L7 11H10V4H14V11H17L12 16Z"
+                          fill="#2E7D32"
+                        />
+                        <path d="M5 20V18H19V20H5Z" fill="#2E7D32" />
                       </svg>
                     </div>
                     <div>
-                      <h3 className="text-[#2C2A29] text-lg font-medium">Upload survey media</h3>
-                      <p className="text-[#2C2A29]/60 text-sm">Add images or documents to enhance your survey</p>
+                      <h3 className="text-[#2C2A29] text-lg font-medium">
+                        Upload survey media
+                      </h3>
+                      <p className="text-[#2C2A29]/60 text-sm">
+                        Add images or documents to enhance your survey
+                      </p>
                     </div>
                   </div>
-                  <button 
+                  <button
                     type="button"
                     onClick={() => setShowFileUpload(!showFileUpload)}
                     className="flex w-10 h-10 items-center justify-center rounded-full border border-[#2C2A29]/40 hover:bg-gray-50 transition-colors"
@@ -801,8 +982,10 @@ function AddSurveyModal ({
                       fill="none"
                       xmlns="http://www.w3.org/2000/svg"
                       style={{
-                        transform: showFileUpload ? 'rotate(180deg)' : 'rotate(0deg)',
-                        transition: 'transform 0.3s ease-in-out'
+                        transform: showFileUpload
+                          ? "rotate(180deg)"
+                          : "rotate(0deg)",
+                        transition: "transform 0.3s ease-in-out",
                       }}
                     >
                       <path
@@ -813,7 +996,7 @@ function AddSurveyModal ({
                     </svg>
                   </button>
                 </div>
-                
+
                 {showFileUpload && (
                   <div className="mt-6">
                     <MediaUploader
@@ -828,15 +1011,19 @@ function AddSurveyModal ({
 
               {/* Action Button */}
               <div className="flex justify-center">
-                <button 
+                <button
                   type="button"
                   onClick={handleCreateSurvey}
                   disabled={isCreating}
                   className="bg-[#2E7D32] text-[#FDFBF6] text-sm font-bold leading-normal px-[60px] py-5 rounded-full hover:bg-[#2E7D32]/90 transition-colors disabled:opacity-50"
                 >
-                  {isCreating ? 'Creating Survey...' : 
-                    status === 'scheduled' ? 'Schedule Survey' : 
-                    status === 'published' ? 'Publish Survey' : 'Save Survey'}
+                  {isCreating
+                    ? "Creating Survey..."
+                    : status === "scheduled"
+                    ? "Schedule Survey"
+                    : status === "published"
+                    ? "Publish Survey"
+                    : "Save Survey"}
                 </button>
               </div>
             </div>
@@ -845,6 +1032,6 @@ function AddSurveyModal ({
       </div>
     </div>
   );
-};
+}
 
 export { AddSurveyModal };

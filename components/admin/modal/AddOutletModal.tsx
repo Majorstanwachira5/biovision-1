@@ -46,7 +46,7 @@ export default function AddOutletModal ({
   const [latitude, setLatitude] = useState('');
   const [longitude, setLongitude] = useState('');
   const [outletType, setOutletType] = useState('restaurant');
-  const [status, setStatus] = useState<'active' | 'pending' | 'inactive'>('active');
+  const [status, setStatus] = useState<'active' | 'archived'>('active');
   const [phoneError, setPhoneError] = useState('');
   const [emailError, setEmailError] = useState('');
   const [isGettingLocation, setIsGettingLocation] = useState(false);
@@ -507,12 +507,11 @@ export default function AddOutletModal ({
             <h3 className="text-[#2C2A29] text-base font-semibold mb-1">✅ Status</h3>
             <select
               value={status}
-              onChange={(e) => setStatus(e.target.value as 'active' | 'pending' | 'inactive')}
+              onChange={(e) => setStatus(e.target.value as 'active' | 'archived')}
               className="w-full text-[#2C2A29]/60 text-sm font-normal p-2 border border-[#2C2A29]/40 rounded-[10px] focus:outline-none focus:ring-2 focus:ring-[#2E7D32] focus:border-transparent"
             >
               <option value="active">Active</option>
-              <option value="pending">Pending Verification</option>
-              <option value="inactive">Inactive</option>
+              <option value="archived">Archived</option>
             </select>
           </div>
 

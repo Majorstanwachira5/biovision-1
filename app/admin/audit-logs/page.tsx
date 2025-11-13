@@ -300,8 +300,7 @@ export default function AuditLogsPage() {
   }
 
   return (
-    <div className="min-h-screen bg-admin-primary">
-      <div className="max-w-7xl mx-auto px-4 py-6">
+    <div className="flex w-full min-h-screen flex-col items-start px-6 bg-admin-primary font-sans">
         
         {/* Header */}
         <div className="flex items-center justify-between mb-8">
@@ -323,7 +322,7 @@ export default function AuditLogsPage() {
             </button>
             <button 
               onClick={loadAuditData}
-              className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+              className="flex items-center gap-2 px-4 py-2 bg-[#1B5E20] text-white rounded-lg hover:bg-[#0F3A10] transition-colors"
             >
               <RefreshCw className="w-4 h-4" />
               Refresh
@@ -363,8 +362,8 @@ export default function AuditLogsPage() {
         </div>
 
         {/* Security Alerts */}
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 mb-6">
-          <div className="p-6 border-b border-gray-200">
+        <div className="bg-white rounded-xl shadow-sm mb-6">
+          <div className="p-6">
             <h3 className="text-lg font-semibold text-gray-900">AI Security Alerts</h3>
             <p className="text-gray-600 text-sm">Real-time threat detection powered by machine learning</p>
           </div>
@@ -373,12 +372,12 @@ export default function AuditLogsPage() {
               {securityAlerts.slice(0, 4).map((alert) => (
                 <div
                   key={alert.id}
-                  className={`p-4 rounded-lg border-2 ${
+                  className={`p-4 rounded-lg ${
                     alert.severity === 'critical' 
-                      ? 'border-red-200 bg-red-50' 
+                      ? 'bg-red-50' 
                       : alert.severity === 'high'
-                      ? 'border-orange-200 bg-orange-50'
-                      : 'border-yellow-200 bg-yellow-50'
+                      ? 'bg-orange-50'
+                      : 'bg-yellow-50'
                   }`}
                 >
                   <div className="flex items-start justify-between">
@@ -416,7 +415,7 @@ export default function AuditLogsPage() {
         </div>
 
         {/* Filters */}
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6 mb-6">
+        <div className="bg-white rounded-xl shadow-sm p-6 mb-6">
           <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
             <div className="relative">
               <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" />
@@ -425,13 +424,13 @@ export default function AuditLogsPage() {
                 placeholder="Search logs..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="pl-10 pr-4 py-2 w-full border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                className="pl-10 pr-4 py-2 w-full bg-white rounded-lg focus:ring-2 focus:ring-[#1B5E20] outline-none"
               />
             </div>
             <select
               value={selectedSeverity}
               onChange={(e) => setSelectedSeverity(e.target.value)}
-              className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+              className="px-3 py-2 bg-white rounded-lg focus:ring-2 focus:ring-[#1B5E20] outline-none"
             >
               <option value="all">All Severities</option>
               <option value="low">Low</option>
@@ -442,7 +441,7 @@ export default function AuditLogsPage() {
             <select
               value={selectedAction}
               onChange={(e) => setSelectedAction(e.target.value)}
-              className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+              className="px-3 py-2 bg-white rounded-lg focus:ring-2 focus:ring-[#1B5E20] outline-none"
             >
               <option value="all">All Actions</option>
               <option value="LOGIN">Login</option>
@@ -462,8 +461,8 @@ export default function AuditLogsPage() {
         </div>
 
         {/* Audit Logs Table */}
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200">
-          <div className="p-6 border-b border-gray-200">
+        <div className="bg-white rounded-xl shadow-sm">
+          <div className="p-6">
             <div className="flex items-center justify-between">
               <h3 className="text-lg font-semibold text-gray-900">
                 Audit Trail ({filteredLogs.length.toLocaleString()} events)
@@ -479,7 +478,7 @@ export default function AuditLogsPage() {
           <div className="overflow-x-auto">
             <table className="w-full">
               <thead>
-                <tr className="border-b border-gray-200 bg-gray-50">
+                <tr className="bg-gray-50">
                   <th className="text-left py-3 px-6 text-xs font-medium text-gray-500 uppercase">Timestamp</th>
                   <th className="text-left py-3 px-6 text-xs font-medium text-gray-500 uppercase">User</th>
                   <th className="text-left py-3 px-6 text-xs font-medium text-gray-500 uppercase">Action</th>
@@ -492,7 +491,7 @@ export default function AuditLogsPage() {
               </thead>
               <tbody>
                 {paginatedLogs.map((log) => (
-                  <tr key={log.id} className="border-b border-gray-100 hover:bg-gray-50">
+                  <tr key={log.id} className="hover:bg-gray-50">
                     <td className="py-4 px-6 text-sm text-gray-900">
                       {dataUtils.formatDateTime(log.timestamp)}
                     </td>
@@ -529,7 +528,7 @@ export default function AuditLogsPage() {
                     </td>
                     <td className="py-4 px-6">
                       <button 
-                        className="p-1 text-blue-600 hover:bg-blue-50 rounded transition-colors"
+                        className="p-1 text-[#1B5E20] hover:bg-green-50 rounded transition-colors"
                         title="View Details"
                       >
                         <ExternalLink className="w-4 h-4" />
@@ -543,7 +542,7 @@ export default function AuditLogsPage() {
           
           {/* Pagination */}
           {totalPages > 1 && (
-            <div className="p-4 border-t border-gray-200 flex items-center justify-between">
+            <div className="p-4 flex items-center justify-between">
               <div className="text-sm text-gray-600">
                 Showing {(currentPage - 1) * itemsPerPage + 1} to {Math.min(currentPage * itemsPerPage, filteredLogs.length)} of {filteredLogs.length} logs
               </div>
@@ -551,7 +550,7 @@ export default function AuditLogsPage() {
                 <button
                   onClick={() => setCurrentPage(Math.max(1, currentPage - 1))}
                   disabled={currentPage === 1}
-                  className="px-3 py-1 text-sm border border-gray-300 rounded hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="px-3 py-1 text-sm bg-white rounded hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   Previous
                 </button>
@@ -561,10 +560,10 @@ export default function AuditLogsPage() {
                     <button
                       key={page}
                       onClick={() => setCurrentPage(page)}
-                      className={`px-3 py-1 text-sm border rounded ${
+                      className={`px-3 py-1 text-sm rounded ${
                         currentPage === page
-                          ? 'bg-green-600 text-white border-green-600'
-                          : 'border-gray-300 hover:bg-gray-50'
+                          ? 'bg-[#1B5E20] text-white'
+                          : 'bg-white hover:bg-gray-50'
                       }`}
                     >
                       {page}
@@ -574,7 +573,7 @@ export default function AuditLogsPage() {
                 <button
                   onClick={() => setCurrentPage(Math.min(totalPages, currentPage + 1))}
                   disabled={currentPage === totalPages}
-                  className="px-3 py-1 text-sm border border-gray-300 rounded hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="px-3 py-1 text-sm bg-white rounded hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   Next
                 </button>
@@ -582,7 +581,6 @@ export default function AuditLogsPage() {
             </div>
           )}
         </div>
-      </div>
     </div>
   );
 }

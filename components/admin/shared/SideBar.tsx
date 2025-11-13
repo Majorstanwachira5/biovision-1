@@ -95,19 +95,19 @@ export function Sidebar({
   });
 
   return (
-    <div className={`h-screen bg-white border-r border-gray-200 flex flex-col ${isCollapsed ? 'w-16' : 'w-64'} transition-all duration-300`}>
+    <div className={`bg-white border-r border-gray-200 flex flex-col ${isCollapsed ? 'w-16' : 'w-64'} transition-all duration-300 min-h-full`}>
       {/* Logo */}
-      <div className={`pt-4 pb-4 px-4 flex justify-center ${isCollapsed ? "px-2" : ""}`}>
+      <div className={`pt-2 pb-2 px-2 flex justify-center ${isCollapsed ? "px-1" : ""}`}>
         <img
           src="https://api.builder.io/api/v1/image/assets/TEMP/d2f677a766ed6af023da94e48e832c1d54358e5b?width=338"
           alt="Biovision Africa Trust"
-          className={`${isCollapsed ? 'h-8 w-auto' : 'h-12 w-auto'} transition-all duration-300`}
+          className={`${isCollapsed ? 'h-6 w-auto' : 'h-8 w-auto'} transition-all duration-300`}
         />
       </div>
 
       {/* Navigation Menu - Role-based filtering */}
-      <nav className={`flex-1 overflow-y-auto ${isCollapsed ? "px-2" : "px-4"}`}>
-        <div className="flex flex-col space-y-1">
+      <nav className={`flex-1 overflow-y-auto ${isCollapsed ? "px-1" : "px-2"}`}>
+        <div className="flex flex-col space-y-0.5">
           {allowedNavigation.length > 0 ? (
             allowedNavigation.map((navItem) => {
               const isActive = pathname === navItem.href;
@@ -118,14 +118,14 @@ export function Sidebar({
                   key={navItem.id}
                   href={navItem.href}
                   title={isCollapsed ? navItem.label : undefined}
-                  className={`${components.sidebar.navItem} ${isCollapsed ? "justify-center px-3 py-3" : ""} ${
+                  className={`${components.sidebar.navItem} ${isCollapsed ? "justify-center px-2 py-2" : "px-2 py-1"} ${
                     isActive
                       ? components.sidebar.navItemActive
                       : components.sidebar.navItemInactive
                   }`}
                 >
                   <Icon
-                    className={`w-5 h-5 ${
+                    className={`w-4 h-4 ${
                       isActive ? "text-green-primary" : "text-text-primary"
                     }`}
                   />

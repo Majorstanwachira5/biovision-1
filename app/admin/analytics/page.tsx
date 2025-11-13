@@ -10,7 +10,6 @@ import { biovisionApi, dataUtils } from "@/lib/api-config";
 import {
   Activity,
   ArrowUpRight,
-  Brain,
   CheckCircle,
   Download,
   Eye,
@@ -19,11 +18,8 @@ import {
   LineChart,
   MapPin,
   Package,
-  PieChart,
-  Target,
   TrendingUp,
   Video,
-  Zap,
 } from "lucide-react";
 import { useEffect, useState } from "react";
 
@@ -187,33 +183,30 @@ export default function AnalyticsPage() {
   }
 
   return (
-    <div className="flex w-full min-h-screen flex-col items-start gap-5 pl-4 bg-admin-primary font-sans">
+    <div className="flex w-full min-h-screen flex-col items-start px-6 bg-admin-primary font-sans">
       {/* Header Section */}
-      <section className="mb-4 pt-4">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
-          <div>
-            <h1 className="text-3xl font-bold text-[#2c2a29] mb-2">
-              Advanced Analytics
-            </h1>
-            <p className="text-[#666666]">
-              Comprehensive insights from your BioVision platform data
-            </p>
-          </div>
-
-          {/* Action Buttons */}
-          <div className="flex flex-wrap items-center gap-3">
-            <DateRangeFilter />
-            <button className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors">
-              <Filter className="w-4 h-4" />
-              <span className="text-sm">Filter</span>
-            </button>
-          </div>
+      <section className="relative w-full flex items-center justify-between pt-6 mb-6">
+        <div className="flex flex-col">
+          <h1 className="text-3xl font-bold text-[#2c2a29] mb-2">
+            Advanced Analytics
+          </h1>
+          <p className="text-[#666666]">
+            Comprehensive insights from your BioVision platform data
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-3">
+          <DateRangeFilter />
+          <button className="flex items-center gap-2 px-4 py-2 bg-white rounded-lg hover:bg-gray-50 transition-colors">
+            <Filter className="w-4 h-4" />
+            <span className="text-sm">Filter</span>
+          </button>
         </div>
       </section>
 
       {/* Key Metrics Overview */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 w-full">
-        <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-200">
+      <div className="flex flex-col justify-center items-start w-full mb-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 w-full">
+        <div className="bg-white p-6 rounded-xl">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Total Products</p>
@@ -300,10 +293,11 @@ export default function AnalyticsPage() {
             <span className="text-gray-500 ml-1">review</span>
           </div>
         </div>
+        </div>
       </div>
 
       {/* Real-time Metrics */}
-      <div className="w-full bg-white rounded-xl p-6 shadow-sm border border-gray-200">
+      <div className="w-full bg-white rounded-xl p-6 mb-6 mt-3">
         <div className="flex items-center gap-2 mb-4">
           <TrendingUp className="w-5 h-5 text-[#2E7D32]" />
           <h2 className="text-xl font-semibold text-[#2c2a29]">
@@ -341,7 +335,7 @@ export default function AnalyticsPage() {
       </div>
 
       {/* Main Analytics Grid */}
-      <div className="grid grid-cols-1 xl:grid-cols-2 gap-6 w-full">
+      <div className="grid grid-cols-1 gap-6 w-full mb-6">
         {/* User Activity Chart */}
         <ResponsiveChartWrapper
           title="User Activity Trends"
@@ -384,9 +378,9 @@ export default function AnalyticsPage() {
       </div>
 
       {/* Media Analytics Section */}
-      <div className="grid grid-cols-1 xl:grid-cols-2 gap-6 w-full mb-6">
+      <div className="grid grid-cols-1 gap-6 w-full mb-6">
         {/* Media Usage Analytics */}
-        <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-200">
+        <div className="bg-white rounded-xl p-6">
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-2">
               <Image className="w-5 h-5 text-[#2E7D32]" />
@@ -501,78 +495,11 @@ export default function AnalyticsPage() {
           </div>
         </div>
 
-        {/* AI Report Generator */}
-        <div className="bg-gradient-to-br from-purple-600 to-blue-600 rounded-xl p-6 text-white">
-          <div className="flex items-center gap-2 mb-4">
-            <Brain className="w-6 h-6" />
-            <h2 className="text-xl font-semibold">AI Report Generator</h2>
-            <div className="flex items-center gap-1 ml-auto">
-              <div className="w-2 h-2 bg-green-400 rounded-full animate-pulse"></div>
-              <span className="text-sm">AI Active</span>
-            </div>
-          </div>
 
-          <div className="space-y-4">
-            <div className="bg-white/10 rounded-lg p-4">
-              <div className="flex items-center gap-2 mb-2">
-                <Target className="w-4 h-4" />
-                <span className="text-sm font-medium">
-                  Performance Insights
-                </span>
-              </div>
-              <p className="text-white/90 text-sm">
-                {analytics.totalProducts > 0
-                  ? `${analytics.certifiedProducts} of ${analytics.totalProducts} products certified. Focus on quality assurance for remaining ${analytics.pendingProducts} pending products.`
-                  : "No product data available for analysis. Upload products to generate insights."}
-              </p>
-            </div>
-
-            <div className="bg-white/10 rounded-lg p-4">
-              <div className="flex items-center gap-2 mb-2">
-                <TrendingUp className="w-4 h-4" />
-                <span className="text-sm font-medium">Growth Predictions</span>
-              </div>
-              <p className="text-white/90 text-sm">
-                {analytics.totalUsers > 0
-                  ? `Platform has ${analytics.totalUsers} users and ${analytics.totalOutlets} outlets. Content engagement shows ${analytics.contentViews} total views.`
-                  : "Insufficient data for growth projections. More user activity needed for accurate predictions."}
-              </p>
-            </div>
-
-            <div className="bg-white/10 rounded-lg p-4">
-              <div className="flex items-center gap-2 mb-2">
-                <Zap className="w-4 h-4" />
-                <span className="text-sm font-medium">
-                  Optimization Suggestions
-                </span>
-              </div>
-              <p className="text-white/90 text-sm">
-                {analytics.mediaStats.totalMedia > 0
-                  ? `${analytics.mediaStats.totalMedia} media files uploaded (${analytics.mediaStats.totalImages} images, ${analytics.mediaStats.totalVideos} videos). Consider optimizing large files for better performance.`
-                  : "Upload media files to receive optimization recommendations."}
-              </p>
-            </div>
-
-            <div className="flex gap-2 mt-4">
-              <button className="flex-1 px-4 py-2 bg-white/20 border border-white/30 rounded-lg hover:bg-white/30 transition-colors text-sm">
-                <div className="flex items-center justify-center gap-2">
-                  <PieChart className="w-4 h-4" />
-                  <span>Generate Charts</span>
-                </div>
-              </button>
-              <button className="flex-1 px-4 py-2 bg-white text-purple-600 rounded-lg hover:bg-gray-100 transition-colors text-sm font-medium">
-                <div className="flex items-center justify-center gap-2">
-                  <Download className="w-4 h-4" />
-                  <span>Export Report</span>
-                </div>
-              </button>
-            </div>
-          </div>
-        </div>
       </div>
 
       {/* Recent Activity with Real Images */}
-      <div className="w-full bg-white rounded-xl p-6 shadow-sm border border-gray-200 mb-6">
+      <div className="w-full bg-white rounded-xl p-6 mb-6">
         <div className="flex items-center justify-between mb-6">
           <div className="flex items-center gap-2">
             <Activity className="w-5 h-5 text-[#2E7D32]" />
@@ -678,58 +605,7 @@ export default function AnalyticsPage() {
         </div>
       </div>
 
-      {/* AI-Powered Insights Section */}
-      <div className="w-full bg-gradient-to-r from-[#2E7D32] to-[#4CAF50] rounded-xl p-6 text-white">
-        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-          <div>
-            <div className="flex items-center gap-2 mb-2">
-              <Brain className="w-6 h-6" />
-              <h3 className="text-xl font-semibold">
-                AI-Powered Business Intelligence
-              </h3>
-            </div>
-            <p className="text-green-100 text-sm mb-3">
-              Advanced machine learning analysis reveals key patterns in user
-              behavior, content performance, and market trends.
-            </p>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4">
-              <div className="bg-white/10 rounded-lg p-3">
-                <p className="text-green-100 text-xs">Market Opportunity</p>
-                <p className="text-lg font-bold">$2.3M</p>
-                <p className="text-green-200 text-xs">
-                  Untapped potential identified
-                </p>
-              </div>
-              <div className="bg-white/10 rounded-lg p-3">
-                <p className="text-green-100 text-xs">Efficiency Gain</p>
-                <p className="text-lg font-bold">34%</p>
-                <p className="text-green-200 text-xs">
-                  Process optimization available
-                </p>
-              </div>
-              <div className="bg-white/10 rounded-lg p-3">
-                <p className="text-green-100 text-xs">User Satisfaction</p>
-                <p className="text-lg font-bold">96.2%</p>
-                <p className="text-green-200 text-xs">AI-predicted score</p>
-              </div>
-            </div>
-          </div>
-          <div className="flex flex-col gap-3">
-            <button className="px-6 py-3 bg-white/20 border border-white/30 rounded-lg hover:bg-white/30 transition-colors text-sm font-medium">
-              <div className="flex items-center gap-2">
-                <LineChart className="w-4 h-4" />
-                <span>View Detailed Analytics</span>
-              </div>
-            </button>
-            <button className="px-6 py-3 bg-white text-[#2E7D32] rounded-lg hover:bg-gray-100 transition-colors text-sm font-medium">
-              <div className="flex items-center gap-2">
-                <Brain className="w-4 h-4" />
-                <span>Generate AI Report</span>
-              </div>
-            </button>
-          </div>
-        </div>
-      </div>
+
     </div>
   );
 }

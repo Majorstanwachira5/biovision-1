@@ -337,13 +337,25 @@ export default function OutletManagementPage() {
   }
 
   return (
-    <div className="flex w-full min-h-screen flex-col items-start gap-5 px-6 bg-admin-primary font-sans">
+    <div className="flex w-full min-h-screen flex-col items-start gap-3 px-6 bg-admin-primary font-sans">
       {/* BioVision5 Elegant Header */}
-      <section className="mb-4 pt-4">
-        <h1 className={typography.pageTitle}>Outlet Management</h1>
-        <p className={typography.pageSubtitle}>
-          Manage vendor listings shown on the interactive map.
-        </p>
+      <section className="relative w-full flex items-center justify-between pt-6">
+        <div className="flex flex-col">
+          <h1 className={typography.pageTitle}>Outlet Management</h1>
+          <p className={typography.pageSubtitle}>
+            Manage vendor listings shown on the interactive map.
+          </p>
+        </div>
+        <div className="relative">
+          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
+          <input
+            type="text"
+            placeholder="Search outlets..."
+            value={searchQuery}
+            onChange={(e) => handleSearch(e.target.value)}
+            className="w-96 pl-10 px-4 py-2 bg-white border-0 rounded-lg focus:ring-2 focus:ring-[#2E7D32] outline-none transition-all"
+          />
+        </div>
       </section>
 
       {/* Success/Error Messages */}
@@ -369,7 +381,7 @@ export default function OutletManagementPage() {
             {/* Stats Cards */}
             <div className="flex flex-1 flex-col items-start gap-[10px] w-full">
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-[20px] w-full min-w-0">
-                <div className="flex w-full min-w-[200px] h-[160px] p-[16px_16px_24px] flex-col justify-center items-start gap-[18px] rounded-[10px] border border-[#2C2A29]/10 bg-[#FFFDF7] shadow-[1px_6px_10px_0px_rgba(0,0,0,0.04)]">
+                <div className="flex w-full min-w-[200px] h-[160px] p-[16px_16px_24px] flex-col justify-center items-start gap-[18px] rounded-[10px] border border-[#2C2A29]/10 bg-[#FFFDF7]">
                   <div className="text-[#2C2A29] font-helvetica text-[18px] font-medium leading-[28px]">
                     Outlets
                   </div>
@@ -381,7 +393,7 @@ export default function OutletManagementPage() {
                   </div>
                 </div>
 
-                <div className="flex w-full min-w-[200px] h-[160px] p-[16px_16px_24px] flex-col justify-center items-start gap-[18px] rounded-[10px] border border-[#2C2A29]/10 bg-[#F8FFEF] shadow-[1px_6px_10px_0px_rgba(0,0,0,0.04)]">
+                <div className="flex w-full min-w-[200px] h-[160px] p-[16px_16px_24px] flex-col justify-center items-start gap-[18px] rounded-[10px] border border-[#2C2A29]/10 bg-[#F8FFEF]">
                   <div className="text-[#2C2A29] font-helvetica text-[18px] font-medium leading-[28px]">
                     Active
                   </div>
@@ -393,7 +405,7 @@ export default function OutletManagementPage() {
                   </div>
                 </div>
 
-                <div className="flex w-full min-w-[200px] h-[160px] p-[16px_16px_24px] flex-col justify-center items-start gap-[18px] rounded-[10px] border border-[#2C2A29]/10 bg-[#DFF1FF] shadow-[1px_6px_10px_0px_rgba(0,0,0,0.04)]">
+                <div className="flex w-full min-w-[200px] h-[160px] p-[16px_16px_24px] flex-col justify-center items-start gap-[18px] rounded-[10px] border border-[#2C2A29]/10 bg-[#DFF1FF]">
                   <div className="text-[#2C2A29] font-helvetica text-[18px] font-medium leading-[28px]">
                     Pending
                   </div>
@@ -411,46 +423,34 @@ export default function OutletManagementPage() {
       )}
 
       {/* Actions and Search Section */}
-      <div className="w-full mb-6">
+      <div className="w-full mb-3">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div className="flex w-full items-center">
             <div className={typography.sectionTitle}>All Outlets</div>
           </div>
           <div className="flex items-center gap-3">
-            <div className="flex items-center gap-2">
-              <div className="relative">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
-                <input
-                  type="text"
-                  placeholder="Search outlets by name, address, phone..."
-                  value={searchQuery}
-                  onChange={(e) => handleSearch(e.target.value)}
-                  className={`${components.input.search} pl-10 w-80`}
-                />
-              </div>
-              <select
-                value={activeFilters.status || 'all'}
-                onChange={(e) => handleFilter({ ...activeFilters, status: e.target.value })}
-                className="px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-green-500"
-              >
-                <option value="all">All Status</option>
-                <option value="active">Active</option>
-                <option value="pending">Pending</option>
-                <option value="inactive">Inactive</option>
-              </select>
-              <select
-                value={activeFilters.type || 'all'}
-                onChange={(e) => handleFilter({ ...activeFilters, type: e.target.value })}
-                className="px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-green-500"
-              >
-                <option value="all">All Types</option>
-                <option value="restaurant">Restaurant</option>
-                <option value="store">Store</option>
-                <option value="market">Market</option>
-                <option value="farm">Farm</option>
-                <option value="other">Other</option>
-              </select>
-            </div>
+            <select
+              value={activeFilters.status || 'all'}
+              onChange={(e) => handleFilter({ ...activeFilters, status: e.target.value })}
+              className="px-4 py-2 bg-white border-0 rounded-lg focus:ring-2 focus:ring-[#2E7D32] outline-none transition-all text-sm"
+            >
+              <option value="all">All Status</option>
+              <option value="active">Active</option>
+              <option value="pending">Pending</option>
+              <option value="inactive">Inactive</option>
+            </select>
+            <select
+              value={activeFilters.type || 'all'}
+              onChange={(e) => handleFilter({ ...activeFilters, type: e.target.value })}
+              className="px-4 py-2 bg-white border-0 rounded-lg focus:ring-2 focus:ring-[#2E7D32] outline-none transition-all text-sm"
+            >
+              <option value="all">All Types</option>
+              <option value="restaurant">Restaurant</option>
+              <option value="store">Store</option>
+              <option value="market">Market</option>
+              <option value="farm">Farm</option>
+              <option value="other">Other</option>
+            </select>
             <button
               onClick={() => setShowAddModal(true)}
               className="text-white text-center font-helvetica text-[14px] font-medium leading-normal flex h-[38px] px-4 py-[10px] justify-center items-center gap-[10px] rounded-[20px] bg-[#2E7D32] whitespace-nowrap hover:bg-[#1B5E20] transition-colors"
@@ -463,8 +463,8 @@ export default function OutletManagementPage() {
       </div>
 
       {/* Outlets Table */}
-      <div className="w-full">
-        <div className={components.table.container}>
+      <div className="w-full mb-8 pb-8">
+        <div className="w-full bg-white rounded-xl border border-gray-200 overflow-hidden">
           <table className="w-full">
             <thead className={components.table.header}>
               <tr>

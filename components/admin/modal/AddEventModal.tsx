@@ -169,7 +169,7 @@ export default function AddEventModal ({
           email: contactEmail.trim() || "events@biovision.org"
         },
         status: status === "published" ? "upcoming" : "draft",
-        featured: false,
+        featured: "false",
         ...(mediaFiles.length > 0 && { image: mediaFiles[0]?.data?.path || mediaFiles[0]?.data?.url })
       };
 

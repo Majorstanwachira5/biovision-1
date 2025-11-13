@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { Eye, Trash2, Download, Search, Filter, Grid, List, ChevronLeft, ChevronRight, Image, Video, File } from 'lucide-react';
+import { Eye, Trash2, Download, Search, Filter, Grid, List, ChevronLeft, ChevronRight, Image, Video, File, RefreshCw } from 'lucide-react';
 import { biovisionApi } from '@/lib/api-config';
 
 interface MediaItem {
@@ -161,24 +161,22 @@ export const MediaGallery: React.FC<MediaGalleryProps> = ({
   return (
     <div className={`media-gallery ${className}`}>
       {/* Header */}
-      <div className="mb-6">
+      <div className="mb-6 p-6">
         <div className="flex flex-col md:flex-row gap-4 items-start md:items-center justify-between">
-          <h3 className="text-lg font-semibold text-gray-900">Media Gallery</h3>
+          <div className="flex items-center gap-4">
+            <h3 className="text-lg font-semibold text-gray-900">Media Gallery</h3>
+            <button
+              onClick={() => window.location.reload()}
+              className="flex items-center gap-2 px-3 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors text-sm"
+              title="Refresh Gallery"
+            >
+              <RefreshCw className="w-4 h-4" />
+              Refresh
+            </button>
+          </div>
           
           {/* Controls */}
           <div className="flex items-center gap-4">
-            {/* Search */}
-            <div className="relative">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
-              <input
-                type="text"
-                placeholder="Search media..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="pl-10 pr-4 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-green-500 focus:border-transparent"
-              />
-            </div>
-
             {/* Type Filter */}
             <select
               value={filterType}
@@ -220,27 +218,33 @@ export const MediaGallery: React.FC<MediaGalleryProps> = ({
                 <List className="w-4 h-4" />
               </button>
             </div>
+
+            {/* Search */}
+            <div className="relative">
+              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
+              <input
+                type="text"
+                placeholder="Search media..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="w-64 pl-10 pr-4 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-green-500 focus:border-transparent"
+              />
+            </div>
           </div>
         </div>
 
-        {/* Selected items info */}
-        {selectedMedia.length > 0 && (
-          <div className="mt-4 p-3 bg-green-50 border border-green-200 rounded-lg">
-            <p className="text-sm text-green-800">
-              {selectedMedia.length} item{selectedMedia.length > 1 ? 's' : ''} selected
-            </p>
-          </div>
-        )}
+
       </div>
 
       {/* Error Message */}
       {error && (
-        <div className="mb-4 p-4 bg-red-50 border border-red-200 rounded-lg text-red-700 text-sm">
+        <div className="mb-4 mx-6 p-4 bg-red-50 border border-red-200 rounded-lg text-red-700 text-sm">
           {error}
         </div>
       )}
 
       {/* Media Grid/List */}
+      <div className="px-6">
       {viewMode === 'grid' ? (
         <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4">
           {filteredMedia.map((media) => {
@@ -281,7 +285,7 @@ export const MediaGallery: React.FC<MediaGalleryProps> = ({
                 </div>
 
                 {/* Actions */}
-                <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity bg-white rounded shadow-sm">
+                <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity bg-white rounded">
                   <div className="flex">
                     {media.path && (
                       <a
@@ -381,9 +385,11 @@ export const MediaGallery: React.FC<MediaGalleryProps> = ({
         </div>
       )}
 
+      </div>
+
       {/* Pagination */}
       {totalPages > 1 && (
-        <div className="mt-6 flex items-center justify-between">
+        <div className="mt-6 mx-6 flex items-center justify-between">
           <p className="text-sm text-gray-600">
             Page {currentPage} of {totalPages}
           </p>
@@ -408,7 +414,7 @@ export const MediaGallery: React.FC<MediaGalleryProps> = ({
 
       {/* Empty State */}
       {!loading && filteredMedia.length === 0 && (
-        <div className="text-center py-12">
+        <div className="text-center py-12 px-6">
           <Image className="w-12 h-12 text-gray-400 mx-auto mb-4" />
           <h3 className="text-lg font-medium text-gray-900 mb-2">No media found</h3>
           <p className="text-gray-500">

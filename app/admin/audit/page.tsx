@@ -98,11 +98,11 @@ const AuditSecurityPage = () => {
   const totalPages = Math.ceil(pagination.total / pagination.limit);
 
   return (
-    <div className="flex w-full flex-col items-start gap-5 p-4 md:p-6 lg:p-5 bg-white font-sans max-w-[1338px] mx-auto">
+    <div className="flex w-full min-h-screen flex-col items-start px-6 bg-admin-primary font-sans">
       {/* Header */}
       <section className="mb-8">
         <h1 className="text-3xl font-bold text-[#2c2a29] mb-2 flex items-center gap-2">
-          <Shield className="w-8 h-8 text-blue-600" />
+          <Shield className="w-8 h-8 text-[#1B5E20]" />
           Audit & Security Logs
         </h1>
         <p className="text-[#666666]">
@@ -112,7 +112,7 @@ const AuditSecurityPage = () => {
       </section>
 
       {/* Filters and Search */}
-      <div className="w-full bg-white rounded-xl border border-gray-300 p-6 mb-6">
+      <div className="w-full bg-white rounded-xl p-6 mb-6">
         <h2 className="text-lg font-bold mb-4 flex items-center gap-2">
           <Filter className="w-5 h-5" />
           Filters & Search
@@ -129,7 +129,7 @@ const AuditSecurityPage = () => {
                 placeholder="Enter user ID..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="pl-10 pr-3 py-2 border rounded-lg w-full"
+                className="pl-10 pr-3 py-2 bg-white rounded-lg w-full shadow-sm focus:ring-2 focus:ring-[#1B5E20] outline-none"
               />
             </div>
           </div>
@@ -139,7 +139,7 @@ const AuditSecurityPage = () => {
             <select
               value={filters.severity}
               onChange={(e) => handleFilterChange("severity", e.target.value)}
-              className="w-full p-2 border rounded-lg"
+              className="w-full p-2 bg-white rounded-lg shadow-sm focus:ring-2 focus:ring-[#1B5E20] outline-none"
             >
               <option value="">All Severities</option>
               <option value="low">Low</option>
@@ -155,7 +155,7 @@ const AuditSecurityPage = () => {
               type="date"
               value={filters.startDate}
               onChange={(e) => handleFilterChange("startDate", e.target.value)}
-              className="w-full p-2 border rounded-lg"
+              className="w-full p-2 bg-white rounded-lg shadow-sm focus:ring-2 focus:ring-[#1B5E20] outline-none"
             />
           </div>
 
@@ -165,7 +165,7 @@ const AuditSecurityPage = () => {
               type="date"
               value={filters.endDate}
               onChange={(e) => handleFilterChange("endDate", e.target.value)}
-              className="w-full p-2 border rounded-lg"
+              className="w-full p-2 bg-white rounded-lg shadow-sm focus:ring-2 focus:ring-blue-500 outline-none"
             />
           </div>
         </div>
@@ -173,7 +173,7 @@ const AuditSecurityPage = () => {
         <div className="flex gap-2">
           <button
             onClick={handleSearch}
-            className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
+            className="flex items-center gap-2 px-4 py-2 bg-[#1B5E20] text-white rounded-lg hover:bg-[#0F3A10]"
           >
             <Search className="w-4 h-4" />
             Search
@@ -181,7 +181,7 @@ const AuditSecurityPage = () => {
           <button
             onClick={fetchAuditLogs}
             disabled={loading}
-            className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:opacity-50"
+            className="flex items-center gap-2 px-4 py-2 bg-[#1B5E20] text-white rounded-lg hover:bg-[#0F3A10] disabled:opacity-50"
           >
             <RefreshCw className={`w-4 h-4 ${loading ? "animate-spin" : ""}`} />
             Refresh
@@ -190,8 +190,8 @@ const AuditSecurityPage = () => {
       </div>
 
       {/* Audit Logs */}
-      <div className="w-full bg-white rounded-xl border border-gray-300">
-        <div className="p-6 border-b border-gray-200">
+      <div className="w-full bg-white rounded-xl">
+        <div className="p-6">
           <h2 className="text-lg font-bold flex items-center gap-2">
             <Activity className="w-5 h-5" />
             Recent Audit Activity ({pagination.total} total)
@@ -215,7 +215,7 @@ const AuditSecurityPage = () => {
               {auditLogs.map((log, index) => (
                 <div
                   key={log.id || index}
-                  className="p-4 border rounded-lg hover:bg-gray-50 transition-colors"
+                  className="p-4 rounded-lg hover:bg-gray-50 transition-colors"
                 >
                   <div className="flex items-start justify-between">
                     <div className="flex-1">
@@ -261,7 +261,7 @@ const AuditSecurityPage = () => {
 
           {/* Pagination */}
           {totalPages > 1 && (
-            <div className="flex items-center justify-between mt-6 pt-4 border-t">
+            <div className="flex items-center justify-between mt-6 pt-4">
               <div className="text-sm text-gray-600">
                 Showing {(pagination.page - 1) * pagination.limit + 1} to{" "}
                 {Math.min(pagination.page * pagination.limit, pagination.total)}{" "}
@@ -273,12 +273,12 @@ const AuditSecurityPage = () => {
                     setPagination((prev) => ({ ...prev, page: prev.page - 1 }))
                   }
                   disabled={pagination.page === 1}
-                  className="flex items-center gap-1 px-3 py-1 border rounded hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="flex items-center gap-1 px-3 py-1 rounded hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   <ChevronLeft className="w-4 h-4" />
                   Previous
                 </button>
-                <span className="px-3 py-1 bg-blue-50 text-blue-600 rounded">
+                <span className="px-3 py-1 bg-green-50 text-[#1B5E20] rounded">
                   Page {pagination.page} of {totalPages}
                 </span>
                 <button
@@ -286,7 +286,7 @@ const AuditSecurityPage = () => {
                     setPagination((prev) => ({ ...prev, page: prev.page + 1 }))
                   }
                   disabled={pagination.page === totalPages}
-                  className="flex items-center gap-1 px-3 py-1 border rounded hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="flex items-center gap-1 px-3 py-1 rounded hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   Next
                   <ChevronRight className="w-4 h-4" />

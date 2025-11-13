@@ -272,7 +272,7 @@ export default function SurveysManagement() {
   }
 
   return (
-    <div className="flex w-full min-h-screen flex-col items-start gap-5 px-6 bg-admin-primary font-sans">
+    <div className="flex w-full min-h-screen flex-col items-start gap-3 px-6 bg-admin-primary font-sans">
       {/* BioVision5 Elegant Header */}
       <section className="mb-4 pt-4">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
@@ -307,19 +307,19 @@ export default function SurveysManagement() {
             {/* Stats Cards */}
             <div className="flex flex-1 flex-col items-start gap-[10px] w-full">
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-[20px] w-full min-w-0">
-                <div className="flex w-full min-w-[200px] h-[136px] p-[12px_12px_20px] flex-col justify-center items-start gap-[16px] rounded-[10px] border border-[#2C2A29]/10 bg-[#FFFDF7] shadow-[1px_6px_10px_0px_rgba(0,0,0,0.04)]">
+                <div className="flex w-full min-w-[200px] h-[136px] p-[12px_12px_20px] flex-col justify-center items-start gap-[16px] rounded-[10px] border border-[#2C2A29]/10 bg-[#FFFDF7]">
                   <div className="text-[#2C2A29] font-helvetica text-[18px] font-medium leading-[28px]">Surveys</div>
                   <div className="text-[#2C2A29] font-helvetica text-[36px] font-medium leading-[28px]">{dashboardStats?.totalSurveys || 0}</div>
                   <div className="text-[#6BBF6F] font-helvetica text-[16px] font-normal leading-[24px]">{activeSurveys.length} active</div>
                 </div>
                 
-                <div className="flex w-full min-w-[200px] h-[136px] p-[12px_12px_20px] flex-col justify-center items-start gap-[16px] rounded-[10px] border border-[#2C2A29]/10 bg-[#F8FFEF] shadow-[1px_6px_10px_0px_rgba(0,0,0,0.04)]">
+                <div className="flex w-full min-w-[200px] h-[136px] p-[12px_12px_20px] flex-col justify-center items-start gap-[16px] rounded-[10px] border border-[#2C2A29]/10 bg-[#F8FFEF]">
                   <div className="text-[#2C2A29] font-helvetica text-[18px] font-medium leading-[28px]">Published</div>
                   <div className="text-[#2C2A29] font-helvetica text-[36px] font-medium leading-[28px]">{activeSurveys.length}</div>
                   <div className="text-[#6BBF6F] font-helvetica text-[16px] font-normal leading-[24px]">this week</div>
                 </div>
                 
-                <div className="flex w-full min-w-[200px] h-[136px] p-[12px_12px_20px] flex-col justify-center items-start gap-[16px] rounded-[10px] border border-[#2C2A29]/10 bg-[#DFF1FF] shadow-[1px_6px_10px_0px_rgba(0,0,0,0.04)]">
+                <div className="flex w-full min-w-[200px] h-[136px] p-[12px_12px_20px] flex-col justify-center items-start gap-[16px] rounded-[10px] border border-[#2C2A29]/10 bg-[#DFF1FF]">
                   <div className="text-[#2C2A29] font-helvetica text-[18px] font-medium leading-[28px]">Draft</div>
                   <div className="text-[#2C2A29] font-helvetica text-[36px] font-medium leading-[28px]">{draftSurveys.length}</div>
                   <div className="text-[#6BBF6F] font-helvetica text-[16px] font-normal leading-[24px]">0 published this week</div>
@@ -577,7 +577,7 @@ export default function SurveysManagement() {
       </div>
 
       {/* All Surveys Table */}
-      <div className="w-full">
+      <div className="w-full pb-8">
         <div className="bg-white rounded-lg border border-gray-200">
           <div className="p-6 border-b border-gray-200">
             <div className="flex items-center justify-between mb-4">

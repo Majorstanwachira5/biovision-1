@@ -28,13 +28,13 @@ import {
   pagination,
   typography,
 } from "@/lib/biovision5-design";
+import { FEATURE_PERMISSIONS } from "@/lib/real-permissions";
 import {
   advancedSearch,
   paginateItems,
   searchConfigs,
   sortItems,
 } from "@/lib/search-utils";
-import { FEATURE_PERMISSIONS } from "@/lib/real-permissions";
 
 interface EventItem {
   id: string;
@@ -70,9 +70,14 @@ function EventsPageContent() {
   const [searchQuery, setSearchQuery] = useState("");
   const [activeFilters, setActiveFilters] = useState<Record<string, any>>({});
   const [activeSortField, setActiveSortField] = useState("");
-  const [activeSortDirection, setActiveSortDirection] = useState<"asc" | "desc">("asc");
+  const [activeSortDirection, setActiveSortDirection] = useState<
+    "asc" | "desc"
+  >("asc");
   const [currentPage, setCurrentPage] = useState(1);
   const [showAddModal, setShowAddModal] = useState(false);
+  const [isViewModalOpen, setIsViewModalOpen] = useState(false);
+  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+  const [selectedEvent, setSelectedEvent] = useState<EventItem | null>(null);
 
   // Modal state for AddEventModal
   const [titleModal, setTitleModal] = useState("");
@@ -143,12 +148,17 @@ function EventsPageContent() {
     if (!confirm("Are you sure you want to delete this event?")) return;
 
     try {
+      await biovisionApi.deleteEvent(eventId);
       console.log(`[EVENTS] Deleting event ${eventId}`);
       setEvents((prev) => prev.filter((item) => item.id !== eventId));
       setSuccessMessage("Event deleted successfully!");
     } catch (err) {
       console.error("[EVENTS] Delete error:", err);
-      setError("Failed to delete event");
+      if (err instanceof Error && err.message.includes("not found")) {
+        setEvents((prev) => prev.filter((item) => item.id !== eventId));
+      } else {
+        setError("Failed to delete event. Please try again.");
+      }
     }
   };
 
@@ -170,6 +180,34 @@ function EventsPageContent() {
     setShowAddModal(false);
     resetModalState();
     setSuccessMessage("Event created successfully!");
+  };
+
+  const handleViewEvent = (event: EventItem) => {
+    setSelectedEvent(event);
+    setIsViewModalOpen(true);
+  };
+
+  const handleEditEvent = (event: EventItem) => {
+    setSelectedEvent(event);
+    setIsEditModalOpen(true);
+  };
+
+  const handleEditSave = async (updatedEvent: Partial<EventItem>) => {
+    if (!selectedEvent) return;
+    try {
+      await biovisionApi.updateEvent(selectedEvent.id, updatedEvent);
+      setEvents((prev) =>
+        prev.map((item) =>
+          item.id === selectedEvent.id
+            ? { ...item, ...updatedEvent, updatedAt: new Date().toISOString() }
+            : item
+        )
+      );
+      setSuccessMessage("Event updated successfully!");
+      setIsEditModalOpen(false);
+    } catch (err) {
+      setError("Failed to update event.");
+    }
   };
 
   // Clear messages after delay
@@ -286,13 +324,25 @@ function EventsPageContent() {
   };
 
   return (
-    <div className="flex w-full min-h-screen flex-col items-start gap-5 px-6 bg-admin-primary font-sans">
+    <div className="flex w-full min-h-screen flex-col items-start px-6 bg-admin-primary font-sans">
       {/* BioVision5 Elegant Header */}
-      <section className="mb-4 pt-4">
-        <h1 className={typography.pageTitle}>Event Management</h1>
-        <p className={typography.pageSubtitle}>
-          Create, manage, and track events for your community.
-        </p>
+      <section className="mb-4 pt-4 relative w-full flex items-center justify-between">
+        <div className="flex flex-col">
+          <h1 className={typography.pageTitle}>Event Management</h1>
+          <p className={typography.pageSubtitle}>
+            Create, manage, and track events for your community.
+          </p>
+        </div>
+        <div className="relative">
+          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
+          <input
+            type="text"
+            placeholder="Search events..."
+            value={searchQuery}
+            onChange={(e) => handleSearch(e.target.value)}
+            className="w-96 pl-10 px-4 py-2 bg-white border-0 rounded-lg focus:ring-2 focus:ring-[#2E7D32] outline-none transition-all"
+          />
+        </div>
       </section>
 
       {/* Success/Error Messages */}
@@ -315,7 +365,15 @@ function EventsPageContent() {
       <div className="flex flex-col justify-center items-start gap-[20px] w-full">
         <div className="flex flex-col lg:flex-row justify-between items-start w-full gap-[20px]">
           {/* Stats Cards */}
-          <div className="flex flex-1 flex-col items-start gap-[10px] w-full">
+          <div
+            className="flex flex-1 flex-col items-start gap-[10px] w-full"
+            onClick={() => {
+              handleFilter({ status: "published" });
+              document
+                .querySelector(".events-table")
+                ?.scrollIntoView({ behavior: "smooth" });
+            }}
+          >
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-[20px] w-full min-w-0">
               <div className="flex w-full min-w-[200px] h-[160px] p-[16px_16px_24px] flex-col justify-center items-start gap-[18px] rounded-[10px] border border-[#2C2A29]/10 bg-[#FFFDF7] shadow-[1px_6px_10px_0px_rgba(0,0,0,0.04)]">
                 <div className="text-[#2C2A29] font-helvetica text-[18px] font-medium leading-[28px]">
@@ -375,45 +433,37 @@ function EventsPageContent() {
       </div>
 
       {/* Actions and Search Section */}
-      <div className="w-full mb-6">
+      <div className="w-full mb-6 pt-4">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div className="flex w-full items-center">
             <div className={typography.sectionTitle}>All Events</div>
           </div>
           <div className="flex items-center gap-3">
-            <div className="flex items-center gap-2">
-              <div className="relative">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
-                <input
-                  type="text"
-                  placeholder="Search events by title, description, type..."
-                  value={searchQuery}
-                  onChange={(e) => handleSearch(e.target.value)}
-                  className={`${components.input.search} pl-10 w-80`}
-                />
-              </div>
-              <select
-                value={activeFilters.status || 'all'}
-                onChange={(e) => handleFilter({ ...activeFilters, status: e.target.value })}
-                className="px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-green-500"
-              >
-                <option value="all">All Status</option>
-                <option value="published">Published</option>
-                <option value="draft">Draft</option>
-                <option value="cancelled">Cancelled</option>
-              </select>
-              <select
-                value={activeFilters.event_type || 'all'}
-                onChange={(e) => handleFilter({ ...activeFilters, event_type: e.target.value })}
-                className="px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-green-500"
-              >
-                <option value="all">All Types</option>
-                <option value="workshop">Workshop</option>
-                <option value="conference">Conference</option>
-                <option value="webinar">Webinar</option>
-                <option value="meeting">Meeting</option>
-              </select>
-            </div>
+            <select
+              value={activeFilters.status || "all"}
+              onChange={(e) =>
+                handleFilter({ ...activeFilters, status: e.target.value })
+              }
+              className="px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-green-500"
+            >
+              <option value="all">All Status</option>
+              <option value="published">Published</option>
+              <option value="draft">Draft</option>
+              <option value="cancelled">Cancelled</option>
+            </select>
+            <select
+              value={activeFilters.event_type || "all"}
+              onChange={(e) =>
+                handleFilter({ ...activeFilters, event_type: e.target.value })
+              }
+              className="px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-green-500"
+            >
+              <option value="all">All Types</option>
+              <option value="workshop">Workshop</option>
+              <option value="conference">Conference</option>
+              <option value="webinar">Webinar</option>
+              <option value="meeting">Meeting</option>
+            </select>
             <button
               onClick={() => setShowAddModal(true)}
               className="text-white text-center font-helvetica text-[14px] font-medium leading-normal flex h-[38px] px-4 py-[10px] justify-center items-center gap-[10px] rounded-[20px] bg-[#2E7D32] whitespace-nowrap hover:bg-[#1B5E20] transition-colors"
@@ -426,7 +476,7 @@ function EventsPageContent() {
       </div>
 
       {/* Events Table */}
-      <div className="w-full">
+      <div className="w-full events-table">
         <div className={components.table.container}>
           <table className="w-full">
             <thead className={components.table.header}>
@@ -498,12 +548,14 @@ function EventsPageContent() {
                   <td className={components.table.cell}>
                     <div className="flex items-center gap-2">
                       <button
+                        onClick={() => handleViewEvent(event)}
                         className={`${components.button.icon} text-green-600 hover:bg-green-50`}
                         title="View Event"
                       >
                         <Eye className="h-4 w-4" />
                       </button>
                       <button
+                        onClick={() => handleEditEvent(event)}
                         className={`${components.button.icon} text-blue-600 hover:bg-blue-50`}
                         title="Edit Event"
                       >
@@ -528,7 +580,9 @@ function EventsPageContent() {
               <Calendar className="h-12 w-12 mx-auto mb-4 text-gray-300" />
               <p>No events found</p>
               {(searchQuery || Object.keys(activeFilters).length > 0) && (
-                <p className="text-sm mt-2">Try adjusting your search terms or filters</p>
+                <p className="text-sm mt-2">
+                  Try adjusting your search terms or filters
+                </p>
               )}
             </div>
           )}

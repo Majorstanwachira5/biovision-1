@@ -11,7 +11,6 @@ import {
   Loader2,
   Package,
   Plus,
-  RotateCcw,
   Search,
   ShieldAlert,
   ShieldCheck,
@@ -26,10 +25,9 @@ import AddProductModal from "@/components/admin/modal/AddProductModal";
 import EditProductModal from "@/components/admin/modal/EditProductModal";
 import ViewProductModal from "@/components/admin/modal/ViewProductModal";
 import AdminPageGuard from "@/components/auth/AdminPageGuard";
+import { useGrowthRate } from "@/hooks/useGrowthRate";
 import { biovisionApi, dataUtils } from "@/lib/api-config";
 import { components, pagination, typography } from "@/lib/biovision5-design";
-import { useGrowthRate } from '@/hooks/useGrowthRate';
-import { instantLoad } from '@/lib/instant-load';
 
 interface ProductItem {
   id: string;
@@ -66,7 +64,7 @@ const ProductsManagement = () => {
   const [error, setError] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
-  const [statusFilter, setStatusFilter] = useState("");
+  const [statusFilter, setStatusFilter] = useState("all");
   const [currentPage, setCurrentPage] = useState(1);
   const [showAddModal, setShowAddModal] = useState(false);
   const [selectedProduct, setSelectedProduct] = useState<ProductItem | null>(
@@ -92,16 +90,18 @@ const ProductsManagement = () => {
   const itemsPerPage = 10;
 
   // Calculate growth rates
-  const productsGrowth = useGrowthRate(products, 'created_at');
-  const certifiedProducts = products.filter((p) => p.certification_status === "Certified");
-  const certifiedGrowth = useGrowthRate(certifiedProducts, 'created_at');
+  const productsGrowth = useGrowthRate(products, "created_at");
+  const certifiedProducts = products.filter(
+    (p) => p.certification_status === "Certified"
+  );
+  const certifiedGrowth = useGrowthRate(certifiedProducts, "created_at");
   const pendingProducts = products.filter(
     (p) =>
       p.certification_status === "Pending" ||
       p.certification_status === "string" ||
       !p.certification_status
   );
-  const pendingGrowth = useGrowthRate(pendingProducts, 'created_at');
+  const pendingGrowth = useGrowthRate(pendingProducts, "created_at");
 
   // Calculate stats
   const stats: ProductStats = {
@@ -122,7 +122,7 @@ const ProductsManagement = () => {
     try {
       setError(null);
       console.log("[PRODUCTS] Fetching products from database...");
-      
+
       const response = await biovisionApi.getProducts();
       const productData = response.data || [];
       console.log("[PRODUCTS] Retrieved products:", productData.length);
@@ -354,6 +354,7 @@ const ProductsManagement = () => {
         .includes(searchQuery.toLowerCase());
 
     const matchesStatus =
+      statusFilter === "all" ||
       !statusFilter ||
       product.certification_status.toLowerCase() === statusFilter.toLowerCase();
 
@@ -403,13 +404,25 @@ const ProductsManagement = () => {
   // No loading state - page shows immediately
 
   return (
-    <div className="flex w-full min-h-screen flex-col items-start gap-5 px-6 bg-admin-primary font-sans">
+    <div className="flex w-full min-h-screen flex-col items-start px-6 bg-admin-primary font-sans">
       {/* BioVision5 Elegant Header */}
-      <section className="mb-4 pt-4">
-        <h1 className={typography.pageTitle}>Product Management</h1>
-        <p className={typography.pageSubtitle}>
-          Manage product certifications and catalog across your platform.
-        </p>
+      <section className="relative w-full flex items-center justify-between pt-6">
+        <div className="flex flex-col">
+          <h1 className={typography.pageTitle}>Product Management</h1>
+          <p className={typography.pageSubtitle}>
+            Manage product certifications and catalog across your platform.
+          </p>
+        </div>
+        <div className="relative">
+          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
+          <input
+            type="text"
+            placeholder="Search products..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className="w-96 pl-10 px-4 py-2 bg-white border-0 rounded-lg focus:ring-2 focus:ring-[#2E7D32] outline-none transition-all"
+          />
+        </div>
       </section>
 
       {/* Success/Error Messages */}
@@ -428,29 +441,13 @@ const ProductsManagement = () => {
         </div>
       )}
 
-      {/* Search Section - Above Cards */}
-      <div className="w-full mb-4">
-        <div className="flex justify-end">
-          <div className="relative">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
-            <input
-              type="text"
-              placeholder="Search products..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className={`${components.input.search} pl-10 w-96`}
-            />
-          </div>
-        </div>
-      </div>
-
       {/* BioVision5 Exact Stats Cards Design */}
-      <div className="flex flex-col justify-center items-start gap-[20px] w-full">
+      <div className="flex flex-col justify-center items-start w-full mb-6">
         <div className="flex flex-col lg:flex-row justify-between items-start w-full gap-[20px]">
           {/* Stats Cards */}
-          <div className="flex flex-1 flex-col items-start gap-[10px] w-full">
+          <div className="flex  flex-col items-start gap-[10px] w-full">
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-[20px] w-full min-w-0">
-              <div className="flex w-full min-w-[200px] h-[160px] p-[16px_16px_24px] flex-col justify-center items-start gap-[18px] rounded-[10px] border border-[#2C2A29]/10 bg-[#FFFDF7] shadow-[1px_6px_10px_0px_rgba(0,0,0,0.04)]">
+              <div className="flex w-full min-w-[200px] h-[160px] pt-0 px-[16px] pb-[24px] flex-col justify-center items-start gap-[18px] rounded-[10px] border border-[#2C2A29]/10 bg-[#FFFDF7]">
                 <div className="text-[#2C2A29] font-helvetica text-[18px] font-medium leading-[28px]">
                   Listed Products
                 </div>
@@ -462,7 +459,7 @@ const ProductsManagement = () => {
                 </div>
               </div>
 
-              <div className="flex w-full min-w-[200px] h-[160px] p-[16px_16px_24px] flex-col justify-center items-start gap-[18px] rounded-[10px] border border-[#2C2A29]/10 bg-[#F8FFEF] shadow-[1px_6px_10px_0px_rgba(0,0,0,0.04)]">
+              <div className="flex w-full min-w-[200px] h-[160px] p-[16px_16px_24px] flex-col justify-center items-start gap-[18px] rounded-[10px] border border-[#2C2A29]/10 bg-[#F8FFEF]">
                 <div className="text-[#2C2A29] font-helvetica text-[18px] font-medium leading-[28px]">
                   New Products
                 </div>
@@ -474,7 +471,7 @@ const ProductsManagement = () => {
                 </div>
               </div>
 
-              <div className="flex w-full min-w-[200px] h-[160px] p-[16px_16px_24px] flex-col justify-center items-start gap-[18px] rounded-[10px] border border-[#2C2A29]/10 bg-[#DFF1FF] shadow-[1px_6px_10px_0px_rgba(0,0,0,0.04)]">
+              <div className="flex w-full min-w-[200px] h-[160px] p-[16px_16px_24px] flex-col justify-center items-start gap-[18px] rounded-[10px] border border-[#2C2A29]/10 bg-[#DFF1FF]">
                 <div className="text-[#2C2A29] font-helvetica text-[18px] font-medium leading-[28px]">
                   Outlet
                 </div>
@@ -539,16 +536,17 @@ const ProductsManagement = () => {
           <div className="flex items-center gap-3">
             <select
               value={statusFilter}
+              name="statusFilter"
               onChange={(e) => setStatusFilter(e.target.value)}
-              className={components.input.base}
+              className="px-4 py-2 bg-white border-0 rounded-lg focus:ring-2 focus:ring-[#2E7D32] outline-none transition-all text-sm"
             >
-              <option value="">All Status</option>
+              <option value="all">All Status</option>
               <option value="certified">Certified</option>
               <option value="pending">Pending</option>
               <option value="rejected">Rejected</option>
               <option value="expired">Expired</option>
             </select>
-            {(searchQuery || statusFilter) && (
+            {/* {(searchQuery || statusFilter) && (
               <button
                 onClick={clearFilters}
                 className="flex items-center gap-2 px-3 py-2 text-sm text-gray-600 bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors"
@@ -557,12 +555,12 @@ const ProductsManagement = () => {
                 <RotateCcw className="h-4 w-4" />
                 Clear
               </button>
-            )}
+            )} */}
             {!isSelectionMode ? (
               <>
                 <button
                   onClick={toggleSelectionMode}
-                  className="text-white text-center font-helvetica text-[14px] font-medium leading-normal flex h-[38px] px-4 py-[10px] justify-center items-center gap-[10px] rounded-[20px] bg-blue-600 whitespace-nowrap hover:bg-blue-700 transition-colors"
+                  className="text-gray-700 text-center font-helvetica text-[14px] font-medium leading-normal flex h-[38px] px-4 py-[10px] justify-center items-center gap-[10px] rounded-lg bg-white border-0 whitespace-nowrap hover:bg-gray-50 transition-colors focus:ring-2 focus:ring-[#2E7D32] outline-none"
                 >
                   <CheckSquare className="h-4 w-4" />
                   Select
@@ -590,10 +588,10 @@ const ProductsManagement = () => {
 
       {/* Products Table */}
       <div className="w-full">
-        <div className={components.table.container}>
+        <div className={`${components.table.container} table-enhanced`}>
           <table className="w-full">
             <thead className={components.table.header}>
-              <tr>
+              <tr className="table-header">
                 <th className={`${components.table.headerCell} w-16`}>
                   {isSelectionMode ? (
                     <input
@@ -618,7 +616,11 @@ const ProductsManagement = () => {
             </thead>
             <tbody>
               {paginatedProducts.map((product, index) => (
-                <tr key={product.id} className={components.table.row}>
+                <tr
+                  key={product.id}
+                  className={`${components.table.row} table-row-hover`}
+                  data-table-row
+                >
                   <td
                     className={`${components.table.cell} text-gray-500 font-medium`}
                   >
