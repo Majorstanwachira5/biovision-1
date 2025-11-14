@@ -26,6 +26,11 @@ interface PostData {
   contentId?: string;
 }
 
+interface ContentApiResponse {
+  id: string;
+  // Add other properties if needed, but 'id' is the one causing the error
+}
+
 export const CreatePost: React.FC = () => {
   const [postData, setPostData] = useState<PostData>({
     title: '',
@@ -106,7 +111,7 @@ export const CreatePost: React.FC = () => {
       };
 
       console.log('Publishing content:', contentPayload);
-      const response = await contentManagementApi.create(contentPayload);
+      const response: ContentApiResponse = await contentManagementApi.create(contentPayload);
       
       setPostData(prev => ({ ...prev, contentId: response.id }));
       console.log('Content published successfully:', response);
@@ -135,7 +140,7 @@ export const CreatePost: React.FC = () => {
 
       console.log('Saving draft:', contentPayload);
       
-      let response;
+      let response: ContentApiResponse;
       if (postData.contentId) {
         // Update existing draft
         response = await contentManagementApi.update(postData.contentId, contentPayload);

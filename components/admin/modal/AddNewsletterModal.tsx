@@ -1,7 +1,7 @@
 "use client"
 
 import { useRef, useEffect, useState } from "react";
-import { MediaUploader } from '../shared/MediaUploader';
+import { MediaUploader, MediaItem } from '../shared/MediaUploader';
 import { biovisionApi } from '@/lib/api-config';
 
 interface ModalProps {
@@ -89,9 +89,9 @@ export default function AddNewsletterModal ({
     }
   }, [isOpen]);
 
-  const handleImageUpload = (imageUrl: string) => {
-    setUploadedImageUrls(prev => [...prev, imageUrl]);
-    console.log('Newsletter image uploaded:', imageUrl);
+  const handleImageUpload = (media: MediaItem) => {
+    setUploadedImageUrls(prev => [...prev, media.path]);
+    console.log('Newsletter image uploaded:', media.path);
   };
 
   const toggleSegment = (segment: string) => {
@@ -133,7 +133,7 @@ export default function AddNewsletterModal ({
       console.log('Creating newsletter with BioVision API:', newsletterPayload);
       const response = await biovisionApi.createNewsletter(newsletterPayload);
       
-      const newNewsletterId = response.data?.id || response.id || `newsletter-${Date.now()}`;
+      const newNewsletterId = response.data?.id || `newsletter-${Date.now()}`;
       setNewsletterId(newNewsletterId);
       console.log('Newsletter created successfully:', response);
       
@@ -486,10 +486,10 @@ export default function AddNewsletterModal ({
             {showFileUpload && (
               <div className="mt-8">
                 <MediaUploader
-                  onImageUpload={handleImageUpload}
-                  acceptedTypes="image/*"
-                  maxSizeMB={10}
-                  buttonText="Upload Newsletter Images"
+                  category="newsletter"
+                  onMediaUploaded={handleImageUpload}
+                  allowedTypes={['image/*']}
+                  maxSize={10 * 1024 * 1024} // 10MB in bytes
                 />
               </div>
             )}

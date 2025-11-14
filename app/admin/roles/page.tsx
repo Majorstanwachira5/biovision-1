@@ -605,10 +605,10 @@ function RoleManagement() {
                   Are you sure you want to delete the role "{selectedRole.title}"? 
                   This action cannot be undone.
                 </p>
-                {selectedRole.user_count > 0 && (
+                {(selectedRole.user_count ?? 0) > 0 && (
                   <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-3 mb-4">
                     <p className="text-yellow-800 text-sm">
-                      <strong>Warning:</strong> This role is assigned to {selectedRole.user_count} user(s). 
+                      <strong>Warning:</strong> This role is assigned to {selectedRole.user_count ?? 0} user(s). 
                       Deleting it may affect their access.
                     </p>
                   </div>

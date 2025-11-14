@@ -58,7 +58,7 @@ export default function LiveBioVisionPage() {
 
     // Load products
     try {
-      const productsResponse = await biovisionService.products.getProducts({ pageSize: 6 });
+      const productsResponse = await biovisionService.products.getProducts({ limit: 6 });
       setProducts({
         data: productsResponse.success ? (productsResponse.data || []) : [],
         loading: false,

@@ -1,26 +1,29 @@
 "use client";
 
-import { useRouter } from "next/navigation";
-import { useState, useEffect } from "react";
+import { useGrowthRate } from "@/hooks/useGrowthRate";
+import { authService, biovisionApi } from "@/lib/api-config";
 import {
-  Package,
-  Users,
+  Activity,
+  AlertTriangle,
+  ArrowUp,
+  Bell,
+  ChevronLeft,
+  ChevronRight,
+  ClipboardList,
+  Edit3,
+  Eye,
+  Loader2,
   Mail,
   MapPin,
-  ClipboardList,
-  Activity,
-  Loader2,
-  ArrowUp,
   MoreHorizontal,
-  Eye,
-  Edit3,
-  Trash2,
-  Bell,
+  Package,
+  Plus,
   Search,
-  Plus
+  Trash2,
+  Users,
 } from "lucide-react";
-import { biovisionApi, dataUtils, authService } from "@/lib/api-config";
-import { useGrowthRate } from "@/hooks/useGrowthRate";
+import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
 
 interface DashboardStats {
   totalProducts: number;
@@ -47,7 +50,9 @@ export default function AdminDashboard() {
   const router = useRouter();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [dashboardStats, setDashboardStats] = useState<DashboardStats | null>(null);
+  const [dashboardStats, setDashboardStats] = useState<DashboardStats | null>(
+    null
+  );
   const [products, setProducts] = useState<any[]>([]);
   const [outlets, setOutlets] = useState<any[]>([]);
   const [users, setUsers] = useState<any[]>([]);
@@ -59,10 +64,10 @@ export default function AdminDashboard() {
   const itemsPerPage = 12;
 
   // Calculate growth rates for real data
-  const productsGrowth = useGrowthRate(products, 'created_at');
-  const outletsGrowth = useGrowthRate(outlets, 'createdAt');
-  const usersGrowth = useGrowthRate(users, 'created_at');
-  const contentGrowth = useGrowthRate(content, 'createdAt');
+  const productsGrowth = useGrowthRate(products, "created_at");
+  const outletsGrowth = useGrowthRate(outlets, "createdAt");
+  const usersGrowth = useGrowthRate(users, "created_at");
+  const contentGrowth = useGrowthRate(content, "createdAt");
 
   // Load comprehensive real dashboard data
   useEffect(() => {
@@ -73,24 +78,42 @@ export default function AdminDashboard() {
 
         console.log("[DASHBOARD] Loading comprehensive data from all APIs...");
 
-        const [productsRes, outletsRes, newslettersRes, surveysRes, contentRes, eventsRes, usersRes] = 
-          await Promise.allSettled([
-            biovisionApi.getProducts(),
-            biovisionApi.getOutlets(),
-            biovisionApi.getNewsletters(),
-            biovisionApi.getSurveys(),
-            biovisionApi.getContent(),
-            biovisionApi.getEvents(),
-            biovisionApi.getUsers(),
-          ]);
+        const [
+          productsRes,
+          outletsRes,
+          newslettersRes,
+          surveysRes,
+          contentRes,
+          eventsRes,
+          usersRes,
+        ] = await Promise.allSettled([
+          biovisionApi.getProducts(),
+          biovisionApi.getOutlets(),
+          biovisionApi.getNewsletters(),
+          biovisionApi.getSurveys(),
+          biovisionApi.getContent(),
+          biovisionApi.getEvents(),
+          biovisionApi.getUsers(),
+        ]);
 
-        const productsData = productsRes.status === "fulfilled" ? productsRes.value.data : [];
-        const outletsData = outletsRes.status === "fulfilled" ? outletsRes.value.data : [];
-        const newslettersData = newslettersRes.status === "fulfilled" ? newslettersRes.value.data?.data || newslettersRes.value.data || [] : [];
-        const surveysData = surveysRes.status === "fulfilled" ? surveysRes.value.data : [];
-        const contentData = contentRes.status === "fulfilled" ? contentRes.value.data : [];
-        const eventsData = eventsRes.status === "fulfilled" ? eventsRes.value.data : [];
-        const usersData = usersRes.status === "fulfilled" ? usersRes.value.data : [];
+        const productsData =
+          productsRes.status === "fulfilled" ? productsRes.value.data : [];
+        const outletsData =
+          outletsRes.status === "fulfilled" ? outletsRes.value.data : [];
+        const newslettersData =
+          newslettersRes.status === "fulfilled"
+            ? (newslettersRes.value.data as { data?: any[] })?.data ??
+              (newslettersRes.value.data as any[]) ??
+              []
+            : [];
+        const surveysData =
+          surveysRes.status === "fulfilled" ? surveysRes.value.data : [];
+        const contentData =
+          contentRes.status === "fulfilled" ? contentRes.value.data : [];
+        const eventsData =
+          eventsRes.status === "fulfilled" ? eventsRes.value.data : [];
+        const usersData =
+          usersRes.status === "fulfilled" ? usersRes.value.data : [];
 
         console.log("[DASHBOARD] Loaded data:", {
           products: productsData.length,
@@ -114,26 +137,46 @@ export default function AdminDashboard() {
         // Calculate real stats
         const stats: DashboardStats = {
           totalProducts: productsData.length,
-          certifiedProducts: productsData.filter((p: any) => 
-            p.certification_status === "Certified" || p.certification_status === "certified"
+          certifiedProducts: productsData.filter(
+            (p: any) =>
+              p.certification_status === "Certified" ||
+              p.certification_status === "certified"
           ).length,
-          pendingProducts: productsData.filter((p: any) => 
-            p.certification_status === "Pending" || p.certification_status === "pending" || 
-            p.certification_status === "string" || !p.certification_status || p.certification_status === ""
+          pendingProducts: productsData.filter(
+            (p: any) =>
+              p.certification_status === "Pending" ||
+              p.certification_status === "pending" ||
+              p.certification_status === "string" ||
+              !p.certification_status ||
+              p.certification_status === ""
           ).length,
           totalOutlets: outletsData.length,
-          activeOutlets: outletsData.filter((o: any) => o.status === "active" || !o.status).length,
-          pendingOutlets: outletsData.filter((o: any) => o.status === "pending").length,
+          activeOutlets: outletsData.filter(
+            (o: any) => o.status === "active" || !o.status
+          ).length,
+          pendingOutlets: outletsData.filter((o: any) => o.status === "pending")
+            .length,
           totalUsers: usersData.length,
-          activeUsers: usersData.filter((u: any) => u.account_status === "active").length,
+          activeUsers: usersData.filter(
+            (u: any) => u.account_status === "active"
+          ).length,
           totalNewsletters: newslettersData.length,
-          sentNewsletters: newslettersData.filter((n: any) => n.status === "sent").length,
-          draftNewsletters: newslettersData.filter((n: any) => n.status === "draft").length,
+          sentNewsletters: newslettersData.filter(
+            (n: any) => n.status === "sent"
+          ).length,
+          draftNewsletters: newslettersData.filter(
+            (n: any) => n.status === "draft"
+          ).length,
           totalSurveys: surveysData.length,
-          activeSurveys: surveysData.filter((s: any) => s.status === "published").length,
+          activeSurveys: surveysData.filter(
+            (s: any) => s.status === "published"
+          ).length,
           totalContent: contentData.length,
-          publishedContent: contentData.filter((c: any) => c.status === "published").length,
-          draftContent: contentData.filter((c: any) => c.status === "draft").length,
+          publishedContent: contentData.filter(
+            (c: any) => c.status === "published"
+          ).length,
+          draftContent: contentData.filter((c: any) => c.status === "draft")
+            .length,
           totalEvents: eventsData.length,
           upcomingEvents: eventsData.length,
         };
@@ -157,8 +200,12 @@ export default function AdminDashboard() {
       type: "Product",
       name: p.name || p.title || "Product",
       contributor: p.contributor || p.author || "Unknown",
-      status: p.certification_status === "Certified" ? "Green" : 
-              p.certification_status === "Pending" ? "Yellow" : "Red" as "Green" | "Red" | "Yellow",
+      status:
+        p.certification_status === "Certified"
+          ? "Green"
+          : p.certification_status === "Pending"
+          ? "Yellow"
+          : ("Red" as "Green" | "Red" | "Yellow"),
       actions: ["view", "edit"],
     })),
     ...content.slice(0, 4).map((c: any) => ({
@@ -166,8 +213,12 @@ export default function AdminDashboard() {
       type: "Content",
       name: c.title || "Content Item",
       contributor: c.author || "Unknown",
-      status: c.status === "published" ? "Green" : 
-              c.status === "draft" ? "Yellow" : "Red" as "Green" | "Red" | "Yellow",
+      status:
+        c.status === "published"
+          ? "Green"
+          : c.status === "draft"
+          ? "Yellow"
+          : ("Red" as "Green" | "Red" | "Yellow"),
       actions: ["view", "edit"],
     })),
     ...outlets.slice(0, 4).map((o: any) => ({
@@ -175,24 +226,61 @@ export default function AdminDashboard() {
       type: "Outlet",
       name: o.name || "Outlet",
       contributor: o.owner || "Unknown",
-      status: o.status === "active" ? "Green" : 
-              o.status === "pending" ? "Yellow" : "Red" as "Green" | "Red" | "Yellow",
+      status:
+        o.status === "active"
+          ? "Green"
+          : o.status === "pending"
+          ? "Yellow"
+          : ("Red" as "Green" | "Red" | "Yellow"),
       actions: ["view", "edit"],
     })),
   ];
 
   const totalPages = Math.ceil(allResources.length / itemsPerPage);
   const startIndex = (currentPage - 1) * itemsPerPage;
-  const paginatedItems = allResources.slice(startIndex, startIndex + itemsPerPage);
+  const paginatedItems = allResources.slice(
+    startIndex,
+    startIndex + itemsPerPage
+  );
 
   // Generate real site visits data from content views
   const siteVisitsData = [
-    { month: 'Jan', visits: content.filter(c => new Date(c.createdAt).getMonth() === 0).length * 100 || 2400 },
-    { month: 'Feb', visits: content.filter(c => new Date(c.createdAt).getMonth() === 1).length * 100 || 1398 },
-    { month: 'Mar', visits: content.filter(c => new Date(c.createdAt).getMonth() === 2).length * 100 || 9800 },
-    { month: 'Apr', visits: content.filter(c => new Date(c.createdAt).getMonth() === 3).length * 100 || 3908 },
-    { month: 'May', visits: content.filter(c => new Date(c.createdAt).getMonth() === 4).length * 100 || 4800 },
-    { month: 'Jun', visits: content.filter(c => new Date(c.createdAt).getMonth() === 5).length * 100 || 3800 }
+    {
+      month: "Jan",
+      visits:
+        content.filter((c) => new Date(c.createdAt).getMonth() === 0).length *
+          100 || 2400,
+    },
+    {
+      month: "Feb",
+      visits:
+        content.filter((c) => new Date(c.createdAt).getMonth() === 1).length *
+          100 || 1398,
+    },
+    {
+      month: "Mar",
+      visits:
+        content.filter((c) => new Date(c.createdAt).getMonth() === 2).length *
+          100 || 9800,
+    },
+    {
+      month: "Apr",
+      visits:
+        content.filter((c) => new Date(c.createdAt).getMonth() === 3).length *
+          100 || 3908,
+    },
+    {
+      month: "May",
+      visits:
+        content.filter((c) => new Date(c.createdAt).getMonth() === 4).length *
+          100 || 4800,
+    },
+    {
+      month: "Jun",
+      visits:
+        content.filter((c) => new Date(c.createdAt).getMonth() === 5).length *
+          100 || 3800,
+    },
   ];
 
   if (loading) {
@@ -200,7 +288,9 @@ export default function AdminDashboard() {
       <div className="min-h-screen bg-muted-50 flex items-center justify-center">
         <div className="text-center">
           <Loader2 className="h-8 w-8 animate-spin text-brand-500 mx-auto mb-4" />
-          <h2 className="text-lg font-semibold text-slate-900 mb-2">Loading Dashboard...</h2>
+          <h2 className="text-lg font-semibold text-slate-900 mb-2">
+            Loading Dashboard...
+          </h2>
           <p className="text-slate-600">Connecting to APIs...</p>
         </div>
       </div>
@@ -212,9 +302,11 @@ export default function AdminDashboard() {
       <div className="min-h-screen bg-muted-50 flex items-center justify-center">
         <div className="text-center">
           <AlertTriangle className="h-16 w-16 text-red-600 mx-auto mb-4" />
-          <h2 className="text-lg font-semibold text-slate-900 mb-2">Dashboard Error</h2>
+          <h2 className="text-lg font-semibold text-slate-900 mb-2">
+            Dashboard Error
+          </h2>
           <p className="text-slate-600 mb-4">{error}</p>
-          <button 
+          <button
             onClick={() => window.location.reload()}
             className="px-4 py-2 bg-brand-600 text-white rounded-lg hover:bg-brand-700"
           >
@@ -226,9 +318,17 @@ export default function AdminDashboard() {
   }
 
   const currentUser = authService.getCurrentUser();
-  const userName = currentUser ? `${currentUser.first_name || ''} ${currentUser.last_name || ''}`.trim() || currentUser.email : 'Admin';
-  const userInitials = currentUser ? 
-    `${currentUser.first_name?.[0] || ''}${currentUser.last_name?.[0] || ''}`.toUpperCase() || currentUser.email?.[0]?.toUpperCase() || 'A' : 'A';
+  const userName = currentUser
+    ? `${currentUser.first_name || ""} ${currentUser.last_name || ""}`.trim() ||
+      currentUser.email
+    : "Admin";
+  const userInitials = currentUser
+    ? `${currentUser.first_name?.[0] || ""}${
+        currentUser.last_name?.[0] || ""
+      }`.toUpperCase() ||
+      currentUser.email?.[0]?.toUpperCase() ||
+      "A"
+    : "A";
 
   return (
     <div className="min-h-screen bg-muted-50 font-inter">
@@ -236,8 +336,13 @@ export default function AdminDashboard() {
       <div className="bg-white border-b border-line-border px-6 py-4">
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-2xl font-bold text-slate-900">Admin Dashboard</h1>
-            <p className="text-slate-600 mt-1">Welcome back, {userName}! Here's what's happening with your platform.</p>
+            <h1 className="text-2xl font-bold text-slate-900">
+              Admin Dashboard
+            </h1>
+            <p className="text-slate-600 mt-1">
+              Welcome back, {userName}! Here's what's happening with your
+              platform.
+            </p>
           </div>
           <div className="flex items-center space-x-4">
             <div className="relative">
@@ -246,7 +351,9 @@ export default function AdminDashboard() {
             </div>
             <div className="flex items-center space-x-2">
               <div className="h-8 w-8 bg-brand-600 rounded-full flex items-center justify-center">
-                <span className="text-white text-sm font-medium">{userInitials}</span>
+                <span className="text-white text-sm font-medium">
+                  {userInitials}
+                </span>
               </div>
               <span className="text-slate-700 font-medium">{userName}</span>
             </div>
@@ -266,8 +373,8 @@ export default function AdminDashboard() {
                 {dashboardStats?.totalUsers || 0}
               </p>
               <p className="stat-change">
-                <ArrowUp className="h-3 w-3 mr-1 inline" />
-                +{usersGrowth.toFixed(1)}%
+                <ArrowUp className="h-3 w-3 mr-1 inline" />+
+                {usersGrowth.growthRate.toFixed(1)}%
               </p>
             </div>
             <div className="stat-icon stat-icon-blue">
@@ -283,8 +390,8 @@ export default function AdminDashboard() {
                 {dashboardStats?.totalOutlets || 0}
               </p>
               <p className="stat-change">
-                <ArrowUp className="h-3 w-3 mr-1 inline" />
-                +{outletsGrowth.toFixed(1)}%
+                <ArrowUp className="h-3 w-3 mr-1 inline" />+
+                {outletsGrowth.growthRate.toFixed(1)}%
               </p>
             </div>
             <div className="stat-icon stat-icon-amber">
@@ -300,8 +407,8 @@ export default function AdminDashboard() {
                 {dashboardStats?.totalProducts || 0}
               </p>
               <p className="stat-change">
-                <ArrowUp className="h-3 w-3 mr-1 inline" />
-                +{productsGrowth.toFixed(1)}%
+                <ArrowUp className="h-3 w-3 mr-1 inline" />+
+                {productsGrowth.growthRate.toFixed(1)}%
               </p>
             </div>
             <div className="stat-icon bg-purple-50 text-purple-600">
@@ -317,8 +424,8 @@ export default function AdminDashboard() {
                 {dashboardStats?.totalContent || 0}
               </p>
               <p className="stat-change">
-                <ArrowUp className="h-3 w-3 mr-1 inline" />
-                +{contentGrowth.toFixed(1)}%
+                <ArrowUp className="h-3 w-3 mr-1 inline" />+
+                {contentGrowth.growthRate.toFixed(1)}%
               </p>
             </div>
             <div className="stat-icon stat-icon-green">
@@ -330,9 +437,7 @@ export default function AdminDashboard() {
           <div className="stat-card">
             <div>
               <p className="stat-title">Survey Participation</p>
-              <p className="stat-value">
-                {dashboardStats?.activeSurveys || 0}
-              </p>
+              <p className="stat-value">{dashboardStats?.activeSurveys || 0}</p>
               <p className="stat-change">
                 <ArrowUp className="h-3 w-3 mr-1 inline" />
                 +12.5%
@@ -370,7 +475,9 @@ export default function AdminDashboard() {
               <div className="analytics-header">
                 <div>
                   <h3 className="analytics-title">Site Visits</h3>
-                  <p className="analytics-subtitle">Monthly visitor analytics</p>
+                  <p className="analytics-subtitle">
+                    Monthly visitor analytics
+                  </p>
                 </div>
                 <select className="analytics-select">
                   <option>Last 6 months</option>
@@ -383,11 +490,15 @@ export default function AdminDashboard() {
               <div className="analytics-chart flex items-end justify-between">
                 {siteVisitsData.map((item, index) => (
                   <div key={item.month} className="flex flex-col items-center">
-                    <div 
+                    <div
                       className="bg-accent-500 rounded-t-sm mb-2 transition-all duration-300 hover:bg-accent-600"
-                      style={{ 
-                        height: `${(item.visits / Math.max(...siteVisitsData.map(d => d.visits))) * 200}px`,
-                        width: '40px'
+                      style={{
+                        height: `${
+                          (item.visits /
+                            Math.max(...siteVisitsData.map((d) => d.visits))) *
+                          200
+                        }px`,
+                        width: "40px",
                       }}
                     ></div>
                     <span className="text-xs text-slate-600">{item.month}</span>
@@ -400,24 +511,44 @@ export default function AdminDashboard() {
                 <div className="analytics-metric-card">
                   <p className="metric-title">Total Visits</p>
                   <p className="metric-value text-lg text-slate-900">
-                    {siteVisitsData.reduce((sum, item) => sum + item.visits, 0).toLocaleString()}
+                    {siteVisitsData
+                      .reduce((sum, item) => sum + item.visits, 0)
+                      .toLocaleString()}
                   </p>
-                  <p className="metric-sub text-brand-600">+12.5% from last period</p>
+                  <p className="metric-sub text-brand-600">
+                    +12.5% from last period
+                  </p>
                 </div>
                 <div className="analytics-metric-card">
                   <p className="metric-title">Avg. Daily</p>
                   <p className="metric-value text-lg text-slate-900">
-                    {Math.round(siteVisitsData.reduce((sum, item) => sum + item.visits, 0) / 180).toLocaleString()}
+                    {Math.round(
+                      siteVisitsData.reduce(
+                        (sum, item) => sum + item.visits,
+                        0
+                      ) / 180
+                    ).toLocaleString()}
                   </p>
-                  <p className="metric-sub text-brand-600">+8.2% from last period</p>
+                  <p className="metric-sub text-brand-600">
+                    +8.2% from last period
+                  </p>
                 </div>
                 <div className="analytics-metric-card">
                   <p className="metric-title">Peak Month</p>
                   <p className="metric-value text-lg text-slate-900">
-                    {siteVisitsData.reduce((max, item) => item.visits > max.visits ? item : max).month}
+                    {
+                      siteVisitsData.reduce((max, item) =>
+                        item.visits > max.visits ? item : max
+                      ).month
+                    }
                   </p>
                   <p className="metric-sub text-accent-600">
-                    {siteVisitsData.reduce((max, item) => item.visits > max.visits ? item : max).visits.toLocaleString()} visits
+                    {siteVisitsData
+                      .reduce((max, item) =>
+                        item.visits > max.visits ? item : max
+                      )
+                      .visits.toLocaleString()}{" "}
+                    visits
                   </p>
                 </div>
               </div>
@@ -429,31 +560,46 @@ export default function AdminDashboard() {
             {/* Recent Activity */}
             <div className="recent-card">
               <div className="stories-header">
-                <h3 className="text-lg font-semibold text-slate-900">Recent Activity</h3>
+                <h3 className="text-lg font-semibold text-slate-900">
+                  Recent Activity
+                </h3>
                 <MoreHorizontal className="h-5 w-5 text-slate-400 cursor-pointer" />
               </div>
               <div className="space-y-4">
                 <div className="flex items-start space-x-3">
                   <div className="w-2 h-2 bg-brand-500 rounded-full mt-2"></div>
                   <div className="flex-1">
-                    <p className="text-sm font-medium text-slate-900">New product added</p>
-                    <p className="text-xs text-slate-600">BioVision Organic Tea was added to the catalog</p>
+                    <p className="text-sm font-medium text-slate-900">
+                      New product added
+                    </p>
+                    <p className="text-xs text-slate-600">
+                      BioVision Organic Tea was added to the catalog
+                    </p>
                     <p className="text-xs text-slate-400 mt-1">2 hours ago</p>
                   </div>
                 </div>
                 <div className="flex items-start space-x-3">
                   <div className="w-2 h-2 bg-accent-500 rounded-full mt-2"></div>
                   <div className="flex-1">
-                    <p className="text-sm font-medium text-slate-900">User registered</p>
-                    <p className="text-xs text-slate-600">New user {users[0]?.first_name || 'John'} {users[0]?.last_name || 'Doe'} joined the platform</p>
+                    <p className="text-sm font-medium text-slate-900">
+                      User registered
+                    </p>
+                    <p className="text-xs text-slate-600">
+                      New user {users[0]?.first_name || "John"}{" "}
+                      {users[0]?.last_name || "Doe"} joined the platform
+                    </p>
                     <p className="text-xs text-slate-400 mt-1">4 hours ago</p>
                   </div>
                 </div>
                 <div className="flex items-start space-x-3">
                   <div className="w-2 h-2 bg-orange-500 rounded-full mt-2"></div>
                   <div className="flex-1">
-                    <p className="text-sm font-medium text-slate-900">Outlet updated</p>
-                    <p className="text-xs text-slate-600">Green Market updated their inventory</p>
+                    <p className="text-sm font-medium text-slate-900">
+                      Outlet updated
+                    </p>
+                    <p className="text-xs text-slate-600">
+                      Green Market updated their inventory
+                    </p>
                     <p className="text-xs text-slate-400 mt-1">6 hours ago</p>
                   </div>
                 </div>
@@ -466,17 +612,22 @@ export default function AdminDashboard() {
             {/* Top Performing Stories */}
             <div className="stories-card">
               <div className="stories-header">
-                <h3 className="text-lg font-semibold text-slate-900">Top Stories</h3>
+                <h3 className="text-lg font-semibold text-slate-900">
+                  Top Stories
+                </h3>
                 <Eye className="h-5 w-5 text-slate-400 cursor-pointer" />
               </div>
               <div className="space-y-4">
                 <div className="story-item">
-                  <div className="story-rank story-rank-1">
-                    1
-                  </div>
+                  <div className="story-rank story-rank-1">1</div>
                   <div className="flex-1">
-                    <p className="story-title text-slate-900">Sustainable Farming Practices</p>
-                    <p className="story-desc">Learn about eco-friendly farming methods that benefit both farmers and the environment.</p>
+                    <p className="story-title text-slate-900">
+                      Sustainable Farming Practices
+                    </p>
+                    <p className="story-desc">
+                      Learn about eco-friendly farming methods that benefit both
+                      farmers and the environment.
+                    </p>
                     <div className="flex items-center space-x-4 mt-2">
                       <span className="story-meta">1.2K views</span>
                       <span className="story-meta">•</span>
@@ -485,12 +636,15 @@ export default function AdminDashboard() {
                   </div>
                 </div>
                 <div className="story-item">
-                  <div className="story-rank story-rank-2">
-                    2
-                  </div>
+                  <div className="story-rank story-rank-2">2</div>
                   <div className="flex-1">
-                    <p className="story-title text-slate-900">Organic Certification Guide</p>
-                    <p className="story-desc">Step-by-step process to get your products certified organic.</p>
+                    <p className="story-title text-slate-900">
+                      Organic Certification Guide
+                    </p>
+                    <p className="story-desc">
+                      Step-by-step process to get your products certified
+                      organic.
+                    </p>
                     <div className="flex items-center space-x-4 mt-2">
                       <span className="story-meta">980 views</span>
                       <span className="story-meta">•</span>
@@ -499,12 +653,15 @@ export default function AdminDashboard() {
                   </div>
                 </div>
                 <div className="story-item">
-                  <div className="story-rank story-rank-3">
-                    3
-                  </div>
+                  <div className="story-rank story-rank-3">3</div>
                   <div className="flex-1">
-                    <p className="story-title text-slate-900">Market Trends 2024</p>
-                    <p className="story-desc">Latest trends in organic food market and consumer preferences.</p>
+                    <p className="story-title text-slate-900">
+                      Market Trends 2024
+                    </p>
+                    <p className="story-desc">
+                      Latest trends in organic food market and consumer
+                      preferences.
+                    </p>
                     <div className="flex items-center space-x-4 mt-2">
                       <span className="story-meta">756 views</span>
                       <span className="story-meta">•</span>
@@ -523,15 +680,19 @@ export default function AdminDashboard() {
             <div className="px-6 py-4 border-b border-line-border">
               <div className="flex items-center justify-between">
                 <div>
-                  <h3 className="text-lg font-semibold text-slate-900">Resource Management</h3>
-                  <p className="text-sm text-slate-600 mt-1">Manage your products, content, and outlets</p>
+                  <h3 className="text-lg font-semibold text-slate-900">
+                    Resource Management
+                  </h3>
+                  <p className="text-sm text-slate-600 mt-1">
+                    Manage your products, content, and outlets
+                  </p>
                 </div>
                 <div className="flex items-center space-x-3">
                   <div className="flex items-center space-x-2">
                     <Search className="h-4 w-4 text-slate-400" />
-                    <input 
-                      type="text" 
-                      placeholder="Search resources..." 
+                    <input
+                      type="text"
+                      placeholder="Search resources..."
                       className="text-sm border border-line-border rounded-lg px-3 py-2 w-64"
                     />
                   </div>
@@ -547,18 +708,33 @@ export default function AdminDashboard() {
               <table className="w-full">
                 <thead className="bg-muted-50">
                   <tr>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Resource</th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Type</th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Contributor</th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Status</th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Actions</th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">
+                      Resource
+                    </th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">
+                      Type
+                    </th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">
+                      Contributor
+                    </th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">
+                      Status
+                    </th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">
+                      Actions
+                    </th>
                   </tr>
                 </thead>
                 <tbody className="bg-white divide-y divide-line-light">
                   {paginatedItems.map((item, index) => (
-                    <tr key={`${item.type}-${item.id}`} className="hover:bg-muted-50">
+                    <tr
+                      key={`${item.type}-${item.id}`}
+                      className="hover:bg-muted-50"
+                    >
                       <td className="px-6 py-4 whitespace-nowrap">
-                        <div className="text-sm font-medium text-slate-900">{item.name}</div>
+                        <div className="text-sm font-medium text-slate-900">
+                          {item.name}
+                        </div>
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap">
                         <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-accent-100 text-accent-800">
@@ -569,12 +745,20 @@ export default function AdminDashboard() {
                         {item.contributor}
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap">
-                        <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
-                          item.status === 'Green' ? 'bg-brand-100 text-brand-800' :
-                          item.status === 'Yellow' ? 'bg-amber-100 text-amber-800' :
-                          'bg-red-100 text-red-800'
-                        }`}>
-                          {item.status === 'Green' ? 'Active' : item.status === 'Yellow' ? 'Pending' : 'Inactive'}
+                        <span
+                          className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
+                            item.status === "Green"
+                              ? "bg-brand-100 text-brand-800"
+                              : item.status === "Yellow"
+                              ? "bg-amber-100 text-amber-800"
+                              : "bg-red-100 text-red-800"
+                          }`}
+                        >
+                          {item.status === "Green"
+                            ? "Active"
+                            : item.status === "Yellow"
+                            ? "Pending"
+                            : "Inactive"}
                         </span>
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
@@ -600,10 +784,12 @@ export default function AdminDashboard() {
             <div className="px-6 py-4 border-t border-line-border">
               <div className="flex items-center justify-between">
                 <div className="text-sm text-slate-600">
-                  Showing {startIndex + 1} to {Math.min(startIndex + itemsPerPage, allResources.length)} of {allResources.length} results
+                  Showing {startIndex + 1} to{" "}
+                  {Math.min(startIndex + itemsPerPage, allResources.length)} of{" "}
+                  {allResources.length} results
                 </div>
                 <div className="flex items-center space-x-2">
-                  <button 
+                  <button
                     onClick={() => setCurrentPage(Math.max(1, currentPage - 1))}
                     disabled={currentPage === 1}
                     className="p-2 border border-line-border rounded-lg disabled:opacity-50 disabled:cursor-not-allowed hover:bg-muted-50"
@@ -613,8 +799,10 @@ export default function AdminDashboard() {
                   <span className="px-3 py-2 text-sm text-slate-600">
                     Page {currentPage} of {totalPages}
                   </span>
-                  <button 
-                    onClick={() => setCurrentPage(Math.min(totalPages, currentPage + 1))}
+                  <button
+                    onClick={() =>
+                      setCurrentPage(Math.min(totalPages, currentPage + 1))
+                    }
                     disabled={currentPage === totalPages}
                     className="p-2 border border-line-border rounded-lg disabled:opacity-50 disabled:cursor-not-allowed hover:bg-muted-50"
                   >

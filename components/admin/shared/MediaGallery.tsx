@@ -71,8 +71,8 @@ export const MediaGallery: React.FC<MediaGalleryProps> = ({
       );
 
       if (response.success && response.data) {
-        const mediaData = Array.isArray(response.data) ? response.data : response.data.data || [];
-        const pagination = response.data.pagination || { totalPages: 1 };
+        const mediaData = Array.isArray(response.data) ? response.data : []; // response.data is already the array
+        const pagination = (response as any).pagination || { totalPages: 1 }; // Assuming pagination is directly on response
         
         setMediaList(mediaData);
         setTotalPages(pagination.totalPages || 1);

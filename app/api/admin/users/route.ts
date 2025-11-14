@@ -97,12 +97,39 @@ export async function POST(request: NextRequest) {
   try {
     const userData = await request.json();
     
-    console.log('[ADMIN/USERS] Creating new user...');
-    const result = await biovisionApi.createUser(userData);
+    // Get admin token server-side
+    const adminToken = await getAdminToken();
+    if (!adminToken) {
+      return NextResponse.json({
+        success: false,
+        error: 'Failed to authenticate with User Service'
+      }, { status: 500 });
+    }
+
+    console.log('[ADMIN/USERS] Creating new user via User Service...');
+    
+    // Make direct request to User Service to create user
+    const response = await fetch(`${API_CONFIG.USER_SERVICE.BASE_URL}${API_CONFIG.ENDPOINTS.USERS}`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Accept': 'application/json',
+        'x-api-key': API_CONFIG.USER_SERVICE.API_KEY,
+        'Authorization': `Bearer ${adminToken}`,
+      },
+      body: JSON.stringify(userData),
+    });
+
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => null);
+      throw new Error(`User Service request failed: ${response.status} ${response.statusText} - ${errorData?.message || ''}`);
+    }
+    
+    const result = await response.json();
 
     return NextResponse.json({
       success: true,
-      data: result.data
+      data: result.data || result
     });
 
   } catch (error: any) {

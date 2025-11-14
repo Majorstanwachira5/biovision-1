@@ -269,12 +269,18 @@ function EventsPageContent() {
   } = paginationResult;
 
   // Loading state
+  const loadingClasses = {
+    page: "min-h-[200px] w-full flex items-center justify-center",
+    spinner: "animate-spin h-8 w-8 mx-auto text-green-600",
+    text: "text-xl font-medium mt-2",
+  };
+
   if (loading) {
     return (
-      <div className={loading.page}>
+      <div className={loadingClasses.page}>
         <div className="text-center">
-          <Loader2 className={loading.spinner} />
-          <h2 className={loading.text}>Loading Event Management...</h2>
+          <Loader2 className={loadingClasses.spinner} />
+          <h2 className={loadingClasses.text}>Loading Event Management...</h2>
           <p className="text-gray-600">Fetching event data...</p>
         </div>
       </div>
@@ -659,7 +665,9 @@ function EventsPageContent() {
 // Client wrapper component with permission guards
 function ClientPageRoot() {
   return (
-    <AdminPageGuard requiredPermissions={FEATURE_PERMISSIONS.EVENT_MANAGEMENT}>
+    <AdminPageGuard
+      requiredPermissions={[...FEATURE_PERMISSIONS.EVENT_MANAGEMENT]}
+    >
       <EventsPageContent />
     </AdminPageGuard>
   );

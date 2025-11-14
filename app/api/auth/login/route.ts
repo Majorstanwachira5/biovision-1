@@ -19,9 +19,6 @@ export async function POST(request: NextRequest) {
       console.log('[LOGIN-API] Login successful, user data:', {
         email: result.user?.email,
         roleId: result.user?.role_id,
-        hasRole: !!result.user?.role,
-        hasRolePermissions: !!result.user?.role?.role_permissions,
-        permissionCount: result.user?.role?.role_permissions?.length || 0
       });
       
       // Set secure HTTP-only cookie with the token

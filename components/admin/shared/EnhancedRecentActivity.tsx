@@ -147,12 +147,12 @@ const EnhancedRecentActivity: React.FC<EnhancedRecentActivityProps> = ({
       
       if (response.success && response.data) {
         let activityData = response.data;
-        if (Array.isArray(activityData)) {
-          setActivities(transformActivityData(activityData.slice(0, maxItems)));
-        } else if (activityData.activities && Array.isArray(activityData.activities)) {
-          setActivities(transformActivityData(activityData.activities.slice(0, maxItems)));
-        }
-      }
+                    if (Array.isArray(activityData)) {
+                      setActivities(transformActivityData(activityData.slice(0, maxItems)));
+                    } else {
+                      console.error('Unexpected activity data format:', activityData);
+                      setActivities([]);
+                    }      }
 
       // Also try to get upload stats
       try {

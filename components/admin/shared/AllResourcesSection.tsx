@@ -18,35 +18,40 @@ const sampleResources: ResourceItem[] = [
     name: 'sgjfhlsuewr9djyht47',
     contributor: 'John Doe',
     targetAmount: '40,000.00',
-    status: 'Closed'
+    status: 'Closed',
+    actions: ['view', 'edit', 'delete']
   },
   {
     id: '2', 
     name: 'sgjfhlsuewr9djyht47',
     contributor: 'John Doe',
     targetAmount: '40,000.00', 
-    status: 'Active'
+    status: 'Active',
+    actions: ['view', 'edit', 'delete']
   },
   {
     id: '3',
     name: 'sgjfhlsuewr9djyht47',
     contributor: 'John Doe', 
     targetAmount: '40,000.00',
-    status: 'Pending'
+    status: 'Pending',
+    actions: ['view', 'edit', 'delete']
   },
   {
     id: '4',
     name: 'sgjfhlsuewr9djyht47',
     contributor: 'John Doe',
     targetAmount: '40,000.00',
-    status: 'Draft'
+    status: 'Draft',
+    actions: ['view', 'edit', 'delete']
   },
   {
     id: '5',
     name: 'sgjfhlsuewr9djyht47',
     contributor: 'John Doe',
     targetAmount: '40,000.00',
-    status: 'Closed'
+    status: 'Closed',
+    actions: ['view', 'edit', 'delete']
   }
 ];
 

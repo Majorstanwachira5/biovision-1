@@ -116,7 +116,7 @@ export default function SurveyBuilder() {
         setOutlets(response.data);
         console.log('[SURVEY BUILDER] Loaded outlets:', response.data.length);
       } else {
-        throw new Error(response.error || 'Failed to load outlets');
+        throw new Error(response.message || 'Failed to load outlets');
       }
     } catch (err) {
       console.error('[SURVEY BUILDER] Error loading outlets:', err);
@@ -310,7 +310,7 @@ export default function SurveyBuilder() {
           router.replace(`/admin/survey-builder?edit=${savedSurvey.id}`);
         }
       } else {
-        throw new Error(response.error || `Failed to ${publishMode ? 'publish' : 'save'} survey`);
+        throw new Error(response.message || `Failed to ${publishMode ? 'publish' : 'save'} survey`);
       }
     } catch (err) {
       console.error('[SURVEY BUILDER] Save error:', err);

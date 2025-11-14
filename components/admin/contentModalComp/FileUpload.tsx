@@ -119,48 +119,39 @@ export const FileUpload: React.FC<FileUploadProps> = ({
 
     try {
       const uploadPromises = validFiles.map(async (file) => {
+        let uploadResponse: any | undefined;
+        let uploadError: string | undefined;
+
         try {
           const category = entityType || 'general';
-          const uploadResponse = await biovisionApi.uploadMedia(file, category);
-
+          uploadResponse = await biovisionApi.uploadMedia(file, category);
           uploadResults.push(uploadResponse);
-
-          // Update file upload status
-          setUploadedFiles(prev => 
-            prev.map(f => 
-              f.name === file.name 
-                ? { 
-                    ...f, 
-                    progress: 100, 
-                    uploading: false,
-                    id: uploadResponse.data?.id,
-                    url: uploadResponse.data?.path || uploadResponse.data?.url,
-                    mediaResponse: uploadResponse
-                  }
-                : f
-            )
-          );
-
-          return uploadResponse;
         } catch (error) {
           console.error(`Failed to upload ${file.name}:`, error);
-          
-          // Update file with error status
-          setUploadedFiles(prev => 
-            prev.map(f => 
-              f.name === file.name 
-                ? { 
-                    ...f, 
-                    progress: 0, 
-                    uploading: false,
-                    error: error instanceof Error ? error.message : 'Upload failed'
-                  }
-                : f
-            )
-          );
-
-          throw error;
+          uploadError = error instanceof Error ? error.message : 'Upload failed';
         }
+
+        // Update file upload status after try/catch
+        setUploadedFiles(prev => 
+          prev.map(f => 
+            f.name === file.name 
+              ? { 
+                  ...f, 
+                  progress: uploadResponse ? 100 : 0, 
+                  uploading: false,
+                  id: uploadResponse?.data?.id,
+                  url: uploadResponse?.data?.path || uploadResponse?.data?.url,
+                  mediaResponse: uploadResponse,
+                  error: uploadError
+                }
+              : f
+          )
+        );
+
+        if (uploadError) {
+          throw new Error(uploadError);
+        }
+        return uploadResponse;
       });
 
       // Wait for all uploads to complete

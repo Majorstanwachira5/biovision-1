@@ -5,7 +5,7 @@ import { Upload, X, Eye, Trash2, Image, Video, File, CheckCircle, AlertCircle } 
 import { biovisionApi } from '@/lib/api-config';
 import { uploadUtils } from '@/lib/upload-utils';
 
-interface MediaItem {
+export interface MediaItem {
   id: number;
   uuid: string;
   filename: string;
@@ -110,28 +110,27 @@ export const MediaUploader: React.FC<MediaUploaderProps> = ({
 
       console.log('[MEDIA-UPLOADER] Upload successful:', response);
 
-      if (response.success && response.data) {
+      if (response!.success && response!.data) {
         // Extract URL from various possible response formats
-        const mediaUrl = response.data.path || response.data.url || response.data.file_url || response.data.publicUrl || '';
+        const mediaUrl = response!.data.path || response!.data.url || response!.data.file_url || response!.data.publicUrl || '';
         
         console.log('[MEDIA-UPLOADER] Media URL extracted:', mediaUrl);
         
         const newMedia: MediaItem = {
-          id: response.data.id || Date.now(),
-          uuid: response.data.uuid || `temp-${Date.now()}`,
-          filename: response.data.filename || file.name,
-          originalName: response.data.originalName || file.name,
-          mimeType: file.type,
-          size: file.size,
-          path: mediaUrl,
-          type: file.type.startsWith('image/') ? 'image' : 
-                file.type.startsWith('video/') ? 'video' : 'other',
-          category,
-          sizeFormatted: formatFileSize(file.size),
-          isActive: true,
-          isPublic: true,
-          createdAt: new Date().toISOString()
-        };
+                    id: response!.data.id || Date.now(),
+                    uuid: response!.data.uuid || `temp-${Date.now()}`,
+                    filename: response!.data.filename || file.name,
+                    originalName: response!.data.originalName || file.name,
+                    mimeType: file.type,
+                    size: file.size,
+                    path: mediaUrl,
+                    type: file.type.startsWith('image/') ? 'image' :
+                          file.type.startsWith('video/') ? 'video' : 'other',
+                    category,
+                    sizeFormatted: formatFileSize(file.size),
+                    isActive: true,
+                    isPublic: true,
+                    createdAt: new Date().toISOString()        };
 
         setMediaList(prev => [...prev, newMedia]);
         onMediaUploaded?.(newMedia);

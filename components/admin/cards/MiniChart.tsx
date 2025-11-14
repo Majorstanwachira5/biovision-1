@@ -56,7 +56,7 @@ export const MiniChart: React.FC<{ title: string; value: string | number; change
             y2="35.5"
             gradientUnits="userSpaceOnUse"
           >
-            <stop stopColor="#10B981"
+            <stop stopColor="#10B981" />
             <stop offset="1" stopColor="white" stopOpacity="0"></stop>
           </linearGradient>
         </defs>

@@ -63,7 +63,8 @@ const AddProductSection = () => {  // Changed type of activeTag to string | null
       <div className="mb-8">
         <CollapsibleCard
           icon={<DocumentIcon className="h-5 w-5 text-green-500" />}
-          title="Choose Certifications">
+          title="Choose Certifications"
+          subtext="Select and manage product certifications">
           {/* Add your certifications selection UI here */}
           <div>Certifications content goes here.</div>
         </CollapsibleCard>
@@ -106,7 +107,7 @@ const CollapsibleCard = ({ icon, title, subtext, children }: { icon: React.React
             {subtext && <p className={typography.caption}>{subtext}</p>}
           </div>
         </div>
-        <CheckCircleIcon className={utils.cn('h-6 w-6 text-green-500 transition-transform', { 'rotate-180': isOpen })} />
+        <CheckCircleIcon className={utils.cn('h-6 w-6 text-green-500 transition-transform', isOpen && 'rotate-180')} />
       </button>
       {isOpen && <div className="p-4">{children}</div>}
     </div>

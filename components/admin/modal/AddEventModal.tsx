@@ -136,7 +136,7 @@ export default function AddEventModal ({
           .replace(/[^a-z0-9\s-]/g, '')
           .replace(/\s+/g, '-')
           .replace(/-+/g, '-')
-          .trim('-');
+          .replace(/-\s*$/, '');
       };
 
       // Map to BioVision API format matching existing structure
@@ -176,7 +176,7 @@ export default function AddEventModal ({
       console.log('Creating event with BioVision API:', eventPayload);
       const response = await biovisionApi.createEvent(eventPayload);
       
-      const newEventId = response.data?.id || response.id || `event-${Date.now()}`;
+      const newEventId = response.data?.id || `event-${Date.now()}`;
       setEventId(newEventId);
       console.log('Event created successfully:', response);
       

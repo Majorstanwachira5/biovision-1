@@ -49,7 +49,7 @@ export const UsersCard: React.FC<BaseCardProps> = ({
 };
 
 // Outlets Card - Light Orange Theme
-export const OutletsCard: React.FC<BaseCardProps> = ({ 
+const OutletsCard: React.FC<BaseCardProps> = ({ 
   title, 
   value, 
   subtitle, 
@@ -77,7 +77,7 @@ export const OutletsCard: React.FC<BaseCardProps> = ({
 };
 
 // Products Card - Light Purple Theme
-export const ProductsCard: React.FC<BaseCardProps> = ({ 
+const ProductsCard: React.FC<BaseCardProps> = ({ 
   title, 
   value, 
   subtitle, 
@@ -105,7 +105,7 @@ export const ProductsCard: React.FC<BaseCardProps> = ({
 };
 
 // Activity Card - Light Green Theme
-export const ActivityCard: React.FC<BaseCardProps & { 
+const ActivityCard: React.FC<BaseCardProps & { 
   children?: React.ReactNode;
   buttonText?: string;
   onButtonClick?: () => void;
@@ -158,7 +158,7 @@ export const ActivityCard: React.FC<BaseCardProps & {
 };
 
 // Chart Card - White with Green Accent
-export const ChartCard: React.FC<ChartCardProps> = ({ 
+const ChartCard: React.FC<ChartCardProps> = ({ 
   title, 
   value, 
   subtitle, 
@@ -188,7 +188,7 @@ export const ChartCard: React.FC<ChartCardProps> = ({
 };
 
 // Generic Colored Card for custom themes
-export const ColoredCard: React.FC<BaseCardProps & {
+const ColoredCard: React.FC<BaseCardProps & {
   theme: 'blue' | 'orange' | 'purple' | 'green';
 }> = ({ 
   title, 

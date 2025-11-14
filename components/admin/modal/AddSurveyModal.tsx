@@ -1,8 +1,6 @@
-"use client";
-
 import { biovisionApi } from "@/lib/api-config";
 import { useEffect, useRef, useState } from "react";
-import { MediaUploader } from "../shared/MediaUploader";
+import { MediaUploader, MediaItem } from "../shared/MediaUploader";
 
 interface ModalProps {
   isOpen: boolean;
@@ -138,13 +136,13 @@ function AddSurveyModal({ isOpen, onClose, onSuccess }: ModalProps) {
     }
   }, [isOpen]);
 
-  const handleImageUpload = (imageUrl: string) => {
-    setUploadedImageUrls((prev) => [...prev, imageUrl]);
-    console.log("Survey image uploaded:", imageUrl);
+  const handleImageUpload = (media: MediaItem) => {
+    setUploadedImageUrls((prev) => [...prev, media.path]);
+    console.log("Survey image uploaded:", media.path);
   };
 
   // Question management functions
-  const addQuestion = (type: Question["type"]) => {
+  const addQuestion = (type: "text" | "multiple-choice" | "rating" | "yes-no" | "date" | "textarea") => {
     const newQuestion: Question = {
       id: `q_${Date.now()}`,
       type,
@@ -245,8 +243,7 @@ function AddSurveyModal({ isOpen, onClose, onSuccess }: ModalProps) {
       console.log("Creating survey with BioVision API:", surveyPayload);
       const response = await biovisionApi.createSurvey(surveyPayload);
 
-      const newSurveyId =
-        response.data?.id || response.id || `survey-${Date.now()}`;
+      const newSurveyId = response.data?.id || `survey-${Date.now()}`;
       setSurveyId(newSurveyId);
       console.log("Survey created successfully:", response);
 
@@ -1000,10 +997,11 @@ function AddSurveyModal({ isOpen, onClose, onSuccess }: ModalProps) {
                 {showFileUpload && (
                   <div className="mt-6">
                     <MediaUploader
-                      onImageUpload={handleImageUpload}
-                      acceptedTypes="image/*,.pdf,.doc,.docx"
-                      maxSizeMB={25}
-                      buttonText="Upload Survey Media"
+                      category="survey"
+                      onMediaUploaded={handleImageUpload}
+                      allowMultiple={true}
+                      allowedTypes={['image/*', '.pdf', '.doc', '.docx']}
+                      maxSize={25 * 1024 * 1024} // 25MB in bytes
                     />
                   </div>
                 )}

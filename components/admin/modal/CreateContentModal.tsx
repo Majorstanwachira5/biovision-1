@@ -1,7 +1,7 @@
 "use client"
 
 import { useRef, useEffect, useState } from "react";
-import MediaUploader from '@/components/admin/shared/MediaUploader';
+import MediaUploader, { MediaItem } from '@/components/admin/shared/MediaUploader';
 import { biovisionApi } from '@/lib/api-config';
 
 interface ModalProps {
@@ -91,9 +91,9 @@ function CreateContentModal ({
     }
   }, [isOpen]);
 
-  const handleMediaUploadComplete = (mediaIds: string[], mediaPaths: string[]) => {
-    console.log('Content media uploaded successfully:', { mediaIds, mediaPaths });
-    setUploadedMediaIds(prev => [...prev, ...mediaIds]);
+  const handleMediaUploadComplete = (media: MediaItem) => {
+    console.log('Content media uploaded successfully:', media);
+    setUploadedMediaIds(prev => [...prev, media.id.toString()]); // Assuming id is number, convert to string
   };
 
   const handleAddContent = async () => {
@@ -135,7 +135,7 @@ function CreateContentModal ({
       console.log('Creating content with BioVision API:', contentPayload);
       const response = await biovisionApi.createContent(contentPayload);
       
-      const newContentId = response.data?.id || response.id || `content-${Date.now()}`;
+      const newContentId = response.data?.id || `content-${Date.now()}`;
       setContentId(newContentId);
       console.log('Content created successfully:', response);
       
@@ -543,11 +543,10 @@ function CreateContentModal ({
               <div className="mt-8">
                 <MediaUploader
                   category="content"
-                  onUploadComplete={handleMediaUploadComplete}
-                  maxFiles={10}
-                  maxSizeMB={50}
-                  acceptedTypes={['image/jpeg', 'image/jpg', 'image/png', 'image/gif', 'image/webp', 'video/mp4', 'application/pdf', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document']}
-                  showPreview={true}
+                  onMediaUploaded={handleMediaUploadComplete}
+                  allowMultiple={true}
+                  allowedTypes={['image/*', 'video/*', '.pdf', '.doc', '.docx']}
+                  maxSize={50 * 1024 * 1024} // 50MB in bytes
                   className="border-2 border-dashed border-[#2E7D32]/30 rounded-[25px] p-6 bg-white/70"
                 />
                 

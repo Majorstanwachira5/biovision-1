@@ -23,8 +23,14 @@ import {
   Key,
   Palette,
   Zap,
-  Monitor
+  Monitor,
+  AlertCircle
 } from 'lucide-react';
+
+interface BlockedUser {
+  id: string;
+  username: string;
+}
 
 export default function AdminSettings() {
   const { user } = useAdminUser();
@@ -53,7 +59,7 @@ export default function AdminSettings() {
     emailOnMention: false,
     networkActivityEmail: false,
     browserNotifications: true,
-    blockedUsers: []
+    blockedUsers: [] as BlockedUser[]
   });
 
   const handleToggle = (key: string, value?: any) => {
@@ -120,11 +126,32 @@ export default function AdminSettings() {
     }
   };
 
+  const blockUser = (username: string) => {
+    if (!username.trim()) {
+      warningToast('Invalid Username', 'Please enter a username to block.');
+      return;
+    }
+    const newUser: BlockedUser = { id: new Date().getTime().toString(), username: username.trim() };
+    setSettings(prev => ({
+      ...prev,
+      blockedUsers: [...prev.blockedUsers, newUser]
+    }));
+    successToast('User Blocked', `${username.trim()} has been blocked.`);
+    setHasUnsavedChanges(true);
+  };
+
+  const initiateAccountDeletion = () => {
+    if (confirm('Are you sure you want to delete your account? This action is permanent.')) {
+      errorToast('Action Not Implemented', 'Account deletion is not yet implemented.');
+    }
+  };
 
   const tabs = [
     { id: 'account', label: 'Account Information', icon: User },
     { id: 'privacy', label: 'Privacy & Display', icon: Eye },
     { id: 'notifications', label: 'Email Notifications', icon: Bell },
+    { id: 'blocked', label: 'Blocked Users', icon: Users },
+    { id: 'delete', label: 'Delete Account', icon: Trash2, danger: true },
   ];
 
   return (
@@ -156,7 +183,7 @@ export default function AdminSettings() {
             )}
             <div className="w-8 h-8 bg-green-600 rounded-full flex items-center justify-center">
               <span className="text-white text-sm font-semibold">
-                {user?.firstName?.charAt(0) || 'A'}
+                {user?.first_name?.charAt(0) || 'A'}
               </span>
             </div>
           </div>
@@ -553,7 +580,7 @@ export default function AdminSettings() {
                     </p>
                   </div>
                   <p className="text-sm text-gray-600">
-                    Would you like to delete your Biovision account, <span className="text-blue-600">@{user?.firstName || 'admin'}?</span>
+                    Would you like to delete your Biovision account, <span className="text-blue-600">@{user?.first_name || 'admin'}?</span>
                   </p>
                   <p className="text-sm text-gray-600">
                     This account contains <span className="font-medium">branches and drafts</span>. Deleting your account will remove all of your content and user

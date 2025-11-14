@@ -24,7 +24,7 @@ import {
 } from 'lucide-react';
 import { biovisionApi, dataUtils } from '@/lib/api-config';
 import { layout, typography, components, getStatusBadgeClass, loading, errorStates, pagination } from '@/lib/biovision5-design';
-import AddProductModal from '@/components/admin/modal/AddProductModal ';
+import AddProductModal from '@/components/admin/modal/AddProductModal';
 import UniversalSearch from '@/components/admin/UniversalSearch';
 import MediaUploader from '@/components/admin/shared/MediaUploader';
 import MediaGallery from '@/components/admin/shared/MediaGallery';
@@ -35,7 +35,7 @@ interface ProductItem {
   name: string;
   description: string;
   short_description: string;
-  certification_status: 'Certified' | 'Pending' | 'Rejected' | 'Expired' | 'string';
+  certification_status: 'Certified' | 'Pending' | 'Rejected' | 'Expired' | 'string' | 'certified' | 'pending' | 'rejected' | 'expired';
   certification_body: string;
   certification_id: string;
   certification_valid_until: string;
@@ -57,7 +57,7 @@ const ProductsManagement = () => {
   const [products, setProducts] = useState<ProductItem[]>([]);
   const [productImages, setProductImages] = useState<Record<string, string>>({});
   const [stats, setStats] = useState<DashboardStats | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
   const [activeFilters, setActiveFilters] = useState<Record<string, any>>({ certification_status: 'all' });
   const [activeSortField, setActiveSortField] = useState('');
@@ -67,9 +67,6 @@ const ProductsManagement = () => {
   const [selectedProduct, setSelectedProduct] = useState<ProductItem | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
   const [showAddModal, setShowAddModal] = useState(false);
-  const [titleModal, setTitleModal] = useState('');
-  const [description, setDescription] = useState('');
-  const [selectedTags, setSelectedTags] = useState<string[]>([]);
   const [showMediaSection, setShowMediaSection] = useState(false);
   const [mediaRefreshKey, setMediaRefreshKey] = useState(0);
   const itemsPerPage = 10;
@@ -79,13 +76,13 @@ const ProductsManagement = () => {
   }, []);
 
   const loadData = async () => {
-    setLoading(true);
+    setIsLoading(true);
     try {
       // First fetch products, then calculate stats using the fetched products
       const products = await fetchProducts();
       await fetchStats(products);
     } finally {
-      setLoading(false);
+      setIsLoading(false);
     }
   };
 
@@ -218,8 +215,7 @@ const ProductsManagement = () => {
       p.certification_status === 'Pending' || 
       p.certification_status === 'pending' ||
       p.certification_status === 'string' || // API returns 'string' as placeholder
-      !p.certification_status || 
-      p.certification_status === ''
+      !p.certification_status
     ).length,
     Rejected: products.filter(p => 
       p.certification_status === 'Rejected' || 
@@ -247,21 +243,12 @@ const ProductsManagement = () => {
     }
   };
 
-  const toggleTag = (tag: string) => {
-    setSelectedTags(prev => 
-      prev.includes(tag) 
-        ? prev.filter(t => t !== tag)
-        : [...prev, tag]
-    );
-  };
+
 
   const handleProductCreated = (productId: string) => {
     console.log('Product created with ID:', productId);
     loadData(); // Refresh the products list and stats
     setShowAddModal(false);
-    setTitleModal('');
-    setDescription('');
-    setSelectedTags([]);
   };
 
   const handleMediaUploadComplete = () => {
@@ -274,7 +261,7 @@ const ProductsManagement = () => {
     setMediaRefreshKey(prev => prev + 1);
   };
 
-  if (loading) {
+  if (isLoading) {
     return (
       <div className={loading.page}>
         <div className="text-center">
@@ -400,7 +387,7 @@ const ProductsManagement = () => {
                 return p.certification_status === 'Certified' || p.certification_status === 'certified';
               case 'Pending':
                 return p.certification_status === 'Pending' || p.certification_status === 'pending' ||
-                       p.certification_status === 'string' || !p.certification_status || p.certification_status === '';
+                       p.certification_status === 'string' || !p.certification_status;
               case 'Rejected':
                 return p.certification_status === 'Rejected' || p.certification_status === 'rejected';
               case 'Expired':
@@ -683,8 +670,6 @@ const ProductsManagement = () => {
               </div>
             </div>
           )}
-        </div>
-      </div>
 
       {/* Delete Confirmation Modal */}
       {showDeleteModal && selectedProduct && (
@@ -725,12 +710,6 @@ const ProductsManagement = () => {
       <AddProductModal
         isOpen={showAddModal}
         onClose={() => setShowAddModal(false)}
-        titleModal={titleModal}
-        setTitleModal={setTitleModal}
-        description={description}
-        setDescription={setDescription}
-        selectedTags={selectedTags}
-        toggleTag={toggleTag}
         onProductCreated={handleProductCreated}
       />
     </div>

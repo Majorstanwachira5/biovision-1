@@ -8,9 +8,9 @@ import RecentUploadCard from "../cards/RecentUploadCard"
 import CreateSurveyModal from "../modal/CreateSurveyModal"
 import NewsletterModal from "../modal/NewsletterModal"
 import AddOutletModal from "../modal/AddOutletModal"
-import { ShowEventModal } from "../modal/ShowEventModal"
-import AddProductModal from "../modal/AddProductModal "
-import { AddEventModal } from "../modal/AddEventModal"
+import ShowEventModal from "../modal/ShowEventModal"
+import AddProductModal from "../modal/AddProductModal"
+import AddEventModal from "../modal/AddEventModal"
 
 export interface StatCardData {
   title: string
@@ -94,14 +94,6 @@ export const StatsAndActivitySection = ({
       <AddProductModal
           isOpen
         onClose={() => setModalType(null)}
-        titleModal={titleModal}
-        description={description}
-        selectedTags={selectedTags}
-        toggleTag={toggleTag}
-        setTitleModal={setTitleModal}
-        setDescription={setDescription}
-      
-      
       />
     ),
     addOutlet: (
@@ -124,7 +116,16 @@ export const StatsAndActivitySection = ({
      />
     ),
     addEvent:(
-      <AddEventModal isOpen onClose={() => setModalType(null)}/>
+      <AddEventModal
+        isOpen
+        onClose={() => setModalType(null)}
+        titleModal={titleModal}
+        setTitleModal={setTitleModal}
+        description={description}
+        setDescription={setDescription}
+        selectedTags={selectedTags}
+        toggleTag={toggleTag}
+      />
     )
   }
 

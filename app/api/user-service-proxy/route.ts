@@ -14,16 +14,14 @@ async function userServiceRequest<T>(
     const url = `${USER_SERVICE_BASE_URL}${endpoint}`;
     console.log(`[USER-SERVICE-PROXY] ${options.method || 'GET'} ${url}`);
 
-    const headers: Record<string, string> = {
-      'Content-Type': 'application/json',
-      'Accept': 'application/json',
-      'x-api-key': USER_SERVICE_API_KEY,
-      ...options.headers,
-    };
+    const headers = new Headers(options.headers);
+    headers.set('Content-Type', 'application/json');
+    headers.set('Accept', 'application/json');
+    headers.set('x-api-key', USER_SERVICE_API_KEY);
 
     // Add authorization token if provided
     if (authToken) {
-      headers['Authorization'] = `Bearer ${authToken}`;
+      headers.set('Authorization', `Bearer ${authToken}`);
     }
 
     const response = await fetch(url, {

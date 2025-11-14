@@ -18,6 +18,7 @@ import React, { useEffect, useState } from "react";
 import AddOutletModal from "@/components/admin/modal/AddOutletModal";
 import EditOutletModal from "@/components/admin/modal/EditOutletModal";
 import ViewOutletModal from "@/components/admin/modal/ViewOutletModal";
+import { useGrowthRate } from "@/hooks/useGrowthRate";
 import { biovisionApi, dataUtils } from "@/lib/api-config";
 import {
   components,
@@ -31,7 +32,6 @@ import {
   searchConfigs,
   sortItems,
 } from "@/lib/search-utils";
-import { useGrowthRate } from '@/hooks/useGrowthRate';
 
 interface Outlet {
   id: string;
@@ -128,7 +128,9 @@ export default function OutletManagementPage() {
         outletsRes.status === "fulfilled" ? outletsRes.value.data : [];
       const newsletters =
         newslettersRes.status === "fulfilled"
-          ? newslettersRes.value.data?.data || newslettersRes.value.data || []
+          ? (newslettersRes.value.data as { data?: any[] })?.data ??
+            (newslettersRes.value.data as any[]) ??
+            []
           : [];
       const surveys =
         surveysRes.status === "fulfilled" ? surveysRes.value.data : [];
@@ -320,9 +322,9 @@ export default function OutletManagementPage() {
   );
 
   // Calculate growth rates
-  const outletsGrowth = useGrowthRate(outlets, 'createdAt');
-  const activeGrowth = useGrowthRate(activeOutlets, 'createdAt');
-  const pendingGrowth = useGrowthRate(pendingOutlets, 'createdAt');
+  const outletsGrowth = useGrowthRate(outlets, "createdAt");
+  const activeGrowth = useGrowthRate(activeOutlets, "createdAt");
+  const pendingGrowth = useGrowthRate(pendingOutlets, "createdAt");
 
   if (loading) {
     return (
@@ -430,8 +432,10 @@ export default function OutletManagementPage() {
           </div>
           <div className="flex items-center gap-3">
             <select
-              value={activeFilters.status || 'all'}
-              onChange={(e) => handleFilter({ ...activeFilters, status: e.target.value })}
+              value={activeFilters.status || "all"}
+              onChange={(e) =>
+                handleFilter({ ...activeFilters, status: e.target.value })
+              }
               className="px-4 py-2 bg-white border-0 rounded-lg focus:ring-2 focus:ring-[#2E7D32] outline-none transition-all text-sm"
             >
               <option value="all">All Status</option>
@@ -440,8 +444,10 @@ export default function OutletManagementPage() {
               <option value="inactive">Inactive</option>
             </select>
             <select
-              value={activeFilters.type || 'all'}
-              onChange={(e) => handleFilter({ ...activeFilters, type: e.target.value })}
+              value={activeFilters.type || "all"}
+              onChange={(e) =>
+                handleFilter({ ...activeFilters, type: e.target.value })
+              }
               className="px-4 py-2 bg-white border-0 rounded-lg focus:ring-2 focus:ring-[#2E7D32] outline-none transition-all text-sm"
             >
               <option value="all">All Types</option>
@@ -581,7 +587,9 @@ export default function OutletManagementPage() {
               <Store className="h-12 w-12 mx-auto mb-4 text-gray-300" />
               <p>No outlets found</p>
               {(searchQuery || Object.keys(activeFilters).length > 0) && (
-                <p className="text-sm mt-2">Try adjusting your search terms or filters</p>
+                <p className="text-sm mt-2">
+                  Try adjusting your search terms or filters
+                </p>
               )}
             </div>
           )}

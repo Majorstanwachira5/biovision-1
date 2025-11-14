@@ -23,6 +23,7 @@ import {
   pagination,
   typography,
 } from "@/lib/biovision5-design";
+
 interface Newsletter {
   id: string;
   subject: string;
@@ -40,6 +41,11 @@ interface NewsletterStats {
   sent: number;
   sending: number;
   totalSubscribers: number;
+}
+
+interface ApiResponse {
+  data?: Newsletter[] | { data?: Newsletter[] };
+  [key: string]: any;
 }
 
 const NewsletterPage = () => {
@@ -70,6 +76,27 @@ const NewsletterPage = () => {
     ),
   };
 
+  // Helper function to extract newsletter data from various response formats
+  const extractNewsletterData = (response: any): Newsletter[] => {
+    // If response is already an array
+    if (Array.isArray(response)) {
+      return response;
+    }
+
+    // If response has a data property that's an array
+    if (response?.data && Array.isArray(response.data)) {
+      return response.data;
+    }
+
+    // If response.data has a nested data property that's an array
+    if (response?.data?.data && Array.isArray(response.data.data)) {
+      return response.data.data;
+    }
+
+    // Fallback to empty array
+    return [];
+  };
+
   useEffect(() => {
     loadNewsletters();
   }, []);
@@ -80,8 +107,8 @@ const NewsletterPage = () => {
       setError(null);
       const response = await biovisionApi.getNewsletters();
 
-      // Handle nested data structure
-      const newslettersData = response.data?.data || response.data || [];
+      // Handle nested data structure safely
+      const newslettersData = extractNewsletterData(response);
       setNewsletters(newslettersData);
       console.log("[NEWSLETTER] Loaded newsletters:", newslettersData);
     } catch (err) {
@@ -151,12 +178,20 @@ const NewsletterPage = () => {
   );
 
   // Loading state
+  const loadingClasses = {
+    page: "min-h-[200px] w-full flex items-center justify-center",
+    spinner: "animate-spin h-8 w-8 mx-auto text-green-600",
+    text: "text-xl font-medium mt-2",
+  };
+
   if (loading) {
     return (
-      <div className={loading.page}>
+      <div className={loadingClasses.page}>
         <div className="text-center">
-          <Loader2 className={loading.spinner} />
-          <h2 className={loading.text}>Loading Newsletter Management...</h2>
+          <Loader2 className={loadingClasses.spinner} />
+          <h2 className={loadingClasses.text}>
+            Loading Newsletter Management...
+          </h2>
           <p className="text-gray-600">Fetching newsletter data...</p>
         </div>
       </div>

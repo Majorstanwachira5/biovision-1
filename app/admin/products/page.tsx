@@ -838,12 +838,6 @@ const ProductsManagement = () => {
             setShowAddModal(false);
             resetModalState();
           }}
-          titleModal={titleModal}
-          setTitleModal={setTitleModal}
-          description={description}
-          setDescription={setDescription}
-          selectedTags={selectedTags}
-          toggleTag={toggleTag}
           onProductCreated={handleProductCreated}
         />
       )}

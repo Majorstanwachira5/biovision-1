@@ -140,10 +140,9 @@ export function MobileSidebar({ onClose }: MobileSidebarProps) {
         {isCollapsed ? (
           <div className="flex flex-col items-center gap-3">
             <div className="w-8 h-8 rounded-full overflow-hidden bg-green-100 flex items-center justify-center">
-              <span className="text-green-600 font-bold text-xs">
-                {user?.firstName?.charAt(0) || 'A'}
-              </span>
-            </div>
+                              <span className="text-green-600 font-bold text-xs">
+                                {user?.first_name?.charAt(0) || 'A'}
+                              </span>            </div>
             <button
               onClick={logout}
               className="flex items-center justify-center p-2 text-red-logout rounded-xl hover:bg-surface-light transition-colors"
@@ -157,16 +156,16 @@ export function MobileSidebar({ onClose }: MobileSidebarProps) {
             <div className="flex items-center gap-3 px-5 py-4">
               <div className="w-8 h-8 rounded-full overflow-hidden bg-green-100 flex items-center justify-center">
                 <span className="text-green-600 font-bold text-sm">
-                  {user?.firstName?.charAt(0) || 'A'}
+                  {user?.first_name?.charAt(0) || 'A'}
                 </span>
               </div>
               <div className="flex-1">
                 <div className="text-sm font-inter text-black-text leading-5 tracking-[-0.25px]">
-                  {user?.firstName || 'Admin'} {user?.lastName || 'User'}
+                  {user?.first_name || 'Admin'} {user?.last_name || 'User'}
                 </div>
                 <div className="inline-flex items-center justify-center px-1.5 py-0 bg-green-100 rounded-full">
                   <span className="text-[10px] font-inter text-green-600 leading-4 tracking-[-0.5px]">
-                    {user?.role === 'super_admin' ? 'Super Admin' : 'Admin'}
+                    {user?.role_id === '2c0c9b69-557a-4d1c-ace3-5655d1543fee' ? 'Super Admin' : 'Admin'}
                   </span>
                 </div>
               </div>

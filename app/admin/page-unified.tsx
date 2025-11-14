@@ -1,28 +1,32 @@
-'use client';
+"use client";
 
-import { useEffect, useState } from 'react';
-import { useAdminUser } from '@/components/admin/AdminUserContext';
-import UnifiedAdminLayout, { 
+import { useAdminUser } from "@/components/admin/AdminUserContext";
+import UnifiedAdminLayout, {
+  ActivityCard,
+  ContentSection,
   MainContentLayout,
   StatsGrid,
-  ActivityCard,
-  ContentSection
-} from '@/components/admin/layouts/UnifiedAdminLayout';
-import { 
-  UserStatsCard, 
-  OutletStatsCard, 
+} from "@/components/admin/layouts/UnifiedAdminLayout";
+import ChartAndStoriesSection from "@/components/admin/shared/ChartAndStoriesSection";
+import {
+  NewsletterStatsCard,
+  OutletStatsCard,
   ProductStatsCard,
   SurveyStatsCard,
-  NewsletterStatsCard 
-} from '@/components/admin/shared/UnifiedStatsCard';
-import { shopApi, outletApi, userApi } from "@/lib/api/adminRealApiService";
+  UserStatsCard,
+} from "@/components/admin/shared/UnifiedStatsCard";
 import { Product } from "@/lib/api/adminApiService";
-import ChartAndStoriesSection from '@/components/admin/shared/ChartAndStoriesSection';
+import { userApi } from "@/lib/api/adminRealApiService";
+import { useEffect, useState } from "react";
 
 const DashboardPageUnified = () => {
   const { user } = useAdminUser();
   const [products, setProducts] = useState<Product[]>([]);
-  const [stats, setStats] = useState({ users: 49937, outlets: 3590, products: 78093 });
+  const [stats, setStats] = useState({
+    users: 49937,
+    outlets: 3590,
+    products: 78093,
+  });
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -30,9 +34,7 @@ const DashboardPageUnified = () => {
       try {
         setLoading(true);
         // Fetch real user data, keep others as design values for now
-        const [usersResponse] = await Promise.all([
-            userApi.getAll(),
-        ]);
+        const [usersResponse] = await Promise.all([userApi.getAll()]);
 
         setStats({
           users: usersResponse.data?.length || usersResponse?.length || 49937,
@@ -52,7 +54,7 @@ const DashboardPageUnified = () => {
   }, []);
 
   const handleActivityClick = () => {
-    console.log('Navigate to activity page');
+    console.log("Navigate to activity page");
   };
 
   const mainStatsCards = (
@@ -106,7 +108,7 @@ const DashboardPageUnified = () => {
 
   return (
     <UnifiedAdminLayout
-      title={`Welcome Back, ${user?.firstName || 'Admin'}`}
+      title={`Welcome Back, ${user?.first_name || "Admin"}`}
       description="Here's a snapshot of how the platform is performing."
     >
       <MainContentLayout

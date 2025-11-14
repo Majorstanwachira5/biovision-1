@@ -5,9 +5,9 @@ import { Loader2 } from 'lucide-react';
 
 export default function ProductsDebugPage() {
   const [status, setStatus] = useState('Initializing...');
-  const [products, setProducts] = useState(null);
-  const [categories, setCategories] = useState(null);
-  const [errors, setErrors] = useState([]);
+  const [products, setProducts] = useState<{ data: any[] } | null>(null);
+  const [categories, setCategories] = useState<{ data: any[] } | null>(null);
+  const [errors, setErrors] = useState<string[]>([]);
 
   const log = (message: string, data?: any) => {
     console.log(`[DEBUG] ${message}`, data);

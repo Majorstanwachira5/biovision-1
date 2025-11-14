@@ -16,10 +16,11 @@ import {
   Settings,
   Shield,
   Users,
+  Image,
 } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import React from "react";
-import RoleDisplay from "./RoleDisplay";
+import RoleDisplay, { getRoleInfo } from "./RoleDisplay";
 
 interface NavigationItem {
   name: string;
@@ -280,7 +281,7 @@ export default function RoleBasedSidebar() {
               <div className="mt-0.5">
                 <RoleDisplay
                   roleId={currentUser.role_id}
-                  roleName={currentUser.role?.title}
+                  roleName={getRoleInfo(currentUser.role_id)?.title}
                   compact={true}
                 />
               </div>

@@ -99,9 +99,11 @@ export default function AdminDashboard() {
           productsRes.status === "fulfilled" ? productsRes.value.data : [];
         const outletsData =
           outletsRes.status === "fulfilled" ? outletsRes.value.data : [];
+
         const newslettersData =
           newslettersRes.status === "fulfilled"
-            ? newslettersRes.value.data?.data || newslettersRes.value.data || []
+            ? (newslettersRes.value.data as { data?: any[] })?.data ??
+              (newslettersRes.value.data as any[]) ?? []
             : [];
         const surveysData =
           surveysRes.status === "fulfilled" ? surveysRes.value.data : [];

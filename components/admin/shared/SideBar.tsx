@@ -86,7 +86,7 @@ export function Sidebar({
   });
   console.log('[SIDEBAR DEBUG] Navigation filtering:', {
     user: user?.email,
-    userRole: user?.role_id || user?.role,
+    userRole: user?.role_id,
     role: role?.displayName,
     isAdmin: isAdmin(),
     totalNavigation: NAVIGATION_CONFIG.length,
@@ -211,7 +211,7 @@ export function Sidebar({
               </div>
               <div className="flex-1">
                 <div className="text-sm font-inter text-black-text leading-5 tracking-[-0.25px]">
-                  {user?.firstName || user?.first_name || 'User'} {user?.lastName || user?.last_name || ''}
+                  {user?.first_name || 'User'} {user?.last_name || ''}
                 </div>
                 <div className={`inline-flex items-center justify-center px-1.5 py-0 rounded-full ${
                   isAdmin() ? 'bg-red-100' : 'bg-blue-100'

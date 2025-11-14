@@ -118,7 +118,7 @@ export default function RolePermissionManager({ isOpen, onClose, roles, onRolesU
         setPermissions(data.permissions || []);
         
         // Auto-expand all modules initially
-        const modules = new Set(data.permissions?.map((p: Permission) => p.module) || []);
+        const modules = new Set((data.permissions?.map((p: Permission) => p.module) || []) as string[]);
         setExpandedModules(modules);
       } else {
         throw new Error('Failed to load permissions');

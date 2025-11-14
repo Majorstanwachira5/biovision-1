@@ -689,9 +689,7 @@ function EnrichedUserManagement() {
       !searchQuery ||
       user.firstName.toLowerCase().includes(searchQuery.toLowerCase()) ||
       user.lastName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      user.email.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      (user.location &&
-        user.location.toLowerCase().includes(searchQuery.toLowerCase()));
+      user.email.toLowerCase().includes(searchQuery.toLowerCase());
 
     const matchesStatus =
       statusFilter === "all" || user.status === statusFilter;
@@ -2100,7 +2098,7 @@ function EnrichedUserManagement() {
 const ProtectedUserManagement = () => {
   return (
     <AdminPageGuard
-      requiredPermissions={FEATURE_PERMISSIONS.USER_MANAGEMENT}
+      requiredPermissions={[...FEATURE_PERMISSIONS.USER_MANAGEMENT]}
       pageName="User Management"
       description="You need user management permissions to view and manage users."
     >
