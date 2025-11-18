@@ -1,3 +1,5 @@
+import React from 'react';
+
 // Global configuration to eliminate loading states
 export const NO_LOADING_CONFIG = {
   // Default states for immediate page display
@@ -34,7 +36,7 @@ export const NO_LOADING_CONFIG = {
   applyNoLoading: <T>(component: React.ComponentType<T>) => {
     return (props: T) => {
       // Wrap component to ensure no loading states
-      return React.createElement(component, props);
+      return React.createElement(component as any, props as any);
     };
   }
 };

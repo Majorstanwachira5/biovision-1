@@ -22,6 +22,7 @@ import {
 } from "lucide-react";
 import { useEffect, useState } from "react";
 
+import AddUserModal from "@/components/admin/modal/AddUsermodal";
 import RoleDisplay, { CurrentUserRole } from "@/components/admin/RoleDisplay";
 import RolePermissionManager from "@/components/admin/RolePermissionManager";
 import AdminPageGuard from "@/components/auth/AdminPageGuard";
@@ -121,27 +122,7 @@ function EnrichedUserManagement() {
     countryCode: "",
   });
 
-  const [createFormData, setCreateFormData] = useState<{
-    firstName: string;
-    lastName: string;
-    email: string;
-    password: string;
-    confirmPassword: string;
-    role: string;
-    status: string;
-    phone?: string;
-    countryCode?: string;
-  }>({
-    firstName: "",
-    lastName: "",
-    email: "",
-    password: "",
-    confirmPassword: "",
-    role: "consumer",
-    status: "active",
-    phone: "",
-    countryCode: "+254",
-  });
+
 
   // Check authentication on component mount
   useEffect(() => {
@@ -271,6 +252,8 @@ function EnrichedUserManagement() {
         permissions: allPermissions.length,
         stats,
       });
+
+      console.log("ROLES:", availableRoles);
 
       // Update state
       setUsers(transformedUsers);
@@ -438,64 +421,7 @@ function EnrichedUserManagement() {
     }
   };
 
-  const handleCreateUser = async (formData: any) => {
-    // Validate password confirmation
-    if (formData.password !== formData.confirmPassword) {
-      setError("Passwords do not match");
-      return;
-    }
 
-    setIsProcessing(true);
-    try {
-      // Use the new API route for user creation
-      const response = await fetch("/api/admin/users/create", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(formData),
-      });
-
-      const result = await response.json();
-
-      if (response.ok && result.success) {
-        console.log(
-          "[USER-MANAGEMENT] User created successfully:",
-          result.data
-        );
-
-        setSuccessMessage("User created successfully!");
-        setShowCreateUserModal(false);
-
-        // Reset form
-        setCreateFormData({
-          firstName: "",
-          lastName: "",
-          email: "",
-          password: "",
-          confirmPassword: "",
-          role: "consumer",
-          status: "active",
-          phone: "",
-          countryCode: "+254",
-        });
-
-        // Reload data to show new user
-        await loadAllData();
-      } else {
-        throw new Error(result.error || "Failed to create user");
-      }
-    } catch (err) {
-      console.error("[USER-MANAGEMENT] Create user error:", err);
-      setError(
-        err instanceof Error
-          ? err.message
-          : "Failed to create user. Please try again."
-      );
-    } finally {
-      setIsProcessing(false);
-    }
-  };
 
   // Multiple selection functions
   const handleSelectAll = (checked: boolean) => {
@@ -1560,309 +1486,12 @@ function EnrichedUserManagement() {
         </div>
       )}
 
-      {/* Create User Modal */}
-      {showCreateUserModal && (
-        <div className="fixed inset-0 flex items-center justify-center z-50">
-          <div className="absolute inset-0 opacity-20">
-            {/* User management page background at 0.2 opacity */}
-          </div>
-          <div className="bg-white rounded-xl p-6 max-w-2xl w-full mx-4 max-h-[90vh] overflow-y-auto shadow-2xl border border-gray-200">
-            <div className="flex items-center justify-between mb-6">
-              <div>
-                <h3 className="text-lg font-semibold text-gray-900">
-                  Create New User
-                </h3>
-                <p className="text-sm text-gray-600">
-                  Add a new user to the system with role and permissions
-                </p>
-              </div>
-              <button
-                onClick={() => {
-                  setShowCreateUserModal(false);
-                  setCreateFormData({
-                    firstName: "",
-                    lastName: "",
-                    email: "",
-                    password: "",
-                    confirmPassword: "",
-                    role: "consumer",
-                    status: "active",
-                    phone: "",
-                    countryCode: "+254",
-                  });
-                }}
-                className="text-gray-400 hover:text-gray-600"
-              >
-                <XCircle className="w-6 h-6" />
-              </button>
-            </div>
-
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                handleCreateUser(createFormData);
-              }}
-            >
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
-                {/* First Name */}
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
-                    First Name *
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={createFormData.firstName}
-                    onChange={(e) =>
-                      setCreateFormData((prev) => ({
-                        ...prev,
-                        firstName: e.target.value,
-                      }))
-                    }
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#2E7D32] focus:border-[#2E7D32] outline-none"
-                    placeholder="Enter first name"
-                  />
-                </div>
-
-                {/* Last Name */}
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
-                    Last Name *
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={createFormData.lastName}
-                    onChange={(e) =>
-                      setCreateFormData((prev) => ({
-                        ...prev,
-                        lastName: e.target.value,
-                      }))
-                    }
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#2E7D32] focus:border-[#2E7D32] outline-none"
-                    placeholder="Enter last name"
-                  />
-                </div>
-
-                {/* Email */}
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
-                    Email Address *
-                  </label>
-                  <input
-                    type="email"
-                    required
-                    value={createFormData.email}
-                    onChange={(e) =>
-                      setCreateFormData((prev) => ({
-                        ...prev,
-                        email: e.target.value,
-                      }))
-                    }
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#2E7D32] focus:border-[#2E7D32] outline-none"
-                    placeholder="Enter email address"
-                  />
-                </div>
-
-                {/* Phone */}
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
-                    Phone Number
-                  </label>
-                  <input
-                    type="tel"
-                    value={createFormData.phone}
-                    onChange={(e) =>
-                      setCreateFormData((prev) => ({
-                        ...prev,
-                        phone: e.target.value,
-                      }))
-                    }
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#2E7D32] focus:border-[#2E7D32] outline-none"
-                    placeholder="Enter phone number"
-                  />
-                </div>
-
-                {/* Password */}
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
-                    Password *
-                  </label>
-                  <input
-                    type="password"
-                    required
-                    minLength={6}
-                    value={createFormData.password}
-                    onChange={(e) =>
-                      setCreateFormData((prev) => ({
-                        ...prev,
-                        password: e.target.value,
-                      }))
-                    }
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#2E7D32] focus:border-[#2E7D32] outline-none"
-                    placeholder="Enter password (min. 6 characters)"
-                  />
-                </div>
-
-                {/* Confirm Password */}
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
-                    Confirm Password *
-                  </label>
-                  <input
-                    type="password"
-                    required
-                    value={createFormData.confirmPassword}
-                    onChange={(e) =>
-                      setCreateFormData((prev) => ({
-                        ...prev,
-                        confirmPassword: e.target.value,
-                      }))
-                    }
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#2E7D32] focus:border-[#2E7D32] outline-none"
-                    placeholder="Confirm password"
-                  />
-                </div>
-
-                {/* Country Code */}
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
-                    Country Code *
-                  </label>
-                  <select
-                    required
-                    value={createFormData.countryCode}
-                    onChange={(e) =>
-                      setCreateFormData((prev) => ({
-                        ...prev,
-                        countryCode: e.target.value,
-                      }))
-                    }
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#2E7D32] focus:border-[#2E7D32] outline-none"
-                  >
-                    <option value="+254">🇰🇪 Kenya (+254)</option>
-                    <option value="+1">🇺🇸 United States (+1)</option>
-                    <option value="+44">🇬🇧 United Kingdom (+44)</option>
-                    <option value="+91">🇮🇳 India (+91)</option>
-                    <option value="+234">🇳🇬 Nigeria (+234)</option>
-                    <option value="+27">🇿🇦 South Africa (+27)</option>
-                    <option value="+256">🇺🇬 Uganda (+256)</option>
-                    <option value="+255">🇹🇿 Tanzania (+255)</option>
-                    <option value="+250">🇷🇼 Rwanda (+250)</option>
-                    <option value="+33">🇫🇷 France (+33)</option>
-                    <option value="+49">🇩🇪 Germany (+49)</option>
-                    <option value="+86">🇨🇳 China (+86)</option>
-                  </select>
-                </div>
-
-                {/* Role */}
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
-                    Role *
-                  </label>
-                  <select
-                    required
-                    value={createFormData.role}
-                    onChange={(e) =>
-                      setCreateFormData((prev) => ({
-                        ...prev,
-                        role: e.target.value,
-                      }))
-                    }
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#2E7D32] focus:border-[#2E7D32] outline-none"
-                  >
-                    <option value="">Select Role</option>
-                    {roles.map((role) => {
-                      const roleInfo = getRoleInfo(role.id);
-                      return (
-                        <option key={role.id} value={role.id}>
-                          {roleInfo.title}
-                        </option>
-                      );
-                    })}
-                  </select>
-                </div>
-
-                {/* Status */}
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
-                    Status *
-                  </label>
-                  <select
-                    required
-                    value={createFormData.status}
-                    onChange={(e) =>
-                      setCreateFormData((prev) => ({
-                        ...prev,
-                        status: e.target.value,
-                      }))
-                    }
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#2E7D32] focus:border-[#2E7D32] outline-none"
-                  >
-                    <option value="active">Active</option>
-                    <option value="inactive">Inactive</option>
-                    <option value="suspended">Suspended</option>
-                    <option value="pending">Pending</option>
-                  </select>
-                </div>
-              </div>
-
-              {/* Password Match Indicator */}
-              {createFormData.password && createFormData.confirmPassword && (
-                <div className="mb-4">
-                  {createFormData.password ===
-                  createFormData.confirmPassword ? (
-                    <div className="flex items-center gap-2 text-green-600">
-                      <CheckCircle className="h-4 w-4" />
-                      <span className="text-sm">Passwords match</span>
-                    </div>
-                  ) : (
-                    <div className="flex items-center gap-2 text-red-600">
-                      <XCircle className="h-4 w-4" />
-                      <span className="text-sm">Passwords do not match</span>
-                    </div>
-                  )}
-                </div>
-              )}
-
-              <div className="flex justify-end gap-3 pt-6 border-t border-gray-200">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setShowCreateUserModal(false);
-                    setCreateFormData({
-                      firstName: "",
-                      lastName: "",
-                      email: "",
-                      password: "",
-                      confirmPassword: "",
-                      role: "consumer",
-                      status: "active",
-                      phone: "",
-                      countryCode: "+254",
-                    });
-                  }}
-                  className="px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
-                  disabled={isProcessing}
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={
-                    isProcessing ||
-                    createFormData.password !== createFormData.confirmPassword
-                  }
-                  className="px-4 py-2 bg-[#2E7D32] text-white rounded-lg hover:bg-[#1B5E20] transition-colors disabled:opacity-50 flex items-center gap-2"
-                >
-                  {isProcessing && <Loader2 className="h-4 w-4 animate-spin" />}
-                  {isProcessing ? "Creating..." : "Create User"}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
+      <AddUserModal
+        isOpen={showCreateUserModal}
+        onClose={() => setShowCreateUserModal(false)}
+        onUserCreated={loadAllData}
+        roles={roles}
+      />
 
       {/* Edit User Modal */}
       {showEditUserModal && selectedUser && (

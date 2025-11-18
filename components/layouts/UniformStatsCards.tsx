@@ -324,16 +324,19 @@ export const CombinedStatsRow: React.FC<CombinedStatsRowProps> = ({
     statsCards={
       <UniformStatsGrid columns={3}>
         <UsersStatsCard
+          title="Users"
           value={users}
           trend={usersTrend}
           onClick={onUsersClick}
         />
         <OutletsStatsCard
+          title="Outlets"
           value={outlets}
           trend={outletsTrend}
           onClick={onOutletsClick}
         />
         <ProductsStatsCard
+          title="Products"
           value={products}
           trend={productsTrend}
           onClick={onProductsClick}

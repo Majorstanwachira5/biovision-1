@@ -11,7 +11,6 @@ export {
   UniformStatsCard,
   UniformDashboardGrid,
   UniformActivityCard,
-  UniformContentSection,
   UniformTabs,
   UniformChartCard,
   UniformTable,

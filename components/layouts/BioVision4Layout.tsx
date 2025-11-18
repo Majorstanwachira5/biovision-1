@@ -96,8 +96,27 @@ const BioVision4Header: React.FC<BioVision4HeaderProps> = ({ title, subtitle }) 
 // BIOVISION 4 STATS GRID
 // ================================
 
+interface StatItem {
+  count: number;
+  change: string;
+  trend: 'up' | 'down' | 'neutral';
+}
+
+interface ActivityItem {
+  title: string;
+  subtitle: string;
+  uploads: number;
+}
+
+interface Stats {
+  users: StatItem;
+  outlets: StatItem;
+  products: StatItem;
+  activity: ActivityItem;
+}
+
 const BioVision4StatsGrid: React.FC = () => {
-  const [stats] = useState({
+  const [stats] = useState<Stats>({
     users: { count: 49937, change: "+1,292 past week", trend: "up" },
     outlets: { count: 3590, change: "+118 new this week", trend: "up" },
     products: { count: 78093, change: "+247 this week", trend: "up" },

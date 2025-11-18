@@ -1,5 +1,56 @@
 // Instant loading utilities - show content immediately with placeholders
-export const instantLoad = {
+
+interface StatItem {
+  total: number;
+  certified?: number;
+  pending?: number;
+  rejected?: number;
+  expired?: number;
+  active?: number;
+  inactive?: number;
+  published?: number;
+  draft?: number;
+  totalUsers?: number;
+  activeUsers?: number;
+  usersByRole?: Record<string, number>;
+}
+
+interface ProductPlaceholder {
+  stats: StatItem;
+  items: any[]; // Assuming items can be any for now
+  loading: boolean;
+}
+
+interface DashboardPlaceholder {
+  stats: StatItem;
+  users: any[]; // Assuming users can be any for now
+  loading: boolean;
+}
+
+interface UserPlaceholder {
+  stats: StatItem;
+  items: any[]; // Assuming items can be any for now
+  loading: boolean;
+}
+
+interface ContentPlaceholder {
+  stats: StatItem;
+  items: any[]; // Assuming items can be any for now
+  loading: boolean;
+}
+
+interface InstantLoadType {
+  placeholders: {
+    products: ProductPlaceholder;
+    dashboard: DashboardPlaceholder;
+    users: UserPlaceholder;
+    content: ContentPlaceholder;
+  };
+  createInitialState: <T>(pageType: keyof InstantLoadType['placeholders']) => T;
+  updateWithRealData: <T>(currentState: T, newData: Partial<T>) => T;
+}
+
+export const instantLoad: InstantLoadType = {
   // Default placeholder data for different page types
   placeholders: {
     products: {
@@ -8,7 +59,7 @@ export const instantLoad = {
       loading: false
     },
     dashboard: {
-      stats: { totalUsers: 0, activeUsers: 0, usersByRole: {} },
+      stats: { total: 0, totalUsers: 0, activeUsers: 0, usersByRole: {} },
       users: [],
       loading: false
     },
@@ -25,7 +76,7 @@ export const instantLoad = {
   },
 
   // Create initial state that shows immediately
-  createInitialState: <T>(pageType: keyof typeof instantLoad.placeholders): T => {
+  createInitialState: <T>(pageType: keyof InstantLoadType['placeholders']): T => {
     return {
       ...instantLoad.placeholders[pageType],
       loading: false, // Never show loading spinner

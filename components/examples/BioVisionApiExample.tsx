@@ -51,7 +51,7 @@ export default function BioVisionApiExample() {
   const loadProducts = async () => {
     setProducts({ data: null, loading: true, error: null });
     try {
-      const response = await biovisionService.products.getProducts({ pageSize: 10 });
+      const response = await biovisionService.products.getProducts({ limit: 10 });
       if (response.success) {
         setProducts({ data: response.data || [], loading: false, error: null });
       } else {

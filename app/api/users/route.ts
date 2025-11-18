@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 
-const USER_SERVICE_BASE_URL =
-  "http://biovision-user-service:3010/api/userservice/v1";
+const USER_SERVICE_BASE_URL = "http://139.59.165.92:3010/api/userservice/v1";
 const USER_SERVICE_API_KEY =
   "GoIKIens0dvNZeO4BytW1yjBiX9Z9K5e4Jag8SYqtA9uTVrr4YR/U7o/+IlsttifMbqfeZcdqvKWmPaksdxwPQ==";
 

@@ -18,12 +18,16 @@ const AUTH_API_KEY = process.env.NEXT_PUBLIC_AUTH_SERVICE_API_KEY || 'GoIKIens0d
 async function authenticatedRequest(url: string, options: RequestInit = {}) {
   const token = typeof window !== 'undefined' ? localStorage.getItem('token') : null;
   
-  const headers: HeadersInit = {
+  const initialHeaders: Record<string, string> = {
     'Content-Type': 'application/json',
     'X-API-Key': API_KEY,
     'api-key': API_KEY,
     'API-Key': API_KEY,
-    ...options.headers,
+  };
+
+  const headers: Record<string, string> = {
+    ...initialHeaders,
+    ...(options.headers as Record<string, string>), // Cast options.headers to Record<string, string>
   };
 
   if (token) {

@@ -9,7 +9,7 @@ import {
 export const API_CONFIG = {
   // User Service (port 3010) - for user management only
   USER_SERVICE: {
-    BASE_URL: "http://biovision-user-service:3010/api/userservice/v1",
+    BASE_URL: "http://139.59.165.92:3010/api/userservice/v1",
     API_KEY:
       "GoIKIens0dvNZeO4BytW1yjBiX9Z9K5e4Jag8SYqtA9uTVrr4YR/U7o/+IlsttifMbqfeZcdqvKWmPaksdxwPQ==",
   },
@@ -76,6 +76,13 @@ interface DecodedToken {
   exp: number;
 }
 
+interface Role {
+  id: string;
+  title: string;
+  description: string;
+  role_permissions: string[]; // Assuming role_permissions is an array of strings
+}
+
 interface UserInfo {
   id: string;
   first_name: string;
@@ -85,6 +92,7 @@ interface UserInfo {
   account_status: string;
   is_verified: boolean;
   last_login: string;
+  role?: Role; // Add the role property
 }
 
 interface LoginResponse {
@@ -257,6 +265,36 @@ export const authService = {
     }
   },
 
+  async signup(userData: any): Promise<{ success: boolean; data?: any; error?: string }> {
+    try {
+      const response = await fetch(
+        `${API_CONFIG.USER_SERVICE.BASE_URL}/auth/signup`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "x-api-key": API_CONFIG.USER_SERVICE.API_KEY,
+          },
+          body: JSON.stringify(userData),
+        }
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message || "Signup failed");
+      }
+
+      return { success: true, data };
+    } catch (error) {
+      console.error("[AUTH] Signup error:", error);
+      return {
+        success: false,
+        error: error instanceof Error ? error.message : "Signup failed",
+      };
+    }
+  },
+
   // Check if user has permission (using REAL User Service permissions)
   hasPermission(permission: string): boolean {
     // Prevent SSR issues by only running on client
@@ -393,9 +431,9 @@ async function userServiceRequest<T>(
       ...options.headers,
     };
     console.log("[USER-SERVICE] Request headers:", {
-      "x-api-key": headers["x-api-key"] ? "present" : "missing",
-      Authorization: headers["Authorization"] ? "present" : "missing",
-      "Content-Type": headers["Content-Type"],
+      "x-api-key": (headers as Record<string, string>)["x-api-key"] ? "present" : "missing",
+      Authorization: (headers as Record<string, string>)["Authorization"] ? "present" : "missing",
+      "Content-Type": (headers as Record<string, string>)["Content-Type"],
     });
 
     const response = await fetch(url, {
@@ -806,6 +844,13 @@ export const biovisionApi = {
     checkPermission("system:read");
     return userServiceRequest<any>(
       `${API_CONFIG.ENDPOINTS.ADMIN_SYSTEM}/health`
+    );
+  },
+
+  async getSystemSettings() {
+    checkPermission("system:read");
+    return userServiceRequest<any>(
+      `${API_CONFIG.ENDPOINTS.ADMIN_SYSTEM}/settings`
     );
   },
 
