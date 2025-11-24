@@ -1,24 +1,25 @@
 import { NextRequest, NextResponse } from 'next/server';
 
 // WasaaChat User Service Configuration
-const USER_SERVICE_BASE_URL = process.env.USER_SERVICE_URL || 'http://139.59.165.92:3010';
-const USER_SERVICE_API_KEY = process.env.USER_SERVICE_API_KEY || 'GoIKIens0dvNZeO4BytW1yjBiX9Z9K5e4Jag8SYqtA9uTVrr4YR/U7o/+IlsttifMbqfeZcdqvKWmPaksdxwPQ==';
+const USER_SERVICE_BASE_URL: string = process.env.USER_SERVICE_BASE_URL || '';
+const USER_SERVICE_API_KEY: string = process.env.USER_SERVICE_API_KEY || '';
 
-const getServiceUrls = () => {
-  const urls = [];
-  
+const getServiceUrls = (): string[] => {
+  const urls: string[] = [];
+
   // If we're in production and using the external IP, try localhost first
   if (process.env.NODE_ENV === 'production' && USER_SERVICE_BASE_URL.includes('139.59.165.92')) {
     urls.push('http://localhost:3010');
   }
-  
-  // Always include the configured URL
-  urls.push(USER_SERVICE_BASE_URL);
-  
-  // Remove duplicates
-  return [...new Set(urls)];
-};
 
+  // Always include the configured URL if it's not an empty string
+  if (USER_SERVICE_BASE_URL) {
+    urls.push(USER_SERVICE_BASE_URL);
+  }
+
+  // Remove duplicates and filter out any empty strings
+  return [...new Set(urls)].filter(url => url !== '');
+};
 async function testConnection(baseUrl: string): Promise<any> {
   try {
     const healthUrl = `${baseUrl}/api/userservice/v1/health/check`;

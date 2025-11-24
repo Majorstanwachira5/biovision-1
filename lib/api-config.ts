@@ -28,6 +28,12 @@ export const API_CONFIG = {
     API_KEY: "",
   },
 
+  // Audit Service (port 5001) - for audit trail and logging
+  AUDIT_SERVICE: {
+    BASE_URL: "http://139.59.165.92:5001/api/auditservice/v1",
+    API_KEY: "",
+  },
+
   // API Endpoints mapped to correct services
   ENDPOINTS: {
     // User Service endpoints (port 3010)
@@ -62,6 +68,11 @@ export const API_CONFIG = {
     MEDIA_LIST: "/media",
     MEDIA_DELETE: "/media", // DELETE /media/:id
     MEDIA_GET: "/media", // GET /media/:id
+
+    // Audit Service endpoints (port 5001)
+    AUDIT_LOGS: "/audits",
+    AUDIT_LOGS_BY_USER: "/audits/user",
+    AUDIT_LOG_BY_ID: "/audits",
   },
 } as const;
 
@@ -265,7 +276,9 @@ export const authService = {
     }
   },
 
-  async signup(userData: any): Promise<{ success: boolean; data?: any; error?: string }> {
+  async signup(
+    userData: any
+  ): Promise<{ success: boolean; data?: any; error?: string }> {
     try {
       const response = await fetch(
         `${API_CONFIG.USER_SERVICE.BASE_URL}/auth/signup`,
@@ -379,7 +392,7 @@ export const authService = {
 
 // Get headers for specific service
 function getServiceHeaders(
-  service: "USER_SERVICE" | "BIOVISION" | "MEDIA_SERVICE"
+  service: "USER_SERVICE" | "BIOVISION" | "MEDIA_SERVICE" | "AUDIT_SERVICE"
 ): Record<string, string> {
   const config = API_CONFIG[service];
   const headers: Record<string, string> = {};
@@ -431,8 +444,12 @@ async function userServiceRequest<T>(
       ...options.headers,
     };
     console.log("[USER-SERVICE] Request headers:", {
-      "x-api-key": (headers as Record<string, string>)["x-api-key"] ? "present" : "missing",
-      Authorization: (headers as Record<string, string>)["Authorization"] ? "present" : "missing",
+      "x-api-key": (headers as Record<string, string>)["x-api-key"]
+        ? "present"
+        : "missing",
+      Authorization: (headers as Record<string, string>)["Authorization"]
+        ? "present"
+        : "missing",
       "Content-Type": (headers as Record<string, string>)["Content-Type"],
     });
 
@@ -623,6 +640,56 @@ async function mediaServiceRequest<T>(
   }
 }
 
+// Audit Service Request Handler
+async function auditServiceRequest<T>(
+  endpoint: string,
+  options: RequestInit = {}
+): Promise<{ data: T; success: boolean; message?: string }> {
+  try {
+    const url = `${API_CONFIG.AUDIT_SERVICE.BASE_URL}${endpoint}`;
+    console.log(
+      `[AUDIT-SERVICE] Fetching URL: ${url} with method ${
+        options.method || "GET"
+      }`
+    );
+    console.log(`[AUDIT-SERVICE] ${options.method || "GET"} ${url}`);
+
+    const headers = {
+      ...getServiceHeaders("AUDIT_SERVICE"),
+      ...options.headers,
+    };
+
+    const response = await fetch(url, {
+      ...options,
+      headers,
+      mode: "cors",
+      credentials: "omit",
+      signal: AbortSignal.timeout(30000), // 30 seconds timeout
+    });
+
+    console.log(`[AUDIT-SERVICE] Response status: ${response.status}`);
+
+    if (!response.ok) {
+      const errorText = await response.text();
+      console.error(`[AUDIT-SERVICE] Error response:`, errorText);
+      throw new Error(
+        `Audit Service request failed: ${response.status} ${response.statusText}`
+      );
+    }
+
+    const result = await response.json();
+    console.log(`[AUDIT-SERVICE] Response data:`, result);
+    return {
+      data: result.data || result,
+      success: true,
+      message: result.message,
+    };
+  } catch (error) {
+    console.error(`[AUDIT-SERVICE] Error [${endpoint}]:`, error);
+    throw error;
+  }
+}
+
 // Unified API methods using correct services
 export const biovisionApi = {
   // Users - Use local admin API endpoint which handles authentication server-side
@@ -805,8 +872,7 @@ export const biovisionApi = {
     );
   },
 
-  // Audit Logs
-  async getAuditLogs(params?: {
+  async getAdminAuditLogs(params?: {
     page?: number;
     limit?: number;
     userId?: string;
@@ -1476,6 +1542,54 @@ export const biovisionApi = {
       method: "PUT",
       body: JSON.stringify(data),
     });
+  },
+
+  // Audit Logs - Use Audit Service (port 5001)
+  async getAuditLogs(params?: {
+    page?: number;
+    pageSize?: number; // Reverted from limit to pageSize
+  }) {
+    let endpoint = API_CONFIG.ENDPOINTS.AUDIT_LOGS;
+
+    if (params) {
+      const queryParams = new URLSearchParams();
+      if (params.page) queryParams.append("page", params.page.toString());
+      if (params.pageSize)
+        queryParams.append("pageSize", params.pageSize.toString()); // Reverted from limit to pageSize
+
+      const query = queryParams.toString();
+      if (query) endpoint += `?${query}`;
+    }
+
+    return auditServiceRequest<any[]>(endpoint);
+  },
+
+  async getAuditLogsByUserId(
+    userId: string,
+    params?: {
+      page?: number;
+      pageSize?: number;
+    }
+  ) {
+    let endpoint = `${API_CONFIG.ENDPOINTS.AUDIT_LOGS_BY_USER}/${userId}`;
+
+    if (params) {
+      const queryParams = new URLSearchParams();
+      if (params.page) queryParams.append("page", params.page.toString());
+      if (params.pageSize)
+        queryParams.append("pageSize", params.pageSize.toString());
+
+      const query = queryParams.toString();
+      if (query) endpoint += `?${query}`;
+    }
+
+    return auditServiceRequest<any[]>(endpoint);
+  },
+
+  async getAuditLogById(id: string) {
+    return auditServiceRequest<any>(
+      `${API_CONFIG.ENDPOINTS.AUDIT_LOG_BY_ID}/${id}`
+    );
   },
 };
 

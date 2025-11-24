@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
-const USER_SERVICE_BASE_URL = 'http://139.59.165.92:3010';
-const API_KEY = 'GoIKIens0dvNZeO4BytW1yjBiX9Z9K5e4Jag8SYqtA9uTVrr4YR/U7o/+IlsttifMbqfeZcdqvKWmPaksdxwPQ==';
+const USER_SERVICE_BASE_URL = process.env.USER_SERVICE_BASE_URL;
+const API_KEY = process.env.USER_SERVICE_API_KEY;
 
 // Helper function to make API requests
 async function apiRequest(endpoint, options = {}) {

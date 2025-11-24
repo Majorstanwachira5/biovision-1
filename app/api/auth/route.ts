@@ -2,25 +2,16 @@ import { NextRequest, NextResponse } from "next/server";
 
 // WasaaChat User Service Configuration
 // Use environment variables with fallbacks
-const USER_SERVICE_BASE_URL =
-  process.env.USER_SERVICE_URL || "http://139.59.165.92:3010";
-const USER_SERVICE_API_KEY =
-  process.env.USER_SERVICE_API_KEY ||
-  "GoIKIens0dvNZeO4BytW1yjBiX9Z9K5e4Jag8SYqtA9uTVrr4YR/U7o/+IlsttifMbqfeZcdqvKWmPaksdxwPQ==";
+const USER_SERVICE_BASE_URL = process.env.USER_SERVICE_BASE_URL;
+const USER_SERVICE_API_KEY = process.env.USER_SERVICE_API_KEY;
 
 // Get service URLs for fallback logic
 const getServiceUrls = () => {
   const urls = [];
 
   // Always use the configured URL first
-  urls.push(USER_SERVICE_BASE_URL);
-
-  // In production, if external IP fails, try localhost as fallback
-  if (
-    process.env.NODE_ENV === "production" &&
-    USER_SERVICE_BASE_URL.includes("139.59.165.92")
-  ) {
-    urls.push("http://139.59.165.92:3010");
+  if (USER_SERVICE_BASE_URL) {
+    urls.push(USER_SERVICE_BASE_URL);
   }
 
   // Remove duplicates
@@ -35,20 +26,16 @@ async function userServiceRequest<T>(
   const urlsToTry = getServiceUrls();
 
   for (const baseUrl of urlsToTry) {
+    if (!baseUrl) {
+      continue;
+    }
     try {
       const url = `${baseUrl}${endpoint}`;
       console.log(`[AUTH] Attempting request to: ${url}`);
 
-      const response = await fetch(url, {
+      const response = await fetch(url as string, {
         ...options,
-        headers: {
-          "Content-Type": "application/json",
-          Accept: "application/json",
-          "x-api-key": USER_SERVICE_API_KEY,
-          "API-Key": USER_SERVICE_API_KEY,
-          Authorization: `Bearer ${USER_SERVICE_API_KEY}`,
-          ...options.headers,
-        },
+
         // Add timeout
         signal: AbortSignal.timeout(10000), // 10 second timeout
       });
@@ -143,19 +130,19 @@ export async function POST(request: NextRequest) {
         // Quick connectivity test before actual signin
         console.log(`[AUTH] Testing connectivity to user service...`);
         for (const baseUrl of urlsToTry) {
+          if (!baseUrl) {
+            continue;
+          }
           try {
-            const testResponse = await fetch(
-              `${baseUrl}/api/userservice/v1/health/check`,
-              {
-                method: "GET",
-                headers: {
-                  "x-api-key": USER_SERVICE_API_KEY,
-                  "API-Key": USER_SERVICE_API_KEY,
-                  Authorization: `Bearer ${USER_SERVICE_API_KEY}`,
-                },
-                signal: AbortSignal.timeout(5000),
-              }
-            );
+            const healthUrl = `${baseUrl}/api/userservice/v1/health/check`;
+            const testResponse = await fetch(healthUrl as string, {
+              method: "GET",
+                              headers: {
+                                "x-api-key": USER_SERVICE_API_KEY as string,
+                                "API-Key": USER_SERVICE_API_KEY as string,
+                                Authorization: `Bearer ${USER_SERVICE_API_KEY as string}`,
+                              },              signal: AbortSignal.timeout(5000),
+            });
             console.log(
               `[AUTH] Health check for ${baseUrl}: ${testResponse.status} ${testResponse.statusText}`
             );
