@@ -1,7 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 
-const USER_SERVICE_BASE_URL: string = process.env.USER_SERVICE_BASE_URL || '';
-const USER_SERVICE_API_KEY: string = process.env.USER_SERVICE_API_KEY || '';
+import { API_CONFIG } from "@/lib/api-config";
+
+const USER_SERVICE_BASE_URL = API_CONFIG.API_SERVICE.BASE_URL;
+const USER_SERVICE_API_KEY = API_CONFIG.API_SERVICE.API_KEY;
 
 export async function GET(
   request: NextRequest,

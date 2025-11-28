@@ -5,7 +5,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 
 const UNIFIED_API_CONFIG = {
-  baseUrl: process.env.NEXT_PUBLIC_API_URL || 'http://139.59.165.92:5000/api',
+  baseUrl: process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000',
   apiKey: process.env.NEXT_PUBLIC_API_KEY || 'your_api_key_here',
   timeout: 30000,
 };

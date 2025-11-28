@@ -308,12 +308,11 @@ function EnrichedUserManagement() {
     setIsProcessing(true);
     try {
       const response = await fetch(
-        `${API_CONFIG.BIOVISION.BASE_URL}${API_CONFIG.ENDPOINTS.USERS}/${userId}`,
+        `${API_CONFIG.API_SERVICE.BASE_URL}${API_CONFIG.ENDPOINTS.USERS}/${userId}`,
         {
           method: "PUT",
           headers: {
             "Content-Type": "application/json",
-            "x-api-key": API_CONFIG.BIOVISION.API_KEY,
             Authorization: `Bearer ${authService.getToken()}`,
           },
           body: JSON.stringify({ account_status: newStatus }),
@@ -344,12 +343,11 @@ function EnrichedUserManagement() {
     setIsProcessing(true);
     try {
       const response = await fetch(
-        `${API_CONFIG.BIOVISION.BASE_URL}${API_CONFIG.ENDPOINTS.USERS}/${userId}`,
+        `${API_CONFIG.API_SERVICE.BASE_URL}${API_CONFIG.ENDPOINTS.USERS}/${userId}`,
         {
           method: "PUT",
           headers: {
             "Content-Type": "application/json",
-            "x-api-key": API_CONFIG.BIOVISION.API_KEY,
             Authorization: `Bearer ${authService.getToken()}`,
           },
           body: JSON.stringify({ role_id: roleId }),
@@ -466,12 +464,11 @@ function EnrichedUserManagement() {
       // Delete selected users
       const deletePromises = Array.from(selectedUsers).map((userId) =>
         fetch(
-          `${API_CONFIG.BIOVISION.BASE_URL}${API_CONFIG.ENDPOINTS.USERS}/${userId}`,
+          `${API_CONFIG.API_SERVICE.BASE_URL}${API_CONFIG.ENDPOINTS.USERS}/${userId}`,
           {
             method: "DELETE",
             headers: {
               "Content-Type": "application/json",
-              "x-api-key": API_CONFIG.BIOVISION.API_KEY,
               Authorization: `Bearer ${authService.getToken()}`,
             },
             mode: "cors",
@@ -501,12 +498,11 @@ function EnrichedUserManagement() {
     try {
       const updatePromises = Array.from(selectedUsers).map((userId) =>
         fetch(
-          `${API_CONFIG.BIOVISION.BASE_URL}${API_CONFIG.ENDPOINTS.USERS}/${userId}`,
+          `${API_CONFIG.API_SERVICE.BASE_URL}${API_CONFIG.ENDPOINTS.USERS}/${userId}`,
           {
             method: "PUT",
             headers: {
               "Content-Type": "application/json",
-              "x-api-key": API_CONFIG.BIOVISION.API_KEY,
               Authorization: `Bearer ${authService.getToken()}`,
             },
             body: JSON.stringify({ account_status: newStatus }),
@@ -555,12 +551,11 @@ function EnrichedUserManagement() {
     try {
       const updatePromises = Array.from(selectedUsers).map((userId) =>
         fetch(
-          `${API_CONFIG.BIOVISION.BASE_URL}${API_CONFIG.ENDPOINTS.USERS}/${userId}`,
+          `${API_CONFIG.API_SERVICE.BASE_URL}${API_CONFIG.ENDPOINTS.USERS}/${userId}`,
           {
             method: "PUT",
             headers: {
               "Content-Type": "application/json",
-              "x-api-key": API_CONFIG.BIOVISION.API_KEY,
               Authorization: `Bearer ${authService.getToken()}`,
             },
             body: JSON.stringify({ role_id: roleId }),

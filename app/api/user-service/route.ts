@@ -10,14 +10,15 @@ import {
 } from "@/types/userService";
 import { NextRequest, NextResponse } from "next/server";
 
-// Environment variables
-const USER_SERVICE_BASE_URL = process.env.USER_SERVICE_BASE_URL;
-const USER_SERVICE_API_KEY = process.env.USER_SERVICE_API_KEY;
-const USER_SERVICE_AUTH_HEADER =
-  process.env.USER_SERVICE_AUTH_HEADER || "x-api-key";
+import { API_CONFIG } from "@/lib/api-config";
 
-if (!USER_SERVICE_BASE_URL || !USER_SERVICE_API_KEY) {
-  console.warn("USER_SERVICE_BASE_URL or USER_SERVICE_API_KEY not configured");
+// Environment variables
+const USER_SERVICE_BASE_URL = API_CONFIG.API_SERVICE.BASE_URL;
+const USER_SERVICE_API_KEY = API_CONFIG.API_SERVICE.API_KEY;
+const USER_SERVICE_AUTH_HEADER = "x-api-key";
+
+if (!USER_SERVICE_BASE_URL) {
+  console.warn("USER_SERVICE_BASE_URL not configured");
 }
 
 // Helper function to create headers for User Service requests
@@ -42,7 +43,7 @@ async function userServiceRequest<T>(
   endpoint: string,
   options: RequestInit = {}
 ): Promise<T | null> {
-  if (!USER_SERVICE_BASE_URL || !USER_SERVICE_API_KEY) {
+  if (!USER_SERVICE_BASE_URL) {
     console.warn("User Service not configured, returning null");
     return null;
   }
@@ -117,7 +118,7 @@ export async function GET(request: NextRequest) {
         });
 
         const data = await userServiceRequest<UserListResponse>(
-          `/api/users?${queryString.toString()}`
+          `/users?${queryString.toString()}`
         );
 
         if (!data) {
@@ -132,7 +133,7 @@ export async function GET(request: NextRequest) {
       }
 
       case "roles": {
-        const data = await userServiceRequest<RoleListResponse>("/api/roles");
+        const data = await userServiceRequest<RoleListResponse>("/roles");
 
         if (!data) {
           return NextResponse.json(
@@ -146,7 +147,7 @@ export async function GET(request: NextRequest) {
 
       case "permissions": {
         const data = await userServiceRequest<PermissionListResponse>(
-          "/api/permissions"
+          "/permissions"
         );
 
         if (!data) {
@@ -170,7 +171,7 @@ export async function GET(request: NextRequest) {
         }
 
         const data = await userServiceRequest<UserServiceUser>(
-          `/api/users/${userId}`
+          `/users/${userId}`
         );
 
         if (!data) {
@@ -225,7 +226,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const data = await userServiceRequest<UserServiceUser>("/api/users", {
+    const data = await userServiceRequest<UserServiceUser>("/users", {
       method: "POST",
       body: JSON.stringify(body),
     });
@@ -271,7 +272,7 @@ export async function PUT(request: NextRequest) {
 
     const { id, ...updateData } = body;
 
-    const data = await userServiceRequest<UserServiceUser>(`/api/users/${id}`, {
+    const data = await userServiceRequest<UserServiceUser>(`/users/${id}`, {
       method: "PUT",
       body: JSON.stringify(updateData),
     });
@@ -307,7 +308,7 @@ export async function DELETE(request: NextRequest) {
     }
 
     const success = await userServiceRequest<{ success: boolean }>(
-      `/api/users/${userId}`,
+      `/users/${userId}`,
       {
         method: "DELETE",
       }

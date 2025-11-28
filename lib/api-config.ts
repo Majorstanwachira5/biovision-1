@@ -8,8 +8,8 @@ import {
 // Unified API configuration
 export const API_CONFIG = {
   API_SERVICE: {
-    BASE_URL: "http://139.59.165.92:5000/api",
-    API_KEY: "your_api_key_here", // Add API key if required by the new API
+    BASE_URL: process.env.NEXT_PUBLIC_API_URL || "http://localhost:3000",
+    API_KEY: "", // Unified app doesn't require API key
   },
 
   // API Endpoints mapped to the new unified service
@@ -90,6 +90,9 @@ export const API_CONFIG = {
     SUBMISSIONS: "/submissions",
     SUBMISSIONS_MY: "/submissions/my",
     SUBMISSIONS_STATUS: "/submissions", // /submissions/{id}/status
+    
+    // Site Content
+    SITE_CONTENT: "/site-content",
   },
 } as const;
 
@@ -886,7 +889,7 @@ export const biovisionApi = {
     if(params?.action) queryParams.append('action', params.action);
     if(params?.resource) queryParams.append('resource', params.resource);
     if(params?.dateFrom) queryParams.append('dateFrom', params.dateFrom);
-    if(params?.dateTo) queryCbueryParams.append('dateTo', params.dateTo);
+    if(params?.dateTo) queryParams.append('dateTo', params.dateTo);
 
     const endpoint = `${API_CONFIG.ENDPOINTS.AUDIT_LOGS}?${queryParams.toString()}`;
     return apiRequest<any[]>(endpoint);
@@ -912,6 +915,37 @@ export const biovisionApi = {
       return apiRequest<any>(`${API_CONFIG.ENDPOINTS.SUBMISSIONS_STATUS}/${submissionId}/status`, {
           method: 'PATCH',
           body: JSON.stringify({ status })
+      });
+  },
+  
+  // Stats
+  async getStats() {
+      return apiRequest<any>(API_CONFIG.ENDPOINTS.STATS);
+  },
+  
+  // Site Content
+  async getSiteContent(key?: string) {
+      const endpoint = key ? `${API_CONFIG.ENDPOINTS.SITE_CONTENT}/${key}` : API_CONFIG.ENDPOINTS.SITE_CONTENT;
+      return apiRequest<any>(endpoint);
+  },
+  
+  async createSiteContent(contentData: any) {
+      return apiRequest<any>(API_CONFIG.ENDPOINTS.SITE_CONTENT, {
+          method: 'POST',
+          body: JSON.stringify(contentData)
+      });
+  },
+  
+  async updateSiteContent(key: string, contentData: any) {
+      return apiRequest<any>(`${API_CONFIG.ENDPOINTS.SITE_CONTENT}/${key}`, {
+          method: 'PATCH',
+          body: JSON.stringify(contentData)
+      });
+  },
+  
+  async deleteSiteContent(key: string) {
+      return apiRequest<any>(`${API_CONFIG.ENDPOINTS.SITE_CONTENT}/${key}`, {
+          method: 'DELETE'
       });
   }
 };

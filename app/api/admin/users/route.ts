@@ -1,20 +1,18 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { API_CONFIG } from '@/lib/api-config';
 
-// Server-side authentication function to get admin token
+    // Server-side authentication function to get admin token
 async function getAdminToken(): Promise<string | null> {
   try {
     console.log('[ADMIN/USERS] Getting server-side admin token...');
-    const response = await fetch(`${API_CONFIG.USER_SERVICE.BASE_URL}/auth/signin`, {
+    const response = await fetch(`${API_CONFIG.API_SERVICE.BASE_URL}/auth/login`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'x-api-key': API_CONFIG.USER_SERVICE.API_KEY,
       },
       body: JSON.stringify({
-        login_type: 'email',
-        email: 'bekamdo@gmail.com',
-        password: 'password'
+        email: 'admin@biovision.com', // Use a default admin email for now, or env var
+        password: 'password123'
       })
     });
 
@@ -52,12 +50,11 @@ export async function GET(request: NextRequest) {
     console.log('[ADMIN/USERS] Fetching users from User Service...');
     
     // Make direct request to User Service with admin authentication
-    const response = await fetch(`${API_CONFIG.USER_SERVICE.BASE_URL}${API_CONFIG.ENDPOINTS.USERS}`, {
+    const response = await fetch(`${API_CONFIG.API_SERVICE.BASE_URL}${API_CONFIG.ENDPOINTS.USERS}`, {
       method: 'GET',
       headers: {
         'Content-Type': 'application/json',
         'Accept': 'application/json',
-        'x-api-key': API_CONFIG.USER_SERVICE.API_KEY,
         'Authorization': `Bearer ${adminToken}`,
       },
     });

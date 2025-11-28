@@ -1,10 +1,7 @@
 "use client";
 
-import AllResourcesSection from "@/components/admin/analytics/AllResourcesSection";
-import AnalyticsSection from "@/components/admin/analytics/AnalyticsSection";
-import ResourceManagement from "@/components/admin/analytics/ResourceManagement";
-import { API_CONFIG, authService } from "@/lib/api-config";
-import dashboardLayouts from "@/app/data/dashboard-layouts.json";
+import { API_CONFIG, authService, biovisionApi } from "@/lib/api-config";
+import { PlatformStats } from "@/lib/api/types";
 import {
   AlertTriangle,
   BarChart3,
@@ -15,98 +12,34 @@ import {
   Package,
   Settings,
   Shield,
-  UserCheck,
+  TrendingUp,
   Users,
-  Layout,
+  MapPin,
+  Newspaper,
+  Activity,
+  ArrowUpRight,
+  ArrowDownRight,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 
-interface User {
-  id: string;
-  first_name: string;
-  last_name: string;
-  email: string;
-  role_id: string;
-  account_status: string;
-  is_verified: boolean;
-  last_login: string;
-  created_at: string;
+interface StatsCard {
+  name: string;
+  value: number;
+  icon: any;
+  change?: string;
+  changeType?: 'increase' | 'decrease';
+  href: string;
+  color: string;
 }
 
-interface DashboardStats {
-  totalUsers: number;
-  activeUsers: number;
-  usersByRole: Record<string, number>;
-}
-
-export default function AdminDashboard() {
+export default function EnhancedAdminDashboard() {
   const router = useRouter();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [currentUser, setCurrentUser] = useState<any>(null);
-  const [users, setUsers] = useState<User[]>([]);
-  const [stats, setStats] = useState<DashboardStats>({
-    totalUsers: 0,
-    activeUsers: 0,
-    usersByRole: {},
-  });
-  const [visibleWidgets, setVisibleWidgets] = useState<string[]>([]);
-  const [widgetConfigs, setWidgetConfigs] = useState<any>({}); // New state
-
-  // Role-based navigation items
-  const getNavigationItems = (userRole: string) => {
-    const allItems = [
-      {
-        name: "Users",
-        icon: Users,
-        href: "/admin/users",
-        permission: "users:read",
-      },
-      {
-        name: "Content",
-        icon: FileText,
-        href: "/admin/content",
-        permission: "content:read",
-      },
-      {
-        name: "Events",
-        icon: Calendar,
-        href: "/admin/events",
-        permission: "events:read",
-      },
-      {
-        name: "Products",
-        icon: Package,
-        href: "/admin/products",
-        permission: "products:read",
-      },
-      {
-        name: "Reports",
-        icon: BarChart3,
-        href: "/admin/analytics",
-        permission: "analytics:read",
-      },
-      {
-        name: "Newsletters",
-        icon: Mail,
-        href: "/admin/newsletter",
-        permission: "newsletters:read",
-      },
-      {
-        name: "Settings",
-        icon: Settings,
-        href: "/admin/settings",
-        permission: "admin:settings",
-      },
-    ];
-
-    // Filter items based on user permissions
-    return allItems.filter((item) =>
-      authService.hasPermission(item.permission)
-    );
-  };
+  const [stats, setStats] = useState<PlatformStats | null>(null);
 
   // Load dashboard data
   const loadDashboardData = async () => {
@@ -125,51 +58,23 @@ export default function AdminDashboard() {
       setCurrentUser(user);
       console.log("[DASHBOARD] Current user:", user);
 
-      // @ts-ignore
-      const layout = dashboardLayouts[user.role_id] || dashboardLayouts.default;
-      setVisibleWidgets(layout.widgets);
-      setWidgetConfigs(layout.widgetConfig || {}); // Set widget configs
-
-      // Fetch users from User Service
-      const response = await fetch(
-        `${API_CONFIG.USER_SERVICE.BASE_URL}${API_CONFIG.ENDPOINTS.USERS}`,
-        {
-          method: "GET",
-          headers: {
-            "Content-Type": "application/json",
-            "x-api-key": API_CONFIG.USER_SERVICE.API_KEY,
-            Authorization: `Bearer ${token}`,
-          },
-          mode: "cors",
-        }
-      );
-
-      if (response.ok) {
-        const userData = await response.json();
-        const userList = userData.users || userData.data || userData || [];
-
-        console.log("[DASHBOARD] Fetched users:", userList.length);
-        setUsers(userList);
-
-        // Calculate stats
-        const activeUsers = userList.filter(
-          (u: User) => u.account_status === "active"
-        ).length;
-        const usersByRole: Record<string, number> = {};
-
-        userList.forEach((u: User) => {
-          const role = u.role_id || "unknown";
-          usersByRole[role] = (usersByRole[role] || 0) + 1;
-        });
-
+      // Fetch platform stats from unified-app
+      try {
+        const statsResponse = await biovisionApi.getStats();
+        console.log("[DASHBOARD] Platform stats:", statsResponse.data);
+        setStats(statsResponse.data);
+      } catch (statsError) {
+        console.error("[DASHBOARD] Error fetching stats:", statsError);
+        // Set default stats if API fails
         setStats({
-          totalUsers: userList.length,
-          activeUsers,
-          usersByRole,
+          totalProducts: 0,
+          totalOutlets: 0,
+          totalFarmers: 0,
+          totalCategories: 0,
+          totalUsers: 0,
+          totalContent: 0,
+          totalEvents: 0,
         });
-      } else {
-        console.error("[DASHBOARD] Failed to fetch users:", response.status);
-        setError("Failed to load user data. Please check your permissions.");
       }
     } catch (err) {
       console.error("[DASHBOARD] Error loading dashboard:", err);
@@ -183,29 +88,29 @@ export default function AdminDashboard() {
     loadDashboardData();
   }, [router]);
 
-  const getRoleDisplayName = (roleId: string): string => {
+  const getRoleDisplayName = (user: any): string => {
     const roleNames: Record<string, string> = {
-      "550e8400-e29b-41d4-a716-446655440000": "Super Admin",
-      admin: "Administrator",
-      content_manager: "Content Manager",
-      data_analyst: "Data Analyst",
-      consumer: "Consumer",
-      client: "Client",
+      USER: "User",
+      FARMER: "Farmer",
+      ADMIN: "Administrator",
+      SUPER_ADMIN: "Super Admin",
+      CONTENT_MANAGER: "Content Manager",
     };
-    return (
-      roleNames[roleId] || roleId.charAt(0).toUpperCase() + roleId.slice(1)
-    );
+    return roleNames[user.role || user.role_id] || "User";
   };
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+      <div className="min-h-screen bg-gradient-to-br from-gray-50 via-blue-50 to-indigo-50 flex items-center justify-center">
         <div className="text-center">
-          <Loader2 className="h-8 w-8 animate-spin text-blue-600 mx-auto mb-4" />
-          <h2 className="text-lg font-semibold text-gray-900 mb-2">
+          <div className="relative">
+            <Loader2 className="h-16 w-16 animate-spin text-blue-600 mx-auto" />
+            <div className="absolute inset-0 blur-xl bg-blue-400 opacity-20 animate-pulse" />
+          </div>
+          <h2 className="text-2xl font-bold text-gray-900 mt-6 mb-2">
             Loading Dashboard...
           </h2>
-          <p className="text-gray-600">Connecting to User Service...</p>
+          <p className="text-gray-600">Fetching your latest stats...</p>
         </div>
       </div>
     );
@@ -213,16 +118,18 @@ export default function AdminDashboard() {
 
   if (error) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="text-center">
-          <AlertTriangle className="h-16 w-16 text-red-600 mx-auto mb-4" />
-          <h2 className="text-lg font-semibold text-gray-900 mb-2">
+      <div className="min-h-screen bg-gradient-to-br from-gray-50 via-blue-50 to-indigo-50 flex items-center justify-center">
+        <div className="max-w-md w-full bg-white rounded-2xl shadow-xl p-8 text-center">
+          <div className="inline-flex p-4 bg-red-100 rounded-full mb-4">
+            <AlertTriangle className="h-12 w-12 text-red-600" />
+          </div>
+          <h2 className="text-2xl font-bold text-gray-900 mb-2">
             Dashboard Error
           </h2>
-          <p className="text-gray-600 mb-4">{error}</p>
+          <p className="text-gray-600 mb-6">{error}</p>
           <button
             onClick={loadDashboardData}
-            className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700"
+            className="w-full inline-flex justify-center items-center px-6 py-3 border border-transparent text-base font-medium rounded-xl text-white bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 transform hover:scale-105 transition-all shadow-lg"
           >
             Try Again
           </button>
@@ -231,44 +138,156 @@ export default function AdminDashboard() {
     );
   }
 
-  const navigationItems = currentUser
-    ? getNavigationItems(currentUser.role_id)
-    : [];
+  const statsCards: StatsCard[] = [
+    {
+      name: "Total Users",
+      value: stats?.totalUsers || 0,
+      icon: Users,
+      change: "+12%",
+      changeType: "increase",
+      href: "/admin/users",
+      color: "from-blue-500 to-blue-600",
+    },
+    {
+      name: "Products",
+      value: stats?.totalProducts || 0,
+      icon: Package,
+      change: "+8%",
+      changeType: "increase",
+      href: "/admin/products",
+      color: "from-green-500 to-green-600",
+    },
+    {
+      name: "Outlets",
+      value: stats?.totalOutlets || 0,
+      icon: MapPin,
+      change: "+5%",
+      changeType: "increase",
+      href: "/admin/outlets",
+      color: "from-purple-500 to-purple-600",
+    },
+    {
+      name: "Content",
+      value: stats?.totalContent || 0,
+      icon: FileText,
+      change: "+15%",
+      changeType: "increase",
+      href: "/admin/content",
+      color: "from-orange-500 to-orange-600",
+    },
+    {
+      name: "Events",
+      value: stats?.totalEvents || 0,
+      icon: Calendar,
+      change: "+3%",
+      changeType: "increase",
+      href: "/admin/events",
+      color: "from-pink-500 to-pink-600",
+    },
+    {
+      name: "Farmers",
+      value: stats?.totalFarmers || 0,
+      icon: Shield,
+      change: "+10%",
+      changeType: "increase",
+      href: "/admin/users?role=FARMER",
+      color: "from-teal-500 to-teal-600",
+    },
+  ];
 
-  const canCustomize = currentUser && (currentUser.role_id === 'super_admin' || currentUser.role_id === 'admin');
+  const quickActions = [
+    {
+      name: "Users Management",
+      icon: Users,
+      href: "/admin/users",
+      description: "Manage user accounts and permissions",
+      color: "bg-blue-500",
+    },
+    {
+      name: "Content Hub",
+      icon: FileText,
+      href: "/admin/content",
+      description: "Create and manage content",
+      color: "bg-purple-500",
+    },
+    {
+      name: "Products",
+      icon: Package,
+      href: "/admin/products",
+      description: "Manage product catalog",
+      color: "bg-green-500",
+    },
+    {
+      name: "Events",
+      icon: Calendar,
+      href: "/admin/events",
+      description: "Plan and track events",
+      color: "bg-orange-500",
+    },
+    {
+      name: "Newsletters",
+      icon: Mail,
+      href: "/admin/newsletters",
+      description: "Send email campaigns",
+      color: "bg-pink-500",
+    },
+    {
+      name: "Analytics",
+      icon: BarChart3,
+      href: "/admin/analytics",
+      description: "View detailed reports",
+      color: "bg-indigo-500",
+    },
+    {
+      name: "Outlets",
+      icon: MapPin,
+      href: "/admin/outlets",
+      description: "Manage outlet locations",
+      color: "bg-teal-500",
+    },
+    {
+      name: "Settings",
+      icon: Settings,
+      href: "/admin/settings",
+      description: "Configure system settings",
+      color: "bg-gray-500",
+    },
+  ];
 
   return (
-    <div className="min-h-screen bg-gray-50 w-full">
-      {/* Header */}
-      <div className="bg-white shadow">
-        <div className="w-full px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center py-6">
+    <div className="min-h-screen bg-gradient-to-br from-gray-50 via-blue-50 to-indigo-50">
+      {/* Premium Header with Gradient */}
+      <div className="bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 shadow-2xl">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex justify-between items-center py-8">
             <div>
-              <h1 className="text-2xl font-bold text-gray-900">
+              <h1 className="text-3xl font-bold text-white flex items-center gap-3">
+                <Activity className="h-8 w-8" />
                 Admin Dashboard
               </h1>
               {currentUser && (
-                <p className="mt-1 text-sm text-gray-600">
+                <p className="mt-2 text-blue-100">
                   Welcome back,{" "}
-                  <strong>
-                    {currentUser.first_name} {currentUser.last_name}
+                  <strong className="text-white">
+                    {currentUser.firstName || currentUser.first_name || "Admin"}
                   </strong>
-                  <span className="ml-2 inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
-                    {getRoleDisplayName(currentUser.role_id)}
+                  <span className="ml-3 inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-white/20 text-white backdrop-blur-sm">
+                    {getRoleDisplayName(currentUser)}
                   </span>
                 </p>
               )}
             </div>
-            <div className="flex items-center space-x-4">
-              {canCustomize && (
-                <Link href="/admin/dashboard/customize" className="inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50">
-                  <Layout className="h-5 w-5 mr-2" />
-                  Customize Layout
-                </Link>
-              )}
+            <div className="flex items-center space-x-3">
+              <button
+                onClick={() => loadDashboardData()}
+                className="inline-flex items-center px-4 py-2 border border-white/30 text-sm font-medium rounded-lg text-white bg-white/10 hover:bg-white/20 backdrop-blur-sm transition-all"
+              >
+                <TrendingUp className="h-4 w-4 mr-2" />
+                Refresh
+              </button>
               <button
                 onClick={() => authService.logout()}
-                className="inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50"
+                className="inline-flex items-center px-4 py-2 border border-white/30 text-sm font-medium rounded-lg text-white bg-white/10 hover:bg-white/20 backdrop-blur-sm transition-all"
               >
                 Sign out
               </button>
@@ -278,115 +297,88 @@ export default function AdminDashboard() {
       </div>
 
       {/* Main Content */}
-      <div className="w-full py-6 px-4 sm:px-6 lg:px-8">
-        {/* Stats Grid */}
-        {visibleWidgets.includes('StatsGrid') && (
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-3 mb-8 w-full">
-            <div className="bg-white overflow-hidden shadow rounded-lg">
-              <div className="p-6">
-                <div className="flex items-center">
-                  <div className="flex-shrink-0">
-                    <Users className="h-6 w-6 text-gray-400" />
+      <div className="max-w-7xl mx-auto py-8 px-4 sm:px-6 lg:px-8">
+        {/* Premium Stats Grid */}
+        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 mb-8">
+          {statsCards.map((stat) => (
+            <Link
+              key={stat.name}
+              href={stat.href}
+              className="group relative bg-white rounded-2xl shadow-lg hover:shadow-2xl transition-all duration-300 overflow-hidden transform hover:-translate-y-1"
+            >
+              {/* Gradient Background */}
+              <div className={`absolute inset-0 bg-gradient-to-br ${stat.color} opacity-0 group-hover:opacity-10 transition-opacity`} />
+              
+              <div className="p-6 relative">
+                <div className="flex items-center justify-between mb-4">
+                  <div className={`p-3 rounded-xl bg-gradient-to-br ${stat.color} shadow-lg`}>
+                    <stat.icon className="h-6 w-6 text-white" />
                   </div>
-                  <div className="ml-5 w-0 flex-1">
-                    <dl>
-                      <dt className="text-sm font-medium text-gray-500 truncate">
-                        Total Users
-                      </dt>
-                      <dd className="text-lg font-medium text-gray-900">
-                        {stats.totalUsers}
-                      </dd>
-                    </dl>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div className="bg-white overflow-hidden shadow rounded-lg">
-              <div className="p-6">
-                <div className="flex items-center">
-                  <div className="flex-shrink-0">
-                    <UserCheck className="h-6 w-6 text-green-400" />
-                  </div>
-                  <div className="ml-5 w-0 flex-1">
-                    <dl>
-                      <dt className="text-sm font-medium text-gray-500 truncate">
-                        Active Users
-                      </dt>
-                      <dd className="text-lg font-medium text-gray-900">
-                        {stats.activeUsers}
-                      </dd>
-                    </dl>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div className="bg-white overflow-hidden shadow rounded-lg">
-              <div className="p-6">
-                <div className="flex items-center">
-                  <div className="flex-shrink-0">
-                    <Shield className="h-6 w-6 text-blue-400" />
-                  </div>
-                  <div className="ml-5 w-0 flex-1">
-                    <dl>
-                      <dt className="text-sm font-medium text-gray-500 truncate">
-                        Roles
-                      </dt>
-                      <dd className="text-lg font-medium text-gray-900">
-                        {Object.keys(stats.usersByRole).length}
-                      </dd>
-                    </dl>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* Role-Based Navigation */}
-        {visibleWidgets.includes('RoleBasedNavigation') && (
-          <div className="bg-white shadow rounded-lg mb-6 w-full">
-            <div className="px-4 py-5 sm:p-6">
-              <h3 className="text-lg leading-6 font-medium text-gray-900 mb-4">
-                Available Actions (based on your role)
-              </h3>
-              <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
-                {navigationItems.map((item) => (
-                  <button
-                    key={item.name}
-                    onClick={() => router.push(item.href)}
-                    className="relative group bg-white p-4 focus-within:ring-2 focus-within:ring-inset focus-within:ring-blue-500 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors"
-                  >
-                    <div>
-                      <span className="rounded-lg inline-flex p-2 bg-blue-50 text-blue-600 group-hover:bg-blue-100">
-                        <item.icon className="h-5 w-5" />
-                      </span>
+                  {stat.change && (
+                    <div className={`flex items-center text-sm font-semibold ${
+                      stat.changeType === 'increase' ? 'text-green-600' : 'text-red-600'
+                    }`}>
+                      {stat.changeType === 'increase' ? (
+                        <ArrowUpRight className="h-4 w-4 mr-1" />
+                      ) : (
+                        <ArrowDownRight className="h-4 w-4 mr-1" />
+                      )}
+                      {stat.change}
                     </div>
-                    <div className="mt-4">
-                      <h3 className="text-sm font-medium text-gray-900">
-                        <span className="absolute inset-0" aria-hidden="true" />
-                        {item.name}
-                      </h3>
-                      <p className="mt-1 text-xs text-gray-500">
-                        Access {item.name.toLowerCase()}
-                      </p>
-                    </div>
-                  </button>
-                ))}
+                  )}
+                </div>
+                <div>
+                  <p className="text-sm font-medium text-gray-600 mb-1">
+                    {stat.name}
+                  </p>
+                  <p className="text-3xl font-bold text-gray-900">
+                    {stat.value.toLocaleString()}
+                  </p>
+                </div>
               </div>
-            </div>
-          </div>
-        )}
+            </Link>
+          ))}
+        </div>
 
-        {/* Enhanced Analytics and Resource Management */}
-        {visibleWidgets.includes('AnalyticsSection') && <AnalyticsSection />}
-        {visibleWidgets.includes('ResourceManagement') && <ResourceManagement />}
-        {visibleWidgets.includes('AllResourcesSection') && (
-          <AllResourcesSection
-            onNavigate={(section) => router.push(`/admin/${section}`)}
-          />
-        )}
+        {/* Quick Actions Grid */}
+        <div className="bg-white rounded-2xl shadow-xl p-6 mb-8">
+          <div className="flex items-center justify-between mb-6">
+            <h2 className="text-2xl font-bold text-gray-900">Quick Actions</h2>
+            <p className="text-sm text-gray-500">Access key features quickly</p>
+          </div>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {quickActions.map((action) => (
+              <Link
+                key={action.name}
+                href={action.href}
+                className="group relative bg-gradient-to-br from-gray-50 to-gray-100 p-4 rounded-xl hover:from-white hover:to-gray-50 border border-gray-200 hover:border-blue-300 transition-all duration-300 hover:shadow-lg"
+              >
+                <div className="flex items-start space-x-3">
+                  <div className={`flex-shrink-0 p-2 rounded-lg ${action.color} shadow-md group-hover:scale-110 transition-transform`}>
+                    <action.icon className="h-5 w-5 text-white" />
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <h3 className="text-sm font-semibold text-gray-900 group-hover:text-blue-600 transition-colors">
+                      {action.name}
+                    </h3>
+                    <p className="mt-1 text-xs text-gray-500">
+                      {action.description}
+                    </p>
+                  </div>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </div>
+
+        {/* Recent Activity Placeholder */}
+        <div className="bg-white rounded-2xl shadow-xl p-6">
+          <h2 className="text-2xl font-bold text-gray-900 mb-4">Recent Activity</h2>
+          <div className="text-center py-12">
+            <Activity className="h-12 w-12 text-gray-400 mx-auto mb-4" />
+            <p className="text-gray-500">Activity tracking coming soon...</p>
+          </div>
+        </div>
       </div>
     </div>
   );
