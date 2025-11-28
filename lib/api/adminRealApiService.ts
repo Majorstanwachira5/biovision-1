@@ -4,15 +4,10 @@
 import { mediaService, MediaUploadResponse } from './mediaService';
 
 const API_URLS = {
-  USER: process.env.NEXT_PUBLIC_USER_SERVICE_URL || 'http://139.59.165.92:3010/api/userservice/v1',
-  MAIN: process.env.NEXT_PUBLIC_MAIN_API_URL || 'http://139.59.165.92:5017',
-  MEDIA: process.env.NEXT_PUBLIC_MEDIA_SERVICE_URL || 'http://139.59.165.92:5015',
-  PRODUCT_OUTLET: process.env.NEXT_PUBLIC_PRODUCT_OUTLET_API_URL || 'http://139.59.165.92:5011',
+  API: process.env.NEXT_PUBLIC_API_URL || 'http://139.59.165.92:5000/api',
 };
 
-const API_KEY = process.env.NEXT_PUBLIC_USER_SERVICE_API_KEY || 'eNEnlNl9PlKguULXqmPINPdISCYMezBfOpHqmrvecUXbJF8pjTKHpA7GyCdJs5ZXWfKi8IuYlFy2aSzN3VngoQ==';
-
-const AUTH_API_KEY = process.env.NEXT_PUBLIC_AUTH_SERVICE_API_KEY || 'GoIKIens0dvNZeO4BytW1yjBiX9Z9K5e4Jag8SYqtA9uTVrr4YR/U7o/+IlsttifMbqfeZcdqvKWmPaksdxwPQ==';
+const API_KEY = process.env.NEXT_PUBLIC_API_KEY || 'your_api_key_here';
 
 // Helper function for authenticated requests
 async function authenticatedRequest(url: string, options: RequestInit = {}) {
@@ -47,25 +42,6 @@ async function authenticatedRequest(url: string, options: RequestInit = {}) {
   return response.json();
 }
 
-// Helper function for authentication requests
-async function authRequest(url: string, options: RequestInit = {}) {
-  const headers: HeadersInit = {
-    'Content-Type': 'application/json',
-    'X-API-Key': AUTH_API_KEY,
-    ...options.headers,
-  };
-
-  const response = await fetch(url, {
-    ...options,
-    headers,
-  });
-
-  if (!response.ok) {
-    const errorText = await response.text();
-    throw new Error(`HTTP ${response.status}: ${errorText}`);
-  }
-  return response.json();
-}
 // Content Management API
 export const contentManagementApi = {
   async getAll(params?: { page?: number; limit?: number; category?: string; published?: boolean }) {
@@ -75,11 +51,11 @@ export const contentManagementApi = {
     if (params?.category) queryParams.append('category', params.category);
     if (params?.published !== undefined) queryParams.append('published', params.published.toString());
 
-    return authenticatedRequest(`${API_URLS.MAIN}/api/content?${queryParams}`);
+    return authenticatedRequest(`${API_URLS.API}/content?${queryParams}`);
   },
 
   async getById(id: string) {
-    return authenticatedRequest(`${API_URLS.MAIN}/api/content/${id}`);
+    return authenticatedRequest(`${API_URLS.API}/content/${id}`);
   },
 
   async create(content: any) {
@@ -95,27 +71,27 @@ export const contentManagementApi = {
     };
     
     console.log('[CONTENT-API] Creating content with payload:', payload);
-    return authenticatedRequest(`${API_URLS.MAIN}/api/v1/content`, {
+    return authenticatedRequest(`${API_URLS.API}/content`, {
       method: 'POST',
       body: JSON.stringify(payload),
     });
   },
 
   async update(id: string, content: any) {
-    return authenticatedRequest(`${API_URLS.MAIN}/api/content/${id}`, {
-      method: 'PUT',
+    return authenticatedRequest(`${API_URLS.API}/content/${id}`, {
+      method: 'PATCH',
       body: JSON.stringify(content),
     });
   },
 
   async delete(id: string) {
-    return authenticatedRequest(`${API_URLS.MAIN}/api/content/${id}`, {
+    return authenticatedRequest(`${API_URLS.API}/content/${id}`, {
       method: 'DELETE',
     });
   },
 
   async getCategories() {
-    return authenticatedRequest(`${API_URLS.MAIN}/api/content/categories`);
+    return authenticatedRequest(`${API_URLS.API}/content/categories`);
   },
 
   // Media integration for content
@@ -141,35 +117,35 @@ export const shopApi = {
     if (params?.category) queryParams.append('category', params.category);
     if (params?.search) queryParams.append('search', params.search);
 
-    return authenticatedRequest(`${API_URLS.PRODUCT_OUTLET}/api/products?${queryParams}`);
+    return authenticatedRequest(`${API_URLS.API}/products?${queryParams}`);
   },
 
   async getById(id: string) {
-    return authenticatedRequest(`${API_URLS.PRODUCT_OUTLET}/api/products/${id}`);
+    return authenticatedRequest(`${API_URLS.API}/products/${id}`);
   },
 
   async create(product: any) {
-    return authenticatedRequest(`${API_URLS.PRODUCT_OUTLET}/api/products`, {
+    return authenticatedRequest(`${API_URLS.API}/products`, {
       method: 'POST',
       body: JSON.stringify(product),
     });
   },
 
   async update(id: string, product: any) {
-    return authenticatedRequest(`${API_URLS.PRODUCT_OUTLET}/api/products/${id}`, {
-      method: 'PUT',
+    return authenticatedRequest(`${API_URLS.API}/products/${id}`, {
+      method: 'PATCH',
       body: JSON.stringify(product),
     });
   },
 
   async delete(id: string) {
-    return authenticatedRequest(`${API_URLS.PRODUCT_OUTLET}/api/products/${id}`, {
+    return authenticatedRequest(`${API_URLS.API}/products/${id}`, {
       method: 'DELETE',
     });
   },
 
   async getCategories() {
-    return authenticatedRequest(`${API_URLS.PRODUCT_OUTLET}/api/products/categories`);
+    return authenticatedRequest(`${API_URLS.API}/products/categories`);
   },
 
   async getOrders(params?: { page?: number; limit?: number; status?: string }) {
@@ -178,7 +154,7 @@ export const shopApi = {
     if (params?.limit) queryParams.append('limit', params.limit.toString());
     if (params?.status) queryParams.append('status', params.status);
 
-    return authenticatedRequest(`${API_URLS.PRODUCT_OUTLET}/api/orders?${queryParams}`);
+    return authenticatedRequest(`${API_URLS.API}/orders?${queryParams}`);
   },
 
   // Media integration for products
@@ -200,35 +176,35 @@ export const eventApi = {
     if (params?.category) queryParams.append('category', params.category);
     if (params?.featured !== undefined) queryParams.append('featured', params.featured.toString());
 
-    return authenticatedRequest(`${API_URLS.MAIN}/api/events?${queryParams}`);
+    return authenticatedRequest(`${API_URLS.API}/events?${queryParams}`);
   },
 
   async getById(id: string) {
-    return authenticatedRequest(`${API_URLS.MAIN}/api/events/${id}`);
+    return authenticatedRequest(`${API_URLS.API}/events/${id}`);
   },
 
   async create(event: any) {
-    return authenticatedRequest(`${API_URLS.MAIN}/api/events`, {
+    return authenticatedRequest(`${API_URLS.API}/events`, {
       method: 'POST',
       body: JSON.stringify(event),
     });
   },
 
   async update(id: string, event: any) {
-    return authenticatedRequest(`${API_URLS.MAIN}/api/events/${id}`, {
-      method: 'PUT',
+    return authenticatedRequest(`${API_URLS.API}/events/${id}`, {
+      method: 'PATCH',
       body: JSON.stringify(event),
     });
   },
 
   async delete(id: string) {
-    return authenticatedRequest(`${API_URLS.MAIN}/api/events/${id}`, {
+    return authenticatedRequest(`${API_URLS.API}/events/${id}`, {
       method: 'DELETE',
     });
   },
 
   async getRegistrations(eventId: string) {
-    return authenticatedRequest(`${API_URLS.MAIN}/api/events/${eventId}/registrations`);
+    return authenticatedRequest(`${API_URLS.API}/events/${eventId}/registrations`);
   },
 
   // Media integration for events
@@ -253,22 +229,22 @@ export const newsletterApi = {
     if (params?.limit) queryParams.append('limit', params.limit.toString());
     if (params?.status) queryParams.append('status', params.status);
 
-    return authenticatedRequest(`${API_URLS.MAIN}/api/newsletters?${queryParams}`);
+    return authenticatedRequest(`${API_URLS.API}/newsletters?${queryParams}`);
   },
 
   async getById(id: string) {
-    return authenticatedRequest(`${API_URLS.MAIN}/api/newsletters/${id}`);
+    return authenticatedRequest(`${API_URLS.API}/newsletters/${id}`);
   },
 
   async create(newsletter: any) {
-    return authenticatedRequest(`${API_URLS.MAIN}/api/newsletters`, {
+    return authenticatedRequest(`${API_URLS.API}/newsletters`, {
       method: 'POST',
       body: JSON.stringify(newsletter),
     });
   },
 
   async send(id: string) {
-    return authenticatedRequest(`${API_URLS.MAIN}/api/newsletters/${id}/send`, {
+    return authenticatedRequest(`${API_URLS.API}/newsletters/${id}/send`, {
       method: 'POST',
     });
   },
@@ -278,11 +254,11 @@ export const newsletterApi = {
     if (params?.page) queryParams.append('page', params.page.toString());
     if (params?.limit) queryParams.append('limit', params.limit.toString());
 
-    return authenticatedRequest(`${API_URLS.MAIN}/api/subscribers?${queryParams}`);
+    return authenticatedRequest(`${API_URLS.API}/subscribers?${queryParams}`);
   },
 
   async getAnalytics(id: string) {
-    return authenticatedRequest(`${API_URLS.MAIN}/api/newsletters/${id}/analytics`);
+    return authenticatedRequest(`${API_URLS.API}/newsletters/${id}/analytics`);
   },
 
   // Media integration for newsletters
@@ -303,29 +279,29 @@ export const surveyApi = {
     if (params?.limit) queryParams.append('limit', params.limit.toString());
     if (params?.status) queryParams.append('status', params.status);
 
-    return authenticatedRequest(`${API_URLS.MAIN}/api/surveys?${queryParams}`);
+    return authenticatedRequest(`${API_URLS.API}/surveys?${queryParams}`);
   },
 
   async getById(id: string) {
-    return authenticatedRequest(`${API_URLS.MAIN}/api/surveys/${id}`);
+    return authenticatedRequest(`${API_URLS.API}/surveys/${id}`);
   },
 
   async create(survey: any) {
-    return authenticatedRequest(`${API_URLS.MAIN}/api/surveys`, {
+    return authenticatedRequest(`${API_URLS.API}/surveys`, {
       method: 'POST',
       body: JSON.stringify(survey),
     });
   },
 
   async update(id: string, survey: any) {
-    return authenticatedRequest(`${API_URLS.MAIN}/api/surveys/${id}`, {
-      method: 'PUT',
+    return authenticatedRequest(`${API_URLS.API}/surveys/${id}`, {
+      method: 'PATCH',
       body: JSON.stringify(survey),
     });
   },
 
   async delete(id: string) {
-    return authenticatedRequest(`${API_URLS.MAIN}/api/surveys/${id}`, {
+    return authenticatedRequest(`${API_URLS.API}/surveys/${id}`, {
       method: 'DELETE',
     });
   },
@@ -335,11 +311,11 @@ export const surveyApi = {
     if (params?.page) queryParams.append('page', params.page.toString());
     if (params?.limit) queryParams.append('limit', params.limit.toString());
 
-    return authenticatedRequest(`${API_URLS.MAIN}/api/surveys/${id}/responses?${queryParams}`);
+    return authenticatedRequest(`${API_URLS.API}/surveys/${id}/responses?${queryParams}`);
   },
 
   async getAnalytics(id: string) {
-    return authenticatedRequest(`${API_URLS.MAIN}/api/surveys/${id}/analytics`);
+    return authenticatedRequest(`${API_URLS.API}/surveys/${id}/analytics`);
   },
 };
 
@@ -352,29 +328,29 @@ export const outletApi = {
     if (params?.region) queryParams.append('region', params.region);
     if (params?.status) queryParams.append('status', params.status);
 
-    return authenticatedRequest(`${API_URLS.PRODUCT_OUTLET}/api/outlets?${queryParams}`);
+    return authenticatedRequest(`${API_URLS.API}/outlets?${queryParams}`);
   },
 
   async getById(id: string) {
-    return authenticatedRequest(`${API_URLS.PRODUCT_OUTLET}/api/outlets/${id}`);
+    return authenticatedRequest(`${API_URLS.API}/outlets/${id}`);
   },
 
   async create(outlet: any) {
-    return authenticatedRequest(`${API_URLS.PRODUCT_OUTLET}/api/outlets`, {
+    return authenticatedRequest(`${API_URLS.API}/outlets`, {
       method: 'POST',
       body: JSON.stringify(outlet),
     });
   },
 
   async update(id: string, outlet: any) {
-    return authenticatedRequest(`${API_URLS.PRODUCT_OUTLET}/api/outlets/${id}`, {
-      method: 'PUT',
+    return authenticatedRequest(`${API_URLS.API}/outlets/${id}`, {
+      method: 'PATCH',
       body: JSON.stringify(outlet),
     });
   },
 
   async delete(id: string) {
-    return authenticatedRequest(`${API_URLS.PRODUCT_OUTLET}/api/outlets/${id}`, {
+    return authenticatedRequest(`${API_URLS.API}/outlets/${id}`, {
       method: 'DELETE',
     });
   },
@@ -382,7 +358,7 @@ export const outletApi = {
   async getPerformance(id: string, period?: string) {
     const queryParams = new URLSearchParams();
     if (period) queryParams.append('period', period);
-    return authenticatedRequest(`${API_URLS.PRODUCT_OUTLET}/api/outlets/${id}/performance?${queryParams}`);
+    return authenticatedRequest(`${API_URLS.API}/outlets/${id}/performance?${queryParams}`);
   },
 
   // Media integration for outlets
@@ -398,18 +374,18 @@ export const outletApi = {
 // Settings Management API
 export const settingsApi = {
   async getAll() {
-    return authenticatedRequest(`${API_URLS.MAIN}/api/settings`);
+    return authenticatedRequest(`${API_URLS.API}/settings`);
   },
 
   async update(settings: any) {
-    return authenticatedRequest(`${API_URLS.MAIN}/api/settings`, {
+    return authenticatedRequest(`${API_URLS.API}/settings`, {
       method: 'PUT',
       body: JSON.stringify(settings),
     });
   },
 
   async getSystemStatus() {
-    return authenticatedRequest(`${API_URLS.MAIN}/api/system/status`);
+    return authenticatedRequest(`${API_URLS.API}/system/status`);
   },
 };
 
@@ -420,17 +396,17 @@ export const userApi = {
     if (params?.page) queryParams.append('page', params.page.toString());
     if (params?.limit) queryParams.append('limit', params.limit.toString());
     if (params?.role) queryParams.append('role', params.role);
-    return authenticatedRequest(`${API_URLS.USER}/users?${queryParams}`);
+    return authenticatedRequest(`${API_URLS.API}/users?${queryParams}`);
   },
   async getById(id: string) {
-    return authenticatedRequest(`${API_URLS.USER}/users/${id}`);
+    return authenticatedRequest(`${API_URLS.API}/users/${id}`);
   },
 };
 
 // Auth API
 export const authApi = {
   async login(credentials: any) {
-    return authRequest(`${API_URLS.MAIN}/api/auth/login`, {
+    return authenticatedRequest(`${API_URLS.API}/auth/login`, {
       method: 'POST',
       body: JSON.stringify(credentials),
     });

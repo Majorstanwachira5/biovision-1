@@ -1,3 +1,5 @@
+import { biovisionApi } from '../api-config';
+
 interface Comment {
   id: string;
   contentId: string;
@@ -17,35 +19,12 @@ interface CommentsResponse {
 }
 
 class CommentsService {
-  private baseUrl = 'http://139.59.165.92:5017';
-
   async getContentComments(contentId: string): Promise<Comment[]> {
     try {
-      const response = await fetch(`${this.baseUrl}/api/v1/content/${contentId}/comments`, {
-        method: 'GET',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-      });
-
-      if (!response.ok) {
-        // Handle 401 and other errors gracefully
-        if (response.status === 401) {
-          console.warn('Comments API: Authentication required');
-          return [];
-        }
-        if (response.status === 404) {
-          console.warn('Comments API: Content not found');
-          return [];
-        }
-        console.warn(`Comments API error: ${response.status}`);
-        return [];
-      }
-
-      const result: CommentsResponse = await response.json();
+      const response = await biovisionApi.getContentComments(contentId);
       
-      if (result.success) {
-        return result.data;
+      if (response.success) {
+        return response.data;
       } else {
         console.warn('Comments API: Request unsuccessful');
         return [];
@@ -63,21 +42,14 @@ class CommentsService {
     parentId?: string;
   }): Promise<Comment | null> {
     try {
-      const response = await fetch(`${this.baseUrl}/api/v1/content/${contentId}/comments`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(commentData),
-      });
+      const response = await biovisionApi.createComment(contentId, commentData);
 
-      if (!response.ok) {
-        console.warn(`Comments API error: ${response.status}`);
+      if (response.success) {
+        return response.data;
+      } else {
+        console.warn(`Comments API error: ${response.message}`);
         return null;
       }
-
-      const result = await response.json();
-      return result.data;
     } catch (error) {
       console.warn('Comments service unavailable:', error);
       return null;
@@ -86,19 +58,13 @@ class CommentsService {
 
   async updateCommentStatus(commentId: string, status: 'approved' | 'pending' | 'rejected'): Promise<boolean> {
     try {
-      const response = await fetch(`${this.baseUrl}/api/v1/comments/${commentId}/status`, {
-        method: 'PATCH',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ status }),
-      });
-
-      if (!response.ok) {
-        console.warn(`Comments API error: ${response.status}`);
+      const response = await biovisionApi.updateCommentStatus(commentId, status);
+      
+      if (!response.success) {
+        console.warn(`Comments API error: ${response.message}`);
       }
       
-      return response.ok;
+      return response.success;
     } catch (error) {
       console.warn('Comments service unavailable:', error);
       return false;

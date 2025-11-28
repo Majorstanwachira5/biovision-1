@@ -5,74 +5,91 @@ import {
   hasAnyPermission,
 } from "./real-permissions";
 
-// Multi-service API configuration
+// Unified API configuration
 export const API_CONFIG = {
-  // User Service (port 3010) - for user management only
-  USER_SERVICE: {
-    BASE_URL: "http://139.59.165.92:3010/api/userservice/v1",
-    API_KEY:
-      "GoIKIens0dvNZeO4BytW1yjBiX9Z9K5e4Jag8SYqtA9uTVrr4YR/U7o/+IlsttifMbqfeZcdqvKWmPaksdxwPQ==",
+  API_SERVICE: {
+    BASE_URL: "http://139.59.165.92:5000/api",
+    API_KEY: "your_api_key_here", // Add API key if required by the new API
   },
 
-  // BioVision API (port 5017) - for everything else
-  BIOVISION: {
-    BASE_URL: "http://139.59.165.92:5017",
-    API_KEY:
-      "GoIKIens0dvNZeO4BytW1yjBiX9Z9K5e4Jag8SYqtA9uTVrr4YR/U7o/+IlsttifMbqfeZcdqvKWmPaksdxwPQ==",
-  },
-
-  // Media Service (port 5015) - for image/video uploads and media management
-  MEDIA_SERVICE: {
-    BASE_URL: "http://139.59.165.92:5015/api/v1",
-    // Media service doesn't require API key
-    API_KEY: "",
-  },
-
-  // Audit Service (port 5001) - for audit trail and logging
-  AUDIT_SERVICE: {
-    BASE_URL: "http://139.59.165.92:5001/api/auditservice/v1",
-    API_KEY: "",
-  },
-
-  // API Endpoints mapped to correct services
+  // API Endpoints mapped to the new unified service
   ENDPOINTS: {
-    // User Service endpoints (port 3010)
-    AUTH_SIGNIN: "/auth/signin",
+    // Auth
+    AUTH_LOGIN: "/auth/login",
+    AUTH_REGISTER: "/auth/register",
+    AUTH_VERIFY_OTP: "/auth/verify-otp",
+    AUTH_GOOGLE: "/auth/google",
+    AUTH_GOOGLE_CALLBACK: "/auth/google/callback",
+    AUTH_FACEBOOK: "/auth/facebook",
+    AUTH_FACEBOOK_CALLBACK: "/auth/facebook/callback",
+
+    // Users
     USERS: "/users",
-    ADMIN_USERS: "/admin",
-    ADMIN_ROLES: "/admin/roles",
-    ADMIN_PERMISSIONS: "/admin/permissions",
-    ADMIN_AUDIT: "/admin/audit-logs",
-    ADMIN_SYSTEM: "/admin/system",
 
-    // BioVision API endpoints (port 5017) - using correct /api/v1/ prefix
-    PRODUCTS: "/api/v1/products",
-    PRODUCT_CATEGORIES: "/api/v1/product-categories",
-    EVENTS: "/api/v1/events",
-    EVENT_CATEGORIES: "/api/v1/event-categories",
-    CONTENT: "/api/v1/content",
-    CONTENT_COMMENTS: "/api/v1/content", // GET /api/v1/content/{contentId}/comments
-    OUTLETS: "/api/v1/map/outlets",
-    OUTLET_PRODUCT_AVAILABILITY: "/api/v1/map/outlet-product-availability",
-    NEWSLETTERS: "/api/v1/newsletters",
-    NEWSLETTERS_SUBSCRIBERS: "/api/v1/newsletter",
-    NEWSLETTER_LOGS: "/api/v1/newsletters",
-    SURVEYS: "/api/v1/surveys",
-    ACTIVITIES: "/api/v1/activities",
-    ANALYTICS: "/api/v1/analytics",
-    REPORTS: "/api/v1/reports",
-    DASHBOARD_STATS: "/api/v1/dashboard/stats",
+    // Products
+    PRODUCTS: "/products",
 
-    // Media Service endpoints (port 5015)
+    // Outlets
+    OUTLETS: "/outlets",
+    OUTLETS_NEARBY: "/outlets/nearby",
+
+    // Notifications
+    NOTIFICATIONS_SEND_EMAIL: "/notifications/send-email",
+
+    // Content
+    CONTENT: "/content",
+    CONTENT_COMMENTS: "/content", // /content/{contentId}/comments
+
+    // Events
+    EVENTS: "/events",
+
+    // Newsletters
+    NEWSLETTERS: "/newsletters",
+    NEWSLETTERS_SUBSCRIBE: "/newsletters/subscribe",
+    NEWSLETTERS_UNSUBSCRIBE: "/newsletters/unsubscribe",
+
+    // Surveys
+    SURVEYS: "/surveys",
+    SURVEYS_QUESTIONS: "/surveys", // /surveys/{id}/questions
+    SURVEYS_RESPONSES: "/surveys", // /surveys/{id}/responses
+    SURVEYS_RESULTS: "/surveys", // /surveys/{id}/results
+
+    // Search
+    SEARCH: "/search",
+    SEARCH_INIT: "/search/init",
+    SEARCH_REINDEX: "/search/reindex",
+
+    // Comments
+    COMMENTS_STATUS: "/comments", // /comments/{id}/status
+
+    // Media
+    MEDIA: "/media",
     MEDIA_UPLOAD: "/media/upload",
-    MEDIA_LIST: "/media",
-    MEDIA_DELETE: "/media", // DELETE /media/:id
-    MEDIA_GET: "/media", // GET /media/:id
 
-    // Audit Service endpoints (port 5001)
-    AUDIT_LOGS: "/audits",
-    AUDIT_LOGS_BY_USER: "/audits/user",
-    AUDIT_LOG_BY_ID: "/audits",
+    // Audit
+    AUDIT_LOGS: "/admin/audit-logs",
+
+    // Outlet Product Availability
+    OUTLET_PRODUCT_AVAILABILITY: "/outlet-product-availability",
+
+    // Settings
+    SETTINGS: "/api/settings",
+    BLOCKED_USERS: "/api/blocked-users",
+
+    // App
+    HEALTH_CHECK: "/",
+
+    // Stats
+    STATS: "/stats",
+
+    // Roles
+    ROLES: "/roles",
+    ROLES_PERMISSIONS: "/roles", // /roles/{id}/permissions
+
+    // Submissions
+    SUBMISSIONS: "/submissions",
+    SUBMISSIONS_MY: "/submissions/my",
+    SUBMISSIONS_STATUS: "/submissions", // /submissions/{id}/status
   },
 } as const;
 
@@ -158,16 +175,15 @@ export const authService = {
       console.log("[AUTH] Attempting login...");
 
       const response = await fetch(
-        `${API_CONFIG.USER_SERVICE.BASE_URL}${API_CONFIG.ENDPOINTS.AUTH_SIGNIN}`,
+        `${API_CONFIG.API_SERVICE.BASE_URL}${API_CONFIG.ENDPOINTS.AUTH_LOGIN}`,
         {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
-            "x-api-key": API_CONFIG.USER_SERVICE.API_KEY,
+            "x-api-key": API_CONFIG.API_SERVICE.API_KEY,
             Accept: "application/json",
           },
           body: JSON.stringify({
-            login_type: "email",
             email,
             password,
           }),
@@ -281,12 +297,12 @@ export const authService = {
   ): Promise<{ success: boolean; data?: any; error?: string }> {
     try {
       const response = await fetch(
-        `${API_CONFIG.USER_SERVICE.BASE_URL}/auth/signup`,
+        `${API_CONFIG.API_SERVICE.BASE_URL}${API_CONFIG.ENDPOINTS.AUTH_REGISTER}`,
         {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
-            "x-api-key": API_CONFIG.USER_SERVICE.API_KEY,
+            "x-api-key": API_CONFIG.API_SERVICE.API_KEY,
           },
           body: JSON.stringify(userData),
         }
@@ -390,27 +406,20 @@ export const authService = {
   },
 };
 
-// Get headers for specific service
-function getServiceHeaders(
-  service: "USER_SERVICE" | "BIOVISION" | "MEDIA_SERVICE" | "AUDIT_SERVICE"
-): Record<string, string> {
-  const config = API_CONFIG[service];
+// Get headers for the API service
+function getApiHeaders(isFormData: boolean = false): Record<string, string> {
   const headers: Record<string, string> = {};
 
-  // Add API key only if service requires it (Media Service doesn't)
-  if (config.API_KEY) {
-    headers["x-api-key"] = config.API_KEY;
+  if (API_CONFIG.API_SERVICE.API_KEY) {
+    headers["x-api-key"] = API_CONFIG.API_SERVICE.API_KEY;
   }
 
-  // Add standard headers for non-FormData requests
-  // Note: For FormData uploads, these headers should NOT be set
-  if (service !== "MEDIA_SERVICE") {
+  if (!isFormData) {
     headers["Content-Type"] = "application/json";
     headers["Accept"] = "application/json";
   }
 
-  // Add user access token for User Service (which requires authentication)
-  if (typeof window !== "undefined" && service === "USER_SERVICE") {
+  if (typeof window !== "undefined") {
     const userToken = authService.getToken();
     if (userToken) {
       headers["Authorization"] = `Bearer ${userToken}`;
@@ -419,6 +428,7 @@ function getServiceHeaders(
 
   return headers;
 }
+
 
 // Permission checking helper
 function checkPermission(permission: string): void {
@@ -429,21 +439,27 @@ function checkPermission(permission: string): void {
   }
 }
 
-// Make request to User Service
-async function userServiceRequest<T>(
+// Unified API request function
+async function apiRequest<T>(
   endpoint: string,
-  options: RequestInit = {}
+  options: RequestInit = {},
+  isFormData: boolean = false
 ): Promise<{ data: T; success: boolean; message?: string }> {
   try {
-    const url = `${API_CONFIG.USER_SERVICE.BASE_URL}${endpoint}`;
-    console.log(`[USER-SERVICE] ${options.method || "GET"} ${url}`);
+    const url = `${API_CONFIG.API_SERVICE.BASE_URL}${endpoint}`;
+    console.log(`[API] ${options.method || "GET"} ${url}`);
 
-    // Log headers for debugging
     const headers = {
-      ...getServiceHeaders("USER_SERVICE"),
+      ...getApiHeaders(isFormData),
       ...options.headers,
     };
-    console.log("[USER-SERVICE] Request headers:", {
+    
+    // For FormData, remove Content-Type to let the browser set it with the boundary
+    if (isFormData && (headers as any)['Content-Type']) {
+        delete (headers as any)['Content-Type'];
+    }
+
+    console.log("[API] Request headers:", {
       "x-api-key": (headers as Record<string, string>)["x-api-key"]
         ? "present"
         : "missing",
@@ -458,84 +474,10 @@ async function userServiceRequest<T>(
       headers,
       mode: "cors",
       credentials: "omit",
-      signal: AbortSignal.timeout(30000),
+      signal: AbortSignal.timeout(isFormData ? 120000 : 30000), // Longer timeout for uploads
     });
 
-    console.log(`[USER-SERVICE] Response status: ${response.status}`);
-
-    if (!response.ok) {
-      const errorText = await response.text();
-      console.error(`[USER-SERVICE] Error response:`, errorText);
-      throw new Error(
-        `User Service request failed: ${response.status} ${response.statusText}`
-      );
-    }
-
-    const result = await response.json();
-    console.log("[USER-SERVICE] Raw response structure:", {
-      hasUsers: "users" in result,
-      hasData: "data" in result,
-      userCount: result.users ? result.users.length : "no users",
-      keys: Object.keys(result),
-    });
-
-    // Handle User Service response structure
-    // Users endpoint returns {users: [...], stats: {...}, meta: {...}}
-    let data;
-    if (result.users) {
-      data = result.users; // For /users endpoint
-      console.log(
-        `[USER-SERVICE] Extracted ${data.length} users from result.users`
-      );
-    } else if (result.data) {
-      data = result.data; // For other endpoints that use data property
-      console.log(`[USER-SERVICE] Extracted data from result.data`);
-    } else {
-      data = result; // Fallback for other response structures
-      console.log(`[USER-SERVICE] Using raw result as data`);
-    }
-
-    return {
-      data: data as T,
-      success: true,
-      message: result.message,
-    };
-  } catch (error) {
-    console.error(`[USER-SERVICE] Error [${endpoint}]:`, error);
-    throw error;
-  }
-}
-
-// Make request to BioVision API
-async function biovisionRequest<T>(
-  endpoint: string,
-  options: RequestInit = {}
-): Promise<{ data: T; success: boolean; message?: string }> {
-  try {
-    const url = `${API_CONFIG.BIOVISION.BASE_URL}${endpoint}`;
-    console.log(`[BIOVISION-API] ${options.method || "GET"} ${url}`);
-
-    // Get base headers
-    const baseHeaders = getServiceHeaders("BIOVISION");
-
-    // Add authorization token for all BioVision API requests
-    if (typeof window !== "undefined") {
-      const token = authService.getToken();
-      if (token) {
-        baseHeaders["Authorization"] = `Bearer ${token}`;
-      }
-    }
-
-    const response = await fetch(url, {
-      ...options,
-      headers: {
-        ...baseHeaders,
-        ...options.headers,
-      },
-      mode: "cors",
-      credentials: "omit",
-      signal: AbortSignal.timeout(30000),
-    });
+    console.log(`[API] Response status: ${response.status}`);
 
     if (!response.ok) {
       let errorDetails;
@@ -550,7 +492,7 @@ async function biovisionRequest<T>(
         errorDetails = { message: "Failed to read error response" };
       }
 
-      console.error(`[BIOVISION-API] Error response:`, {
+      console.error(`[API] Error response:`, {
         status: response.status,
         statusText: response.statusText,
         url: url,
@@ -562,262 +504,71 @@ async function biovisionRequest<T>(
         errorDetails?.message ||
         errorDetails?.error ||
         `${response.status} ${response.statusText}`;
-      throw new Error(`BioVision API request failed: ${errorMessage}`);
+      throw new Error(`API request failed: ${errorMessage}`);
     }
 
     const result = await response.json();
+    
+    // The new API seems to return data directly or within a 'data' property
+    const data = result.data || result;
+    
     return {
-      data: result.data || result,
+      data: data as T,
       success: true,
       message: result.message,
     };
   } catch (error) {
-    console.error(`[BIOVISION-API] Error [${endpoint}]:`, error);
+    console.error(`[API] Error [${endpoint}]:`, error);
     throw error;
   }
 }
 
-// Make request to Media Service API
-async function mediaServiceRequest<T>(
-  endpoint: string,
-  options: RequestInit = {}
-): Promise<{ data: T; success: boolean; message?: string }> {
-  try {
-    const url = `${API_CONFIG.MEDIA_SERVICE.BASE_URL}${endpoint}`;
-    console.log(`[MEDIA-SERVICE] ${options.method || "GET"} ${url}`);
-
-    // For FormData uploads, don't add any headers - let browser handle it
-    let headers = {};
-    if (!(options.body instanceof FormData)) {
-      headers = {
-        ...getServiceHeaders("MEDIA_SERVICE"),
-        ...options.headers,
-      };
-    } else {
-      // For FormData, only use custom headers from options (if any)
-      // but remove Content-Type to let browser set it with boundary
-      if (options.headers) {
-        const { "Content-Type": removed, ...restHeaders } =
-          options.headers as any;
-        headers = restHeaders;
-      }
-    }
-
-    console.log(`[MEDIA-SERVICE] Request headers:`, {
-      isFormData: options.body instanceof FormData,
-      headerCount: Object.keys(headers).length,
-      headers: headers,
-    });
-
-    const response = await fetch(url, {
-      ...options,
-      headers,
-      mode: "cors",
-      credentials: "omit",
-      signal: AbortSignal.timeout(120000), // 2 minutes for large files
-    });
-
-    console.log(`[MEDIA-SERVICE] Response status: ${response.status}`);
-
-    if (!response.ok) {
-      const errorText = await response.text();
-      console.error(`[MEDIA-SERVICE] Error response:`, errorText);
-      throw new Error(
-        `Media Service request failed: ${response.status} ${response.statusText}`
-      );
-    }
-
-    const result = await response.json();
-    console.log(`[MEDIA-SERVICE] Response data:`, result);
-    return {
-      data: result.data || result,
-      success: true,
-      message: result.message,
-    };
-  } catch (error) {
-    console.error(`[MEDIA-SERVICE] Error [${endpoint}]:`, error);
-    throw error;
-  }
-}
-
-// Audit Service Request Handler
-async function auditServiceRequest<T>(
-  endpoint: string,
-  options: RequestInit = {}
-): Promise<{ data: T; success: boolean; message?: string }> {
-  try {
-    const url = `${API_CONFIG.AUDIT_SERVICE.BASE_URL}${endpoint}`;
-    console.log(
-      `[AUDIT-SERVICE] Fetching URL: ${url} with method ${
-        options.method || "GET"
-      }`
-    );
-    console.log(`[AUDIT-SERVICE] ${options.method || "GET"} ${url}`);
-
-    const headers = {
-      ...getServiceHeaders("AUDIT_SERVICE"),
-      ...options.headers,
-    };
-
-    const response = await fetch(url, {
-      ...options,
-      headers,
-      mode: "cors",
-      credentials: "omit",
-      signal: AbortSignal.timeout(30000), // 30 seconds timeout
-    });
-
-    console.log(`[AUDIT-SERVICE] Response status: ${response.status}`);
-
-    if (!response.ok) {
-      const errorText = await response.text();
-      console.error(`[AUDIT-SERVICE] Error response:`, errorText);
-      throw new Error(
-        `Audit Service request failed: ${response.status} ${response.statusText}`
-      );
-    }
-
-    const result = await response.json();
-    console.log(`[AUDIT-SERVICE] Response data:`, result);
-    return {
-      data: result.data || result,
-      success: true,
-      message: result.message,
-    };
-  } catch (error) {
-    console.error(`[AUDIT-SERVICE] Error [${endpoint}]:`, error);
-    throw error;
-  }
-}
-
-// Unified API methods using correct services
+// Unified API methods
 export const biovisionApi = {
-  // Users - Use local admin API endpoint which handles authentication server-side
-  async getUsers() {
-    console.log("[BIOVISION-API] Getting users via local admin API");
-    try {
-      // Use absolute URL for better client-side compatibility
-      const baseUrl =
-        typeof window !== "undefined"
-          ? window.location.origin
-          : "http://localhost:3000";
-      const response = await fetch(`${baseUrl}/api/admin/users`, {
-        method: "GET",
-        headers: {
-          "Content-Type": "application/json",
-          Accept: "application/json",
-        },
-      });
-
-      if (!response.ok) {
-        throw new Error(
-          `Admin API request failed: ${response.status} ${response.statusText}`
-        );
-      }
-
-      const result = await response.json();
-
-      if (!result.success) {
-        throw new Error(result.error || "Failed to fetch users");
-      }
-
-      console.log(
-        "[BIOVISION-API] Retrieved users from admin API:",
-        result.data.users.length
-      );
-      return {
-        data: result.data.users,
-        success: true,
-        message: "Users retrieved successfully",
-      };
-    } catch (error) {
-      console.error("[BIOVISION-API] Error getting users:", error);
-      throw error;
-    }
+  // Users
+  async getUsers(params?: { page?: number; limit?: number; role?: string }) {
+    checkPermission("users:read");
+    const queryParams = new URLSearchParams();
+    if (params?.page) queryParams.append("page", params.page.toString());
+    if (params?.limit) queryParams.append("limit", params.limit.toString());
+    if (params?.role) queryParams.append("role", params.role);
+    
+    const endpoint = `${API_CONFIG.ENDPOINTS.USERS}?${queryParams.toString()}`;
+    return apiRequest<any[]>(endpoint);
   },
 
   async createUser(userData: any) {
-    checkPermission("users:write");
-    return userServiceRequest<any>(API_CONFIG.ENDPOINTS.USERS, {
+    checkPermission("users:create");
+    return apiRequest<any>(API_CONFIG.ENDPOINTS.USERS, {
       method: "POST",
       body: JSON.stringify(userData),
     });
   },
 
   async updateUser(id: string, userData: any) {
-    checkPermission("users:write");
-    return userServiceRequest<any>(`${API_CONFIG.ENDPOINTS.USERS}/${id}`, {
-      method: "PUT",
+    checkPermission("users:update");
+    return apiRequest<any>(`${API_CONFIG.ENDPOINTS.USERS}/${id}`, {
+      method: "PATCH",
       body: JSON.stringify(userData),
     });
   },
 
   async deleteUser(id: string) {
     checkPermission("users:delete");
-    return userServiceRequest<any>(`${API_CONFIG.ENDPOINTS.USERS}/${id}`, {
+    return apiRequest<any>(`${API_CONFIG.ENDPOINTS.USERS}/${id}`, {
       method: "DELETE",
     });
   },
-
-  // Admin User Management - Enhanced Security
-  async createAdminUser(adminData: any) {
-    checkPermission("admin:create");
-    return userServiceRequest<any>(API_CONFIG.ENDPOINTS.ADMIN_USERS, {
-      method: "POST",
-      body: JSON.stringify(adminData),
-    });
-  },
-
-  async getAdminUsers(params?: {
-    page?: number;
-    limit?: number;
-    role?: string;
-  }) {
-    checkPermission("admin:read");
-    let endpoint = API_CONFIG.ENDPOINTS.ADMIN_USERS;
-    const queryParams = new URLSearchParams();
-
-    if (params?.page) queryParams.append("page", params.page.toString());
-    if (params?.limit) queryParams.append("limit", params.limit.toString());
-    if (params?.role) queryParams.append("role", params.role);
-
-    if (queryParams.toString()) {
-      endpoint += `?${queryParams.toString()}`;
-    }
-
-    return userServiceRequest<any[]>(endpoint);
-  },
-
-  async updateAdminUser(id: string, adminData: any) {
-    checkPermission("admin:update");
-    return userServiceRequest<any>(
-      `${API_CONFIG.ENDPOINTS.ADMIN_USERS}/${id}`,
-      {
-        method: "PUT",
-        body: JSON.stringify(adminData),
-      }
-    );
-  },
-
-  async deleteAdminUser(id: string) {
-    checkPermission("admin:delete");
-    return userServiceRequest<any>(
-      `${API_CONFIG.ENDPOINTS.ADMIN_USERS}/${id}`,
-      {
-        method: "DELETE",
-      }
-    );
-  },
-
-  // Role Management
+  
+  // Roles
   async getRoles() {
     checkPermission("roles:read");
-    return userServiceRequest<any[]>(API_CONFIG.ENDPOINTS.ADMIN_ROLES);
+    return apiRequest<any[]>(API_CONFIG.ENDPOINTS.ROLES);
   },
 
   async createRole(roleData: any) {
     checkPermission("roles:create");
-    return userServiceRequest<any>(API_CONFIG.ENDPOINTS.ADMIN_ROLES, {
+    return apiRequest<any>(API_CONFIG.ENDPOINTS.ROLES, {
       method: "POST",
       body: JSON.stringify(roleData),
     });
@@ -825,682 +576,285 @@ export const biovisionApi = {
 
   async updateRole(id: string, roleData: any) {
     checkPermission("roles:update");
-    return userServiceRequest<any>(
-      `${API_CONFIG.ENDPOINTS.ADMIN_ROLES}/${id}`,
-      {
-        method: "PUT",
-        body: JSON.stringify(roleData),
-      }
-    );
+    return apiRequest<any>(`${API_CONFIG.ENDPOINTS.ROLES}/${id}`, {
+      method: "PATCH",
+      body: JSON.stringify(roleData),
+    });
   },
 
   async deleteRole(id: string) {
     checkPermission("roles:delete");
-    return userServiceRequest<any>(
-      `${API_CONFIG.ENDPOINTS.ADMIN_ROLES}/${id}`,
-      {
-        method: "DELETE",
-      }
-    );
+    return apiRequest<any>(`${API_CONFIG.ENDPOINTS.ROLES}/${id}`, {
+      method: "DELETE",
+    });
   },
 
-  // Permission Management
-  async getPermissions() {
-    checkPermission("permissions:read");
-    return userServiceRequest<any[]>(API_CONFIG.ENDPOINTS.ADMIN_PERMISSIONS);
+  async getRolePermissions(roleId: string) {
+    checkPermission("roles:read");
+    return apiRequest<any[]>(`${API_CONFIG.ENDPOINTS.ROLES_PERMISSIONS}/${roleId}/permissions`);
   },
 
-  async assignPermissions(userId: string, permissions: string[]) {
-    checkPermission("permissions:assign");
-    return userServiceRequest<any>(
-      `${API_CONFIG.ENDPOINTS.ADMIN_PERMISSIONS}/assign`,
-      {
-        method: "POST",
-        body: JSON.stringify({ userId, permissions }),
-      }
-    );
+  async setRolePermissions(roleId: string, permissions: string[]) {
+    checkPermission("roles:update");
+    return apiRequest<any>(`${API_CONFIG.ENDPOINTS.ROLES_PERMISSIONS}/${roleId}/permissions`, {
+      method: "POST",
+      body: JSON.stringify({ permissions }),
+    });
   },
-
-  async revokePermissions(userId: string, permissions: string[]) {
-    checkPermission("permissions:revoke");
-    return userServiceRequest<any>(
-      `${API_CONFIG.ENDPOINTS.ADMIN_PERMISSIONS}/revoke`,
-      {
-        method: "POST",
-        body: JSON.stringify({ userId, permissions }),
-      }
-    );
-  },
-
-  async getAdminAuditLogs(params?: {
-    page?: number;
-    limit?: number;
-    userId?: string;
-    action?: string;
-    dateFrom?: string;
-    dateTo?: string;
-  }) {
-    checkPermission("audit:read");
-    let endpoint = API_CONFIG.ENDPOINTS.ADMIN_AUDIT;
+  
+  // Products
+  async getProducts(params?: { limit?: number; page?: number; status?: string }) {
     const queryParams = new URLSearchParams();
-
-    if (params?.page) queryParams.append("page", params.page.toString());
-    if (params?.limit) queryParams.append("limit", params.limit.toString());
-    if (params?.userId) queryParams.append("userId", params.userId);
-    if (params?.action) queryParams.append("action", params.action);
-    if (params?.dateFrom) queryParams.append("dateFrom", params.dateFrom);
-    if (params?.dateTo) queryParams.append("dateTo", params.dateTo);
-
-    if (queryParams.toString()) {
-      endpoint += `?${queryParams.toString()}`;
-    }
-
-    return userServiceRequest<any[]>(endpoint);
-  },
-
-  // System Management
-  async getSystemStats() {
-    checkPermission("system:read");
-    return userServiceRequest<any>(
-      `${API_CONFIG.ENDPOINTS.ADMIN_SYSTEM}/stats`
-    );
-  },
-
-  async getSystemHealth() {
-    checkPermission("system:read");
-    return userServiceRequest<any>(
-      `${API_CONFIG.ENDPOINTS.ADMIN_SYSTEM}/health`
-    );
-  },
-
-  async getSystemSettings() {
-    checkPermission("system:read");
-    return userServiceRequest<any>(
-      `${API_CONFIG.ENDPOINTS.ADMIN_SYSTEM}/settings`
-    );
-  },
-
-  async updateSystemSettings(settings: any) {
-    checkPermission("system:update");
-    return userServiceRequest<any>(
-      `${API_CONFIG.ENDPOINTS.ADMIN_SYSTEM}/settings`,
-      {
-        method: "PUT",
-        body: JSON.stringify(settings),
-      }
-    );
-  },
-
-  // Products - Use BioVision API (port 5017)
-  async getProducts(params?: {
-    limit?: number;
-    page?: number;
-    status?: string;
-  }) {
-    // Temporarily bypass permission check to fix loading issue
-    // checkPermission('products:read');
-    let endpoint = API_CONFIG.ENDPOINTS.PRODUCTS;
-    const queryParams = new URLSearchParams();
-
     if (params?.limit) queryParams.append("limit", params.limit.toString());
     if (params?.page) queryParams.append("page", params.page.toString());
     if (params?.status) queryParams.append("status", params.status);
-
-    if (queryParams.toString()) {
-      endpoint += `?${queryParams.toString()}`;
-    }
-
-    return biovisionRequest<any[]>(endpoint);
+    
+    const endpoint = `${API_CONFIG.ENDPOINTS.PRODUCTS}?${queryParams.toString()}`;
+    return apiRequest<any[]>(endpoint);
   },
 
   async createProduct(productData: any) {
-    // checkPermission('products:write');
-    return biovisionRequest<any>(API_CONFIG.ENDPOINTS.PRODUCTS, {
+    return apiRequest<any>(API_CONFIG.ENDPOINTS.PRODUCTS, {
       method: "POST",
       body: JSON.stringify(productData),
     });
   },
 
   async updateProduct(id: string, productData: any) {
-    return biovisionRequest<any>(`${API_CONFIG.ENDPOINTS.PRODUCTS}/${id}`, {
-      method: "PUT",
+    return apiRequest<any>(`${API_CONFIG.ENDPOINTS.PRODUCTS}/${id}`, {
+      method: "PATCH",
       body: JSON.stringify(productData),
     });
   },
 
   async deleteProduct(id: string) {
-    return biovisionRequest<any>(`${API_CONFIG.ENDPOINTS.PRODUCTS}/${id}`, {
+    return apiRequest<any>(`${API_CONFIG.ENDPOINTS.PRODUCTS}/${id}`, {
       method: "DELETE",
     });
   },
 
-  async getProductCategories() {
-    return biovisionRequest<any[]>(API_CONFIG.ENDPOINTS.PRODUCT_CATEGORIES);
-  },
-
-  async getEventCategories() {
-    return biovisionRequest<any[]>(API_CONFIG.ENDPOINTS.EVENT_CATEGORIES);
-  },
-
-  // Events - Use BioVision API (port 5017)
+  // Events
   async getEvents(params?: { limit?: number; page?: number; status?: string }) {
-    let endpoint = API_CONFIG.ENDPOINTS.EVENTS;
     const queryParams = new URLSearchParams();
-
     if (params?.limit) queryParams.append("limit", params.limit.toString());
     if (params?.page) queryParams.append("page", params.page.toString());
     if (params?.status) queryParams.append("status", params.status);
 
-    if (queryParams.toString()) {
-      endpoint += `?${queryParams.toString()}`;
-    }
-
-    return biovisionRequest<any[]>(endpoint);
+    const endpoint = `${API_CONFIG.ENDPOINTS.EVENTS}?${queryParams.toString()}`;
+    return apiRequest<any[]>(endpoint);
   },
 
   async createEvent(eventData: any) {
-    return biovisionRequest<any>(API_CONFIG.ENDPOINTS.EVENTS, {
+    return apiRequest<any>(API_CONFIG.ENDPOINTS.EVENTS, {
       method: "POST",
       body: JSON.stringify(eventData),
     });
   },
 
   async updateEvent(id: string, eventData: any) {
-    return biovisionRequest<any>(`${API_CONFIG.ENDPOINTS.EVENTS}/${id}`, {
-      method: "PUT",
+    return apiRequest<any>(`${API_CONFIG.ENDPOINTS.EVENTS}/${id}`, {
+      method: "PATCH",
       body: JSON.stringify(eventData),
     });
   },
 
   async deleteEvent(id: string) {
-    return biovisionRequest<any>(`${API_CONFIG.ENDPOINTS.EVENTS}/${id}`, {
+    return apiRequest<any>(`${API_CONFIG.ENDPOINTS.EVENTS}/${id}`, {
       method: "DELETE",
     });
   },
 
-  // Content - Use BioVision API (port 5017)
-  async getContent(params?: {
-    limit?: number;
-    page?: number;
-    status?: string;
-    type?: string;
-  }) {
-    let endpoint = API_CONFIG.ENDPOINTS.CONTENT;
+  // Content
+  async getContent(params?: { limit?: number; page?: number; status?: string; type?: string }) {
     const queryParams = new URLSearchParams();
-
     if (params?.limit) queryParams.append("limit", params.limit.toString());
     if (params?.page) queryParams.append("page", params.page.toString());
     if (params?.status) queryParams.append("status", params.status);
     if (params?.type) queryParams.append("type", params.type);
 
-    if (queryParams.toString()) {
-      endpoint += `?${queryParams.toString()}`;
-    }
-
-    return biovisionRequest<any[]>(endpoint);
+    const endpoint = `${API_CONFIG.ENDPOINTS.CONTENT}?${queryParams.toString()}`;
+    return apiRequest<any[]>(endpoint);
   },
-
-  async getContentComments(contentId: string) {
-    return biovisionRequest<any[]>(
-      `${API_CONFIG.ENDPOINTS.CONTENT_COMMENTS}/${contentId}/comments`
-    );
-  },
-
-  async getContentWithComments(
-    contentId: string,
-    params?: { page?: number; limit?: number }
-  ) {
-    const queryParams = new URLSearchParams(params as any).toString();
-    const endpoint = `${
-      API_CONFIG.ENDPOINTS.CONTENT
-    }/${contentId}/with-comments${queryParams ? `?${queryParams}` : ""}`;
-    return biovisionRequest<any>(endpoint);
-  },
-
-  async getTopPerformingContent() {
-    try {
-      // Get all content first
-      const contentResponse = await this.getContent();
-      const allContent = contentResponse.data || [];
-
-      // Get comments for each content and calculate top performing
-      const contentWithComments = await Promise.all(
-        allContent.map(async (content: any) => {
-          try {
-            const commentsResponse = await this.getContentComments(content.id);
-            const comments = commentsResponse.data || [];
-            return {
-              ...content,
-              commentCount: comments.length,
-              comments: comments,
-            };
-          } catch (error) {
-            return {
-              ...content,
-              commentCount: 0,
-              comments: [],
-            };
-          }
-        })
-      );
-
-      // Sort by comment count and return top 5
-      return contentWithComments
-        .sort((a, b) => b.commentCount - a.commentCount)
-        .slice(0, 5);
-    } catch (error) {
-      console.error(
-        "[BIOVISION-API] Error getting top performing content:",
-        error
-      );
-      return [];
-    }
-  },
-
+  
   async createContent(contentData: any) {
-    // Map the payload to API expected format
-    const payload = {
-      title: contentData.title,
-      body: contentData.body || contentData.content || contentData.richContent,
-      type: contentData.type || "article", // Default to 'article' if no type specified
-      excerpt: contentData.excerpt || contentData.story,
-      status:
-        contentData.status || (contentData.published ? "published" : "draft"),
-      // Remove fields that API doesn't accept in create requests
-      // slug, authorId, categoryIds, featuredImageUrl are not accepted
-    };
-
-    console.log("[BIOVISION-API] Creating content with payload:", payload);
-    return biovisionRequest<any>(API_CONFIG.ENDPOINTS.CONTENT, {
+    return apiRequest<any>(API_CONFIG.ENDPOINTS.CONTENT, {
       method: "POST",
-      body: JSON.stringify(payload),
+      body: JSON.stringify(contentData),
     });
   },
 
   async updateContent(id: string, contentData: any) {
-    return biovisionRequest<any>(`${API_CONFIG.ENDPOINTS.CONTENT}/${id}`, {
-      method: "PUT",
+    return apiRequest<any>(`${API_CONFIG.ENDPOINTS.CONTENT}/${id}`, {
+      method: "PATCH",
       body: JSON.stringify(contentData),
     });
   },
 
   async deleteContent(id: string) {
-    return biovisionRequest<any>(`${API_CONFIG.ENDPOINTS.CONTENT}/${id}`, {
+    return apiRequest<any>(`${API_CONFIG.ENDPOINTS.CONTENT}/${id}`, {
       method: "DELETE",
     });
   },
+  
+  // Comments
+  async getContentComments(contentId: string) {
+    return apiRequest<any[]>(`${API_CONFIG.ENDPOINTS.CONTENT_COMMENTS}/${contentId}/comments`);
+  },
 
-  // Surveys - Use BioVision API (port 5017)
-  async getSurveys(params?: {
-    limit?: number;
-    page?: number;
-    status?: string;
-  }) {
-    let endpoint = API_CONFIG.ENDPOINTS.SURVEYS;
+  async createComment(contentId: string, commentData: any) {
+      return apiRequest<any>(`${API_CONFIG.ENDPOINTS.CONTENT_COMMENTS}/${contentId}/comments`, {
+          method: 'POST',
+          body: JSON.stringify(commentData)
+      });
+  },
+  
+  async updateCommentStatus(commentId: string, status: string) {
+      return apiRequest<any>(`${API_CONFIG.ENDPOINTS.COMMENTS_STATUS}/${commentId}/status`, {
+          method: 'PATCH',
+          body: JSON.stringify({ status })
+      });
+  },
+
+  async deleteComment(commentId: string) {
+      return apiRequest<any>(`${API_CONFIG.ENDPOINTS.COMMENTS_STATUS}/${commentId}`, {
+          method: 'DELETE'
+      });
+  },
+
+  // Surveys
+  async getSurveys(params?: { limit?: number; page?: number; status?: string }) {
     const queryParams = new URLSearchParams();
-
     if (params?.limit) queryParams.append("limit", params.limit.toString());
     if (params?.page) queryParams.append("page", params.page.toString());
     if (params?.status) queryParams.append("status", params.status);
 
-    if (queryParams.toString()) {
-      endpoint += `?${queryParams.toString()}`;
-    }
-
-    return biovisionRequest<any[]>(endpoint);
+    const endpoint = `${API_CONFIG.ENDPOINTS.SURVEYS}?${queryParams.toString()}`;
+    return apiRequest<any[]>(endpoint);
   },
 
   async createSurvey(surveyData: any) {
-    return biovisionRequest<any>(API_CONFIG.ENDPOINTS.SURVEYS, {
+    return apiRequest<any>(API_CONFIG.ENDPOINTS.SURVEYS, {
       method: "POST",
       body: JSON.stringify(surveyData),
     });
   },
 
   async updateSurvey(id: string, surveyData: any) {
-    return biovisionRequest<any>(`${API_CONFIG.ENDPOINTS.SURVEYS}/${id}`, {
-      method: "PUT",
+    return apiRequest<any>(`${API_CONFIG.ENDPOINTS.SURVEYS}/${id}`, {
+      method: "PATCH",
       body: JSON.stringify(surveyData),
     });
   },
 
   async deleteSurvey(id: string) {
-    return biovisionRequest<any>(`${API_CONFIG.ENDPOINTS.SURVEYS}/${id}`, {
+    return apiRequest<any>(`${API_CONFIG.ENDPOINTS.SURVEYS}/${id}`, {
       method: "DELETE",
     });
   },
+  
+  async addSurveyQuestion(surveyId: string, questionData: any) {
+      return apiRequest<any>(`${API_CONFIG.ENDPOINTS.SURVEYS_QUESTIONS}/${surveyId}/questions`, {
+          method: 'POST',
+          body: JSON.stringify(questionData)
+      });
+  },
+  
+  async submitSurveyResponse(surveyId: string, responseData: any) {
+      return apiRequest<any>(`${API_CONFIG.ENDPOINTS.SURVEYS_RESPONSES}/${surveyId}/responses`, {
+          method: 'POST',
+          body: JSON.stringify(responseData)
+      });
+  },
+  
+  async getSurveyResults(surveyId: string) {
+      return apiRequest<any>(`${API_CONFIG.ENDPOINTS.SURVEYS_RESULTS}/${surveyId}/results`);
+  },
 
-  // Outlets - Use BioVision API (port 5017)
-  async getOutlets() {
-    return biovisionRequest<any[]>(API_CONFIG.ENDPOINTS.OUTLETS);
+  // Outlets
+  async getOutlets(params?: { nearby?: boolean, lat?: number, lon?: number }) {
+      let endpoint = API_CONFIG.ENDPOINTS.OUTLETS;
+      if (params?.nearby) {
+          endpoint = API_CONFIG.ENDPOINTS.OUTLETS_NEARBY;
+          const queryParams = new URLSearchParams();
+          if(params.lat) queryParams.append('latitude', String(params.lat));
+          if(params.lon) queryParams.append('longitude', String(params.lon));
+          endpoint = `${endpoint}?${queryParams.toString()}`;
+      }
+    return apiRequest<any[]>(endpoint);
   },
 
   async createOutlet(outletData: any) {
-    return biovisionRequest<any>(API_CONFIG.ENDPOINTS.OUTLETS, {
+    return apiRequest<any>(API_CONFIG.ENDPOINTS.OUTLETS, {
       method: "POST",
       body: JSON.stringify(outletData),
     });
   },
 
   async updateOutlet(id: string, outletData: any) {
-    return biovisionRequest<any>(`${API_CONFIG.ENDPOINTS.OUTLETS}/${id}`, {
+    return apiRequest<any>(`${API_CONFIG.ENDPOINTS.OUTLETS}/${id}`, {
       method: "PATCH",
       body: JSON.stringify(outletData),
     });
   },
 
   async deleteOutlet(id: string) {
-    return biovisionRequest<any>(`${API_CONFIG.ENDPOINTS.OUTLETS}/${id}`, {
+    return apiRequest<any>(`${API_CONFIG.ENDPOINTS.OUTLETS}/${id}`, {
       method: "DELETE",
     });
   },
 
-  // Outlet Products Service - for managing product-outlet relationships
-  outletProducts: {
-    async getOutletProductAvailability(params?: {
-      outletId?: string;
-      productId?: string;
-    }) {
-      let endpoint = API_CONFIG.ENDPOINTS.OUTLET_PRODUCT_AVAILABILITY;
-      const queryParams = new URLSearchParams();
-
-      if (params?.outletId) queryParams.append("outletId", params.outletId);
-      if (params?.productId) queryParams.append("productId", params.productId);
-
-      if (queryParams.toString()) {
-        endpoint += `?${queryParams.toString()}`;
-      }
-
-      return biovisionRequest<any[]>(endpoint);
-    },
-
-    async createOutletProduct(data: {
-      outletId: string;
-      productId: string;
-      isAvailable?: boolean;
-      stock?: number;
-      price?: number;
-    }) {
-      return biovisionRequest<any>(
-        API_CONFIG.ENDPOINTS.OUTLET_PRODUCT_AVAILABILITY,
-        {
-          method: "POST",
-          body: JSON.stringify(data),
-        }
-      );
-    },
-
-    async updateOutletProduct(
-      id: string,
-      data: { isAvailable?: boolean; stock?: number; price?: number }
-    ) {
-      return biovisionRequest<any>(
-        `${API_CONFIG.ENDPOINTS.OUTLET_PRODUCT_AVAILABILITY}/${id}`,
-        {
-          method: "PATCH",
-          body: JSON.stringify(data),
-        }
-      );
-    },
-
-    async deleteOutletProduct(id: string) {
-      return biovisionRequest<any>(
-        `${API_CONFIG.ENDPOINTS.OUTLET_PRODUCT_AVAILABILITY}/${id}`,
-        {
-          method: "DELETE",
-        }
-      );
-    },
-
-    async getProductsByOutlet(outletId: string) {
-      return this.getOutletProductAvailability({ outletId });
-    },
-
-    async getOutletsByProduct(productId: string) {
-      return this.getOutletProductAvailability({ productId });
-    },
-  },
-
-  // Outlet Product Availability - Use BioVision API (port 5017)
-  async getOutletProductAvailability(params?: {
-    outletId?: string;
-    productId?: string;
-  }) {
-    let endpoint = API_CONFIG.ENDPOINTS.OUTLET_PRODUCT_AVAILABILITY;
+  // Newsletters
+  async getNewsletters(params?: { limit?: number; page?: number }) {
     const queryParams = new URLSearchParams();
-
-    if (params?.outletId) queryParams.append("outletId", params.outletId);
-    if (params?.productId) queryParams.append("productId", params.productId);
-
-    if (queryParams.toString()) {
-      endpoint += `?${queryParams.toString()}`;
-    }
-
-    return biovisionRequest<any[]>(endpoint);
-  },
-
-  async createOutletProductAvailability(data: {
-    outletId: string;
-    productId: string;
-    isAvailable?: boolean;
-    stock?: number;
-  }) {
-    return biovisionRequest<any>(
-      API_CONFIG.ENDPOINTS.OUTLET_PRODUCT_AVAILABILITY,
-      {
-        method: "POST",
-        body: JSON.stringify(data),
-      }
-    );
-  },
-
-  async updateOutletProductAvailability(
-    id: string,
-    data: { isAvailable?: boolean; stock?: number }
-  ) {
-    return biovisionRequest<any>(
-      `${API_CONFIG.ENDPOINTS.OUTLET_PRODUCT_AVAILABILITY}/${id}`,
-      {
-        method: "PATCH",
-        body: JSON.stringify(data),
-      }
-    );
-  },
-
-  async deleteOutletProductAvailability(id: string) {
-    return biovisionRequest<any>(
-      `${API_CONFIG.ENDPOINTS.OUTLET_PRODUCT_AVAILABILITY}/${id}`,
-      {
-        method: "DELETE",
-      }
-    );
-  },
-
-  // Newsletters - Use BioVision API (port 5017)
-  async getNewsletters(params?: {
-    limit?: number;
-    page?: number;
-    status?: string;
-  }) {
-    let endpoint = API_CONFIG.ENDPOINTS.NEWSLETTERS;
-    const queryParams = new URLSearchParams();
-
     if (params?.limit) queryParams.append("limit", params.limit.toString());
     if (params?.page) queryParams.append("page", params.page.toString());
-    if (params?.status) queryParams.append("status", params.status);
-
-    if (queryParams.toString()) {
-      endpoint += `?${queryParams.toString()}`;
-    }
-
-    return biovisionRequest<any[]>(endpoint);
+    
+    const endpoint = `${API_CONFIG.ENDPOINTS.NEWSLETTERS}?${queryParams.toString()}`;
+    return apiRequest<any[]>(endpoint);
   },
 
   async createNewsletter(newsletterData: any) {
-    // Map the payload to exact API expected format
-    const payload = {
-      title: newsletterData.subject || newsletterData.title,
-      subject: newsletterData.subject || newsletterData.title,
-      // Ensure 'content' is prioritized and has a fallback
-      content:
-        newsletterData.content ||
-        newsletterData.body ||
-        newsletterData.description ||
-        "No content provided.",
-      scheduledAt: newsletterData.scheduledAt || new Date().toISOString(),
-      createdBy: "3fa85f64-5717-4562-b3fc-2c963f66afa6",
-    };
-
-    console.log("[BIOVISION-API] Creating newsletter with payload:", payload);
-    return biovisionRequest<any>(API_CONFIG.ENDPOINTS.NEWSLETTERS, {
+    return apiRequest<any>(API_CONFIG.ENDPOINTS.NEWSLETTERS, {
       method: "POST",
-      body: JSON.stringify(payload),
-    });
-  },
-
-  // Newsletter Subscribers
-  async getNewsletterSubscribers(newsletterId: string) {
-    return biovisionRequest<any[]>(
-      `${API_CONFIG.ENDPOINTS.NEWSLETTERS}/${newsletterId}/subscribers`
-    );
-  },
-
-  // Newsletter Logs
-  async getNewsletterLogs(newsletterId: string) {
-    return biovisionRequest<any[]>(
-      `${API_CONFIG.ENDPOINTS.NEWSLETTERS}/${newsletterId}/logs`
-    );
-  },
-
-  // Send Newsletter to Email(s)
-  async sendNewsletterToEmail(newsletterId: string, emails: string | string[]) {
-    const emailList = Array.isArray(emails) ? emails : [emails];
-    return biovisionRequest<any>(
-      `${API_CONFIG.ENDPOINTS.NEWSLETTERS}/${newsletterId}/send`,
-      {
-        method: "POST",
-        body: JSON.stringify({
-          emails: emailList,
-          sendImmediately: true,
-        }),
-      }
-    );
-  },
-
-  // Send Newsletter to All Subscribers
-  async sendNewsletterToSubscribers(newsletterId: string) {
-    return biovisionRequest<any>(
-      `${API_CONFIG.ENDPOINTS.NEWSLETTERS}/${newsletterId}/send-all`,
-      {
-        method: "POST",
-        body: JSON.stringify({ sendToAllSubscribers: true }),
-      }
-    );
-  },
-
-  async updateNewsletter(id: string, newsletterData: any) {
-    return biovisionRequest<any>(`${API_CONFIG.ENDPOINTS.NEWSLETTERS}/${id}`, {
-      method: "PUT",
       body: JSON.stringify(newsletterData),
     });
   },
-
-  async deleteNewsletter(id: string) {
-    return biovisionRequest<any>(`${API_CONFIG.ENDPOINTS.NEWSLETTERS}/${id}`, {
-      method: "DELETE",
-    });
+  
+  async subscribeToNewsletter(subscriptionData: any) {
+      return apiRequest<any>(API_CONFIG.ENDPOINTS.NEWSLETTERS_SUBSCRIBE, {
+          method: 'POST',
+          body: JSON.stringify(subscriptionData)
+      });
   },
-
-  // Activities - Use BioVision API (port 5017)
-  async getActivities(params?: {
-    page?: number;
-    limit?: number;
-    type?: string;
-    user_id?: string;
-    date_from?: string;
-    date_to?: string;
-  }) {
-    let endpoint = API_CONFIG.ENDPOINTS.ACTIVITIES;
-    const queryParams = new URLSearchParams();
-
-    if (params?.page) queryParams.append("page", params.page.toString());
-    if (params?.limit) queryParams.append("limit", params.limit.toString());
-    if (params?.type) queryParams.append("type", params.type);
-    if (params?.user_id) queryParams.append("user_id", params.user_id);
-    if (params?.date_from) queryParams.append("date_from", params.date_from);
-    if (params?.date_to) queryParams.append("date_to", params.date_to);
-
-    if (queryParams.toString()) {
-      endpoint += `?${queryParams.toString()}`;
-    }
-
-    return biovisionRequest<any[]>(endpoint);
+  
+  async unsubscribeFromNewsletter(subscriptionData: any) {
+      return apiRequest<any>(API_CONFIG.ENDPOINTS.NEWSLETTERS_UNSUBSCRIBE, {
+          method: 'POST',
+          body: JSON.stringify(subscriptionData)
+      });
   },
-
-  async getActivityStats() {
-    return biovisionRequest<any>(`${API_CONFIG.ENDPOINTS.ACTIVITIES}/stats`);
-  },
-
-  // Media Service - Use Media Service API (port 5015)
+  
+  // Media
   async uploadMedia(
     file: File,
     category: string = "general",
-    metadata?: Record<string, any>,
-    retries: number = 3
+    metadata?: Record<string, any>
   ) {
-    console.log(
-      "[MEDIA-SERVICE] Uploading file:",
-      file.name,
-      "category:",
-      category,
-      "size:",
-      (file.size / 1024 / 1024).toFixed(2) + "MB"
-    );
-
-    for (let attempt = 1; attempt <= retries; attempt++) {
-      try {
-        const formData = new FormData();
-        formData.append("file", file);
-        formData.append("category", category);
-        if (metadata) {
-          formData.append("metadata", JSON.stringify(metadata));
-        }
-
-        console.log(`[MEDIA-SERVICE] Upload attempt ${attempt}/${retries}`);
-
-        const result = await mediaServiceRequest<any>(
-          API_CONFIG.ENDPOINTS.MEDIA_UPLOAD,
-          {
-            method: "POST",
-            body: formData,
-            headers: {
-              // Don't set Content-Type for FormData - browser will set it with boundary
-            },
-          }
-        );
-
-        console.log("[MEDIA-SERVICE] Upload successful on attempt", attempt);
-        return result;
-      } catch (error) {
-        console.error(
-          `[MEDIA-SERVICE] Upload attempt ${attempt} failed:`,
-          error
-        );
-
-        if (attempt === retries) {
-          throw new Error(
-            `Upload failed after ${retries} attempts: ${
-              error instanceof Error ? error.message : "Unknown error"
-            }`
-          );
-        }
-
-        // Wait before retry (exponential backoff)
-        const delay = Math.min(1000 * Math.pow(2, attempt - 1), 5000);
-        console.log(`[MEDIA-SERVICE] Retrying in ${delay}ms...`);
-        await new Promise((resolve) => setTimeout(resolve, delay));
-      }
+    const formData = new FormData();
+    formData.append("file", file);
+    formData.append("category", category);
+    if (metadata) {
+      formData.append("metadata", JSON.stringify(metadata));
     }
+
+    return apiRequest<any>(
+      API_CONFIG.ENDPOINTS.MEDIA_UPLOAD,
+      {
+        method: "POST",
+        body: formData,
+      },
+      true // isFormData
+    );
   },
 
   async getMediaList(
@@ -1509,88 +863,57 @@ export const biovisionApi = {
     category?: string,
     type?: string
   ) {
-    let endpoint = `${API_CONFIG.ENDPOINTS.MEDIA_LIST}?page=${page}&limit=${limit}`;
-    if (category) endpoint += `&category=${category}`;
-    if (type) endpoint += `&type=${type}`;
-
-    return mediaServiceRequest<any[]>(endpoint);
+    const endpoint = `${API_CONFIG.ENDPOINTS.MEDIA}?page=${page}&limit=${limit}${category ? `&category=${category}`:''}${type ? `&type=${type}`:''}`;
+    return apiRequest<any[]>(endpoint);
   },
-
-  async getMediaById(id: string) {
-    return mediaServiceRequest<any>(`${API_CONFIG.ENDPOINTS.MEDIA_GET}/${id}`);
-  },
-
+  
   async deleteMedia(id: string) {
-    return mediaServiceRequest<any>(
-      `${API_CONFIG.ENDPOINTS.MEDIA_DELETE}/${id}`,
+    return apiRequest<any>(
+      `${API_CONFIG.ENDPOINTS.MEDIA}/${id}`,
       {
         method: "DELETE",
       }
     );
   },
+  
+  // Audit Logs
+  async getAuditLogs(params?: { page?: number; limit?: number, userId?: string, action?: string, resource?: string, dateFrom?: string, dateTo?: string }) {
+    checkPermission("audit:read");
+    const queryParams = new URLSearchParams();
+    if(params?.page) queryParams.append('page', String(params.page));
+    if(params?.limit) queryParams.append('limit', String(params.limit));
+    if(params?.userId) queryParams.append('userId', params.userId);
+    if(params?.action) queryParams.append('action', params.action);
+    if(params?.resource) queryParams.append('resource', params.resource);
+    if(params?.dateFrom) queryParams.append('dateFrom', params.dateFrom);
+    if(params?.dateTo) queryCbueryParams.append('dateTo', params.dateTo);
 
-  async updateMedia(
-    id: string,
-    data: {
-      category?: string;
-      isActive?: boolean;
-      isPublic?: boolean;
-      metadata?: Record<string, any>;
-    }
-  ) {
-    return mediaServiceRequest<any>(`${API_CONFIG.ENDPOINTS.MEDIA_GET}/${id}`, {
-      method: "PUT",
-      body: JSON.stringify(data),
-    });
+    const endpoint = `${API_CONFIG.ENDPOINTS.AUDIT_LOGS}?${queryParams.toString()}`;
+    return apiRequest<any[]>(endpoint);
   },
-
-  // Audit Logs - Use Audit Service (port 5001)
-  async getAuditLogs(params?: {
-    page?: number;
-    pageSize?: number; // Reverted from limit to pageSize
-  }) {
-    let endpoint = API_CONFIG.ENDPOINTS.AUDIT_LOGS;
-
-    if (params) {
-      const queryParams = new URLSearchParams();
-      if (params.page) queryParams.append("page", params.page.toString());
-      if (params.pageSize)
-        queryParams.append("pageSize", params.pageSize.toString()); // Reverted from limit to pageSize
-
-      const query = queryParams.toString();
-      if (query) endpoint += `?${query}`;
-    }
-
-    return auditServiceRequest<any[]>(endpoint);
+  
+  // Submissions
+  async getSubmissions(params?: {mySubmissions?: boolean}) {
+      let endpoint = API_CONFIG.ENDPOINTS.SUBMISSIONS;
+      if(params?.mySubmissions) {
+          endpoint = API_CONFIG.ENDPOINTS.SUBMISSIONS_MY;
+      }
+      return apiRequest<any[]>(endpoint);
   },
-
-  async getAuditLogsByUserId(
-    userId: string,
-    params?: {
-      page?: number;
-      pageSize?: number;
-    }
-  ) {
-    let endpoint = `${API_CONFIG.ENDPOINTS.AUDIT_LOGS_BY_USER}/${userId}`;
-
-    if (params) {
-      const queryParams = new URLSearchParams();
-      if (params.page) queryParams.append("page", params.page.toString());
-      if (params.pageSize)
-        queryParams.append("pageSize", params.pageSize.toString());
-
-      const query = queryParams.toString();
-      if (query) endpoint += `?${query}`;
-    }
-
-    return auditServiceRequest<any[]>(endpoint);
+  
+  async createSubmission(submissionData: any) {
+      return apiRequest<any>(API_CONFIG.ENDPOINTS.SUBMISSIONS, {
+          method: 'POST',
+          body: JSON.stringify(submissionData)
+      });
   },
-
-  async getAuditLogById(id: string) {
-    return auditServiceRequest<any>(
-      `${API_CONFIG.ENDPOINTS.AUDIT_LOG_BY_ID}/${id}`
-    );
-  },
+  
+  async updateSubmissionStatus(submissionId: string, status: string) {
+      return apiRequest<any>(`${API_CONFIG.ENDPOINTS.SUBMISSIONS_STATUS}/${submissionId}/status`, {
+          method: 'PATCH',
+          body: JSON.stringify({ status })
+      });
+  }
 };
 
 // Utility functions for data processing

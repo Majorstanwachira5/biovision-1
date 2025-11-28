@@ -1,0 +1,46 @@
+{
+  "super_admin": {
+    "widgets": ["StatsGrid", "RoleBasedNavigation", "AnalyticsSection", "ResourceManagement", "AllResourcesSection"],
+    "widgetConfig": {}
+  },
+  "admin": {
+    "widgets": ["StatsGrid", "RoleBasedNavigation", "AnalyticsSection", "ResourceManagement", "AllResourcesSection"],
+    "widgetConfig": {}
+  },
+  "content_manager": {
+    "widgets": ["StatsGrid", "RoleBasedNavigation", "ResourceManagement"],
+    "widgetConfig": {}
+  },
+  "producer": {
+    "widgets": ["StatsGrid", "RoleBasedNavigation"],
+    "widgetConfig": {}
+  },
+  "organizer": {
+    "widgets": ["StatsGrid", "RoleBasedNavigation"],
+    "widgetConfig": {}
+  },
+  "analyst": {
+    "widgets": ["StatsGrid", "AnalyticsSection"],
+    "widgetConfig": {
+      "AnalyticsSection": {
+        "defaultRange": "last_90_days"
+      }
+    }
+  },
+  "researcher": {
+    "widgets": ["StatsGrid"],
+    "widgetConfig": {}
+  },
+  "consumer": {
+    "widgets": [],
+    "widgetConfig": {}
+  },
+  "outlet_manager": {
+    "widgets": ["StatsGrid", "ResourceManagement"],
+    "widgetConfig": {}
+  },
+  "default": {
+    "widgets": ["StatsGrid"],
+    "widgetConfig": {}
+  }
+}

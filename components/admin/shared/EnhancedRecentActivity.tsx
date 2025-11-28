@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { ArrowRight, RefreshCw } from 'lucide-react';
 import { biovisionApi, dataUtils } from '@/lib/api-config';
+import TrendingStoryCard from '../analytics/TrendingStoryCard';
 
 interface ActivityData {
   id: string;
@@ -37,7 +38,6 @@ interface EnhancedRecentActivityProps {
   onSeeAllActivity?: () => void;
   activities?: ActivityItem[];
   uploadsToday?: number;
-  showSocialButtons?: boolean;
   maxItems?: number;
 }
 
@@ -45,7 +45,6 @@ const EnhancedRecentActivity: React.FC<EnhancedRecentActivityProps> = ({
   onSeeAllActivity,
   activities: passedActivities,
   uploadsToday = 0,
-  showSocialButtons = true,
   maxItems = 3
 }) => {
   const [activities, setActivities] = useState<ActivityItem[]>([]);
@@ -189,45 +188,6 @@ const EnhancedRecentActivity: React.FC<EnhancedRecentActivityProps> = ({
     }
   };
 
-  const SocialButton: React.FC<{ platform: 'facebook' | 'twitter'; isActive?: boolean }> = ({ platform, isActive = true }) => {
-    const handleSocialClick = () => {
-      const messages = {
-        facebook: 'This Post is trending on Facebook\nReady check the engagement and terms of work and make sure everything is right.\n\nThere have been 15 uploads today',
-        twitter: 'This Post is trending on Twitter\nReady check the engagement and reach metrics for optimal performance.\n\nThere have been 15 uploads today'
-      };
-      
-      alert(messages[platform]);
-    };
-
-    return (
-      <div 
-        className={`${platform === 'facebook' ? 'bg-green-600' : 'bg-blue-500'} text-white p-4 rounded-lg cursor-pointer hover:opacity-90 transition-opacity`}
-        onClick={handleSocialClick}
-      >
-        <div className="flex items-center justify-between mb-2">
-          <div className="text-sm font-medium">
-            This Post is trending on {platform === 'facebook' ? 'Facebook' : 'Twitter'}
-          </div>
-        </div>
-        <div className="text-xs opacity-90 mb-3">
-          Ready check the engagement and terms of work and make sure everything is right.
-        </div>
-        <div className="text-xs opacity-75 mb-3">
-          There have been 15 uploads today
-        </div>
-        <button 
-          className="bg-white bg-opacity-20 hover:bg-opacity-30 px-3 py-1 rounded text-xs font-medium transition-colors"
-          onClick={(e) => {
-            e.stopPropagation();
-            handleSocialClick();
-          }}
-        >
-          See All Activity
-        </button>
-      </div>
-    );
-  };
-
   return (
     <div className="space-y-6">
       {/* Recent Activity Card */}
@@ -301,13 +261,11 @@ const EnhancedRecentActivity: React.FC<EnhancedRecentActivityProps> = ({
         </div>
       </div>
 
-      {/* Social Media Trending Cards */}
-      {showSocialButtons && (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <SocialButton platform="facebook" />
-          <SocialButton platform="facebook" />
-        </div>
-      )}
+      {/* Trending Story Cards */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <TrendingStoryCard />
+        <TrendingStoryCard />
+      </div>
     </div>
   );
 };

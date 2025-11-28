@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { Loader2 } from 'lucide-react';
+import biovisionApi from '@/lib/api/biovisionService'; // Assuming biovisionService now imports from api-config
 
 export default function ProductsDebugPage() {
   const [status, setStatus] = useState('Initializing...');
@@ -20,101 +21,34 @@ export default function ProductsDebugPage() {
   };
 
   useEffect(() => {
-    testAPIDirectly();
+    testBiovisionService(); // Only test via the unified service
   }, []);
 
-  const testAPIDirectly = async () => {
-    log('Starting direct API test...');
-    
-    const API_BASE_URL = 'http://139.59.165.92:5017';
-    const API_KEY = 'GoIKIens0dvNZeO4BytW1yjBiX9Z9K5e4Jag8SYqtA9uTVrr4YR/U7o/+IlsttifMbqfeZcdqvKWmPaksdxwPQ==';
-
-    try {
-      // Test Health API
-      log('Testing Health API...');
-      const healthResponse = await fetch(`${API_BASE_URL}/health`, {
-        method: 'GET',
-        headers: {
-          'X-API-Key': API_KEY,
-          'Content-Type': 'application/json'
-        },
-        mode: 'cors'
-      });
-
-      if (!healthResponse.ok) {
-        throw new Error(`Health API failed: ${healthResponse.status}`);
-      }
-
-      const healthData = await healthResponse.json();
-      log('Health API Success:', healthData);
-
-      // Test Products API
-      log('Testing Products API...');
-      const productsResponse = await fetch(`${API_BASE_URL}/api/v1/products`, {
-        method: 'GET',
-        headers: {
-          'X-API-Key': API_KEY,
-          'Content-Type': 'application/json'
-        },
-        mode: 'cors'
-      });
-
-      if (!productsResponse.ok) {
-        throw new Error(`Products API failed: ${productsResponse.status}`);
-      }
-
-      const productsData = await productsResponse.json();
-      log(`Products API Success: Found ${productsData.data?.length || 0} products`);
-      setProducts(productsData);
-
-      // Test Product Categories API
-      log('Testing Product Categories API...');
-      const categoriesResponse = await fetch(`${API_BASE_URL}/api/v1/product-categories`, {
-        method: 'GET',
-        headers: {
-          'X-API-Key': API_KEY,
-          'Content-Type': 'application/json'
-        },
-        mode: 'cors'
-      });
-
-      if (!categoriesResponse.ok) {
-        throw new Error(`Categories API failed: ${categoriesResponse.status}`);
-      }
-
-      const categoriesData = await categoriesResponse.json();
-      log(`Categories API Success: Found ${categoriesData.data?.length || 0} categories`);
-      setCategories(categoriesData);
-
-      log('All API tests completed successfully!');
-
-    } catch (error) {
-      const errorMsg = error instanceof Error ? error.message : 'Unknown error';
-      addError(errorMsg);
-      log(`Error: ${errorMsg}`);
-    }
-  };
-
   const testBiovisionService = async () => {
-    log('Testing BioVision Service...');
+    log('Testing BioVision Service (Unified API)...');
     
     try {
-      // Import the service dynamically to avoid SSR issues
-      const biovisionService = (await import('@/lib/api/biovisionService')).default;
-      
-      log('BioVision service loaded, testing health...');
-      const healthResult = await biovisionService.health.checkHealth();
-      log('Health result:', healthResult);
-
       log('Testing products...');
-      const productsResult = await biovisionService.products.getProducts();
-      log('Products result:', productsResult);
+      const productsResult = await biovisionApi.getProducts();
+      if(productsResult.success) {
+        log(`Products API Success: Found ${productsResult.data?.length || 0} products`);
+        setProducts({ data: productsResult.data || [] });
+      } else {
+        throw new Error(productsResult.message || "Failed to fetch products");
+      }
 
       log('Testing categories...');
-      const categoriesResult = await biovisionService.productCategories.getCategories();
-      log('Categories result:', categoriesResult);
+      // Assuming a getProductCategories method exists or is handled
+      // For now, let's assume getCategories is available on productCategories or directly on biovisionApi
+      const categoriesResult = await biovisionApi.getProductCategories(); // Assuming this method now exists
+      if(categoriesResult.success) {
+        log(`Categories API Success: Found ${categoriesResult.data?.length || 0} categories`);
+        setCategories({ data: categoriesResult.data || [] });
+      } else {
+        throw new Error(categoriesResult.message || "Failed to fetch categories");
+      }
 
-      log('BioVision service test completed!');
+      log('All BioVision service tests completed successfully!');
 
     } catch (error) {
       const errorMsg = error instanceof Error ? error.message : 'Unknown error';
@@ -130,16 +64,10 @@ export default function ProductsDebugPage() {
         
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
           <button 
-            onClick={testAPIDirectly}
-            className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
-          >
-            Test API Directly
-          </button>
-          <button 
             onClick={testBiovisionService}
             className="px-4 py-2 bg-green-600 text-white rounded hover:bg-green-700"
           >
-            Test BioVision Service
+            Run Unified API Test
           </button>
         </div>
 

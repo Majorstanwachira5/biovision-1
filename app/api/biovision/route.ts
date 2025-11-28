@@ -1,12 +1,12 @@
-// BioVision API Proxy Route Handler
-// Handles all requests to the BioVision API service at http://139.59.165.92:5017
+// Unified API Proxy Route Handler
+// Handles all requests to the unified API service
 // Provides CORS handling, authentication, and request forwarding
 
 import { NextRequest, NextResponse } from 'next/server';
 
-const BIOVISION_API_CONFIG = {
-  baseUrl: process.env.NEXT_PUBLIC_BIOVISION_API_URL || 'http://139.59.165.92:5017',
-  apiKey: process.env.NEXT_PUBLIC_BIOVISION_API_KEY || 'GoIKIens0dvNZeO4BytW1yjBiX9Z9K5e4Jag8SYqtA9uTVrr4YR/U7o/+IlsttifMbqfeZcdqvKWmPaksdxwPQ==',
+const UNIFIED_API_CONFIG = {
+  baseUrl: process.env.NEXT_PUBLIC_API_URL || 'http://139.59.165.92:5000/api',
+  apiKey: process.env.NEXT_PUBLIC_API_KEY || 'your_api_key_here',
   timeout: 30000,
 };
 
@@ -15,19 +15,21 @@ function getForwardedHeaders(request: NextRequest): Record<string, string> {
   const headers: Record<string, string> = {
     'Content-Type': 'application/json',
     'Accept': 'application/json',
-    'User-Agent': 'BioVision-Frontend-Proxy/1.0',
+    'User-Agent': 'CRM-Frontend-Proxy/1.0',
   };
 
   // Add API key
-  if (BIOVISION_API_CONFIG.apiKey) {
-    headers['X-API-Key'] = BIOVISION_API_CONFIG.apiKey;
-    headers['api-key'] = BIOVISION_API_CONFIG.apiKey;
-    headers['Authorization'] = `Bearer ${BIOVISION_API_CONFIG.apiKey}`;
+  if (UNIFIED_API_CONFIG.apiKey) {
+    headers['X-API-Key'] = UNIFIED_API_CONFIG.apiKey;
+    headers['api-key'] = UNIFIED_API_CONFIG.apiKey;
+    // Note: Authorization header is typically handled by the client
+    // If the unified API also requires an API key in the Authorization header, uncomment/adjust below
+    // headers['Authorization'] = `Bearer ${UNIFIED_API_CONFIG.apiKey}`;
   }
 
   // Forward authorization header if present
   const authHeader = request.headers.get('authorization');
-  if (authHeader && !headers['Authorization']) {
+  if (authHeader) {
     headers['Authorization'] = authHeader;
   }
 
@@ -52,61 +54,20 @@ function getForwardedHeaders(request: NextRequest): Record<string, string> {
 // Helper function to build target URL
 function buildTargetUrl(request: NextRequest): string {
   const url = new URL(request.url);
-  const operation = url.searchParams.get('operation');
-  const entity = url.searchParams.get('entity');
-  const id = url.searchParams.get('id');
   
-  // Remove proxy-specific parameters
-  const cleanParams = new URLSearchParams(url.searchParams);
-  cleanParams.delete('operation');
-  cleanParams.delete('entity');
-  
-  let endpoint = '';
-  
-  // Handle different operation types
-  if (operation && entity) {
-    switch (operation) {
-      case 'list':
-        endpoint = `/api/${entity}`;
-        break;
-      case 'get':
-        endpoint = id ? `/api/${entity}/${id}` : `/api/${entity}`;
-        break;
-      case 'create':
-        endpoint = `/api/${entity}`;
-        break;
-      case 'update':
-        endpoint = id ? `/api/${entity}/${id}` : `/api/${entity}`;
-        break;
-      case 'delete':
-        endpoint = id ? `/api/${entity}/${id}` : `/api/${entity}`;
-        break;
-      case 'health':
-        endpoint = '/api/health';
-        break;
-      case 'version':
-        endpoint = '/api/version';
-        break;
-      case 'statistics':
-        endpoint = id ? `/api/statistics/${id}` : '/api/statistics/dashboard';
-        break;
-      default:
-        endpoint = `/api/${entity}`;
-    }
-  } else {
-    // Fallback: use the pathname directly
-    const pathname = url.pathname.replace('/api/biovision', '');
-    endpoint = pathname.startsWith('/') ? pathname : `/${pathname}`;
-    if (!endpoint.startsWith('/api/')) {
-      endpoint = `/api${endpoint}`;
-    }
+  // The path after /api/biovision should directly map to the unified API endpoint
+  let apiPath = url.pathname.replace('/api/biovision', '');
+
+  // Ensure apiPath starts with a slash
+  if (!apiPath.startsWith('/')) {
+    apiPath = '/' + apiPath;
   }
   
-  const targetUrl = `${BIOVISION_API_CONFIG.baseUrl}${endpoint}`;
+  const targetUrl = `${UNIFIED_API_CONFIG.baseUrl}${apiPath}`;
   
   // Add query parameters back
-  if (cleanParams.toString()) {
-    return `${targetUrl}?${cleanParams.toString()}`;
+  if (url.searchParams.toString()) {
+    return `${targetUrl}?${url.searchParams.toString()}`;
   }
   
   return targetUrl;
@@ -120,26 +81,31 @@ async function makeProxyRequest(
   body?: string
 ): Promise<Response> {
   const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), BIOVISION_API_CONFIG.timeout);
+  const timeoutId = setTimeout(() => controller.abort(), UNIFIED_API_CONFIG.timeout);
 
   try {
-    console.log(`[BioVision Proxy] ${method} ${targetUrl}`);
+    console.log(`[Unified API Proxy] ${method} ${targetUrl}`);
     
-    const response = await fetch(targetUrl, {
+    const fetchOptions: RequestInit = {
       method,
       headers,
-      body: method !== 'GET' && method !== 'HEAD' ? body : undefined,
       signal: controller.signal,
-    });
+    };
+
+    if (method !== 'GET' && method !== 'HEAD' && body) {
+      fetchOptions.body = body;
+    }
+
+    const response = await fetch(targetUrl, fetchOptions);
 
     clearTimeout(timeoutId);
     
-    console.log(`[BioVision Proxy] Response: ${response.status} ${response.statusText}`);
+    console.log(`[Unified API Proxy] Response: ${response.status} ${response.statusText}`);
     
     return response;
   } catch (error) {
     clearTimeout(timeoutId);
-    console.error(`[BioVision Proxy] Error:`, error);
+    console.error(`[Unified API Proxy] Error:`, error);
     
     if (error instanceof Error) {
       if (error.name === 'AbortError') {
@@ -160,7 +126,7 @@ async function makeProxyRequest(
         return new Response(
           JSON.stringify({
             success: false,
-            error: `Unable to connect to BioVision API at ${targetUrl}`,
+            error: `Network error: Unable to connect to Unified API at ${targetUrl}`,
             timestamp: new Date().toISOString(),
           }),
           { 
@@ -224,7 +190,7 @@ export async function GET(request: NextRequest) {
       },
     });
   } catch (error) {
-    console.error('[BioVision Proxy] GET error:', error);
+    console.error('[Unified API Proxy] GET error:', error);
     
     return NextResponse.json(
       {
@@ -264,7 +230,7 @@ export async function POST(request: NextRequest) {
       },
     });
   } catch (error) {
-    console.error('[BioVision Proxy] POST error:', error);
+    console.error('[Unified API Proxy] POST error:', error);
     
     return NextResponse.json(
       {
@@ -304,7 +270,7 @@ export async function PUT(request: NextRequest) {
       },
     });
   } catch (error) {
-    console.error('[BioVision Proxy] PUT error:', error);
+    console.error('[Unified API Proxy] PUT error:', error);
     
     return NextResponse.json(
       {
@@ -341,7 +307,7 @@ export async function DELETE(request: NextRequest) {
       },
     });
   } catch (error) {
-    console.error('[BioVision Proxy] DELETE error:', error);
+    console.error('[Unified API Proxy] DELETE error:', error);
     
     return NextResponse.json(
       {
@@ -381,7 +347,7 @@ export async function PATCH(request: NextRequest) {
       },
     });
   } catch (error) {
-    console.error('[BioVision Proxy] PATCH error:', error);
+    console.error('[Unified API Proxy] PATCH error:', error);
     
     return NextResponse.json(
       {

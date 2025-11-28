@@ -2,9 +2,8 @@
 
 import React, { useState, useEffect } from 'react';
 import { Search, ShoppingCart, Tag, Loader2 } from 'lucide-react';
-
-const API_BASE_URL = 'http://139.59.165.92:5017';
-const API_KEY = 'GoIKIens0dvNZeO4BytW1yjBiX9Z9K5e4Jag8SYqtA9uTVrr4YR/U7o/+IlsttifMbqfeZcdqvKWmPaksdxwPQ==';
+import { API_CONFIG } from '@/lib/api-config'; // Import API_CONFIG directly
+import biovisionApi from '@/lib/api/biovisionService';
 
 export default function SimpleProductsPage() {
   const [products, setProducts] = useState<any[]>([]);
@@ -19,56 +18,30 @@ export default function SimpleProductsPage() {
   }, []);
 
   const loadData = async () => {
-    console.log('Loading data from BioVision API...');
+    console.log('Loading data from Unified API...');
     setLoading(true);
     setError(null);
 
     try {
       // Load products
       console.log('Fetching products...');
-      const productsResponse = await fetch(`${API_BASE_URL}/api/v1/products`, {
-        method: 'GET',
-        headers: {
-          'X-API-Key': API_KEY,
-          'Content-Type': 'application/json'
-        },
-        mode: 'cors'
-      });
+      const productsResult = await biovisionApi.getProducts();
 
-      if (!productsResponse.ok) {
-        throw new Error(`Products API failed: ${productsResponse.status}`);
+      if (!productsResult.success) {
+        throw new Error(productsResult.message || "Failed to fetch products");
       }
-
-      const productsData = await productsResponse.json();
-      console.log('Products API Response:', productsData);
-      
-      if (productsData.data) {
-        setProducts(productsData.data);
-        console.log(`Loaded ${productsData.data.length} products`);
-      }
+      setProducts(productsResult.data || []);
+      console.log(`Loaded ${productsResult.data?.length || 0} products`);
 
       // Load categories
       console.log('Fetching categories...');
-      const categoriesResponse = await fetch(`${API_BASE_URL}/api/v1/product-categories`, {
-        method: 'GET',
-        headers: {
-          'X-API-Key': API_KEY,
-          'Content-Type': 'application/json'
-        },
-        mode: 'cors'
-      });
+      const categoriesResult = await biovisionApi.productCategories.getCategories(); // Using the specific service method
 
-      if (!categoriesResponse.ok) {
-        throw new Error(`Categories API failed: ${categoriesResponse.status}`);
+      if (!categoriesResult.success) {
+        throw new Error(categoriesResult.message || "Failed to fetch categories");
       }
-
-      const categoriesData = await categoriesResponse.json();
-      console.log('Categories API Response:', categoriesData);
-      
-      if (categoriesData.data) {
-        setCategories(categoriesData.data);
-        console.log(`Loaded ${categoriesData.data.length} categories`);
-      }
+      setCategories(categoriesResult.data || []);
+      console.log(`Loaded ${categoriesResult.data?.length || 0} categories`);
 
       setLoading(false);
       console.log('Data loading completed successfully!');
@@ -89,7 +62,8 @@ export default function SimpleProductsPage() {
       product.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
       (product.description && product.description.toLowerCase().includes(searchQuery.toLowerCase()));
     
-    const matchesCategory = !selectedCategory || product.categoryId === selectedCategory;
+    // Assuming product.category is the category ID string
+    const matchesCategory = !selectedCategory || product.category === selectedCategory; 
     
     return matchesSearch && matchesCategory;
   });
@@ -100,7 +74,7 @@ export default function SimpleProductsPage() {
         <div className="text-center">
           <Loader2 className="h-12 w-12 animate-spin text-green-600 mx-auto mb-4" />
           <h2 className="text-xl font-semibold text-gray-900 mb-2">Loading Products...</h2>
-          <p className="text-gray-600">Fetching real data from BioVision API</p>
+          <p className="text-gray-600">Fetching real data from Unified API</p>
         </div>
       </div>
     );
@@ -132,7 +106,7 @@ export default function SimpleProductsPage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <div className="flex items-center justify-between">
             <div>
-              <h1 className="text-3xl font-bold text-gray-900">Real Products from BioVision API</h1>
+              <h1 className="text-3xl font-bold text-gray-900">Real Products from Unified API</h1>
               <p className="text-gray-600 mt-1">Live data from the database</p>
             </div>
             <div className="flex items-center space-x-4">
@@ -199,7 +173,7 @@ export default function SimpleProductsPage() {
                 All Products ({products.length})
               </button>
               {categories.map((category) => {
-                const count = products.filter(p => p.categoryId === category.id).length;
+                const count = products.filter(p => p.category === category.id).length; // Assuming product.category is the ID
                 return (
                   <button
                     key={category.id}
@@ -260,7 +234,7 @@ export default function SimpleProductsPage() {
                     </div>
                     
                     <div className="mt-4 pt-4 border-t border-gray-100 flex items-center justify-between text-xs text-gray-500">
-                      <span>Category: {product.categoryId}</span>
+                      <span>Category: {product.category}</span> {/* Assuming product.category is the name or ID */}
                       <span>Created: {new Date(product.created_at).toLocaleDateString()}</span>
                     </div>
                   </div>
@@ -290,7 +264,7 @@ export default function SimpleProductsPage() {
         <div className="bg-gray-100 rounded-lg p-4">
           <h3 className="text-sm font-semibold text-gray-700 mb-2">Debug Info:</h3>
           <div className="text-xs text-gray-600 space-y-1">
-            <p>API Base URL: {API_BASE_URL}</p>
+            <p>API Base URL: {API_CONFIG.API_SERVICE.BASE_URL}</p>
             <p>Total Products: {products.length}</p>
             <p>Total Categories: {categories.length}</p>
             <p>Filtered Products: {filteredProducts.length}</p>

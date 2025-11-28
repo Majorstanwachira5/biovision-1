@@ -1,3 +1,5 @@
+import { getRolePermissions } from '../lib/roles-permissions';
+
 /**
  * Real User Service Permission Mapping
  * Maps BioVision features to actual User Service database permissions
@@ -222,26 +224,12 @@ export function extractUserPermissions(user: any): string[] {
     console.log('[PERMISSIONS] No user provided');
     return [];
   }
+
+  // Get canonical permissions from frontend definition based on user's role_id
+  const rolePermissions = getRolePermissions(user.role_id);
   
-  // First try to get from nested role data if available
-  if (user.role?.role_permissions) {
-    try {
-      const permissions = user.role.role_permissions
-        .map((rp: any) => rp.permissions?.title)
-        .filter(Boolean);
-      
-      console.log('[PERMISSIONS] Extracted permissions from role data for user:', user.email, permissions);
-      return permissions;
-    } catch (error) {
-      console.error('[PERMISSIONS] Error extracting permissions from role data:', error);
-    }
-  }
-  
-  // If no role permissions, log that we need to fetch them asynchronously
-  console.log('[PERMISSIONS] No role permissions found for user:', user.email, 'role_id:', user.role_id);
-  
-  // Return empty array - permissions should be fetched asynchronously
-  return [];
+  console.log('[PERMISSIONS] Extracted canonical permissions for user:', user.email, 'role_id:', user.role_id, rolePermissions);
+  return rolePermissions;
 }
 
 // Async function to fetch user permissions from User Service API

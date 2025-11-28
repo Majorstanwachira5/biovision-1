@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 
 // Script to create sample content for testing
-const API_BASE = 'http://139.59.165.92:5017';
-const API_KEY = 'GoIKIens0dvNZeO4BytW1yjBiX9Z9K5e4Jag8SYqtA9uTVrr4YR/U7o/+IlsttifMbqfeZcdqvKWmPaksdxwPQ==';
+const API_BASE = 'http://139.59.165.92:5000/api';
+const API_KEY = 'your_api_key_here'; // Use the unified API key
 
 const sampleContent = [
   {

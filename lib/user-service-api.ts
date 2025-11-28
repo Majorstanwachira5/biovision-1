@@ -5,8 +5,7 @@ const USER_SERVICE_CONFIG = {
   // Use local proxy to avoid CORS issues
   BASE_URL: '/api/user-service-proxy',
   // External API configuration (for server-side proxy)
-  EXTERNAL_BASE_URL: 'http://139.59.165.92:3010/api/userservice/v1',
-  FALLBACK_API_KEY: 'GoIKIens0dvNZeO4BytW1yjBiX9Z9K5e4Jag8SYqtA9uTVrr4YR/U7o/+IlsttifMbqfeZcdqvKWmPaksdxwPQ==',
+  EXTERNAL_BASE_URL: 'http://139.59.165.92:5000/api',
 };
 
 // Interface definitions based on your User Service API

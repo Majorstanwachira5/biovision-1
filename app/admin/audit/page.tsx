@@ -60,9 +60,7 @@ export default function AuditLogsPage() {
   const itemsPerPage = 20;
 
   useEffect(() => {
-    // Temporarily comment out loadAuditData to test raw fetch
-    // loadAuditData();
-    testFetchAuditLogs();
+    loadAuditData();
 
     // Set up real-time updates
     if (realTimeMode) {
@@ -74,58 +72,25 @@ export default function AuditLogsPage() {
     }
   }, [currentPage, selectedService, selectedEventType, realTimeMode, searchQuery]);
 
-  const testFetchAuditLogs = async () => {
-    try {
-      console.log("[AUDIT-SERVICE-TEST] Initiating raw fetch test...");
-      const baseUrl = "http://139.59.165.92:5001/api/auditservice/v1";
-      const endpoint = "/audits";
-      const url = `${baseUrl}${endpoint}?page=1&pageSize=10`;
-      console.log(`[AUDIT-SERVICE-TEST] Fetching URL: ${url}`);
-
-      const response = await fetch(url, {
-        method: "GET",
-        headers: {
-          "Content-Type": "application/json",
-          "Accept": "application/json",
-          // "x-api-key": "", // API_KEY is empty, so not needed
-        },
-        mode: "cors",
-        credentials: "omit",
-        signal: AbortSignal.timeout(30000),
-      });
-
-      console.log(`[AUDIT-SERVICE-TEST] Raw response status: ${response.status}`);
-      console.log(`[AUDIT-SERVICE-TEST] Raw response ok: ${response.ok}`);
-
-      if (!response.ok) {
-        const errorText = await response.text();
-        console.error(`[AUDIT-SERVICE-TEST] Raw fetch failed: ${response.status} ${response.statusText}`, errorText);
-        return;
-      }
-
-      const data = await response.json();
-      console.log("[AUDIT-SERVICE-TEST] Raw fetch successful, data:", data);
-
-    } catch (error) {
-      console.error("[AUDIT-SERVICE-TEST] Raw fetch caught error:", error);
-    }
-  };
 
   const loadAuditData = async () => {
     try {
       setLoading(true);
       console.log("[AUDIT-LOGS] Loading audit trail data from API...");
 
-              const params: any = {
-              page: currentPage,
-              pageSize: itemsPerPage, // Changed from limit to pageSize
-            };
+      const params: any = {
+        page: currentPage,
+        limit: itemsPerPage, // Changed from pageSize to limit to match API_CONFIG
+      };
       if (selectedService && selectedService !== "all") {
-        params.service_name = selectedService;
+        params.resource = selectedService; // Assuming service_name maps to resource in new API
       }
 
       if (selectedEventType && selectedEventType !== "all") {
-        params.event_type = selectedEventType;
+        params.action = selectedEventType; // Assuming event_type maps to action in new API
+      }
+      if (searchQuery) {
+        params.search = searchQuery; // Assuming there is a search parameter in the API
       }
 
       const response = await biovisionApi.getAuditLogs(params);
@@ -156,7 +121,7 @@ export default function AuditLogsPage() {
     successfulActions: auditLogs.filter((log) => log.is_successful).length,
     failedActions: auditLogs.filter((log) => !log.is_successful).length,
     uniqueUsers: new Set(auditLogs.map((log) => log.user_id)).size,
-    uniqueServices: new Set(auditLogs.map((log) => log.service_name)).size,
+    uniqueServices: new Set(auditLogs.map((log) => log.service_name).filter(Boolean)).size,
     avgExecutionTime:
       auditLogs.length > 0
         ? (

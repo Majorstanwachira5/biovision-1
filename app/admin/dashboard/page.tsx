@@ -4,6 +4,7 @@ import AllResourcesSection from "@/components/admin/analytics/AllResourcesSectio
 import AnalyticsSection from "@/components/admin/analytics/AnalyticsSection";
 import ResourceManagement from "@/components/admin/analytics/ResourceManagement";
 import { API_CONFIG, authService } from "@/lib/api-config";
+import dashboardLayouts from "@/app/data/dashboard-layouts.json";
 import {
   AlertTriangle,
   BarChart3,
@@ -16,9 +17,11 @@ import {
   Shield,
   UserCheck,
   Users,
+  Layout,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import Link from "next/link";
 
 interface User {
   id: string;
@@ -49,6 +52,8 @@ export default function AdminDashboard() {
     activeUsers: 0,
     usersByRole: {},
   });
+  const [visibleWidgets, setVisibleWidgets] = useState<string[]>([]);
+  const [widgetConfigs, setWidgetConfigs] = useState<any>({}); // New state
 
   // Role-based navigation items
   const getNavigationItems = (userRole: string) => {
@@ -119,6 +124,11 @@ export default function AdminDashboard() {
 
       setCurrentUser(user);
       console.log("[DASHBOARD] Current user:", user);
+
+      // @ts-ignore
+      const layout = dashboardLayouts[user.role_id] || dashboardLayouts.default;
+      setVisibleWidgets(layout.widgets);
+      setWidgetConfigs(layout.widgetConfig || {}); // Set widget configs
 
       // Fetch users from User Service
       const response = await fetch(
@@ -225,6 +235,8 @@ export default function AdminDashboard() {
     ? getNavigationItems(currentUser.role_id)
     : [];
 
+  const canCustomize = currentUser && (currentUser.role_id === 'super_admin' || currentUser.role_id === 'admin');
+
   return (
     <div className="min-h-screen bg-gray-50 w-full">
       {/* Header */}
@@ -248,6 +260,12 @@ export default function AdminDashboard() {
               )}
             </div>
             <div className="flex items-center space-x-4">
+              {canCustomize && (
+                <Link href="/admin/dashboard/customize" className="inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50">
+                  <Layout className="h-5 w-5 mr-2" />
+                  Customize Layout
+                </Link>
+              )}
               <button
                 onClick={() => authService.logout()}
                 className="inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50"
@@ -262,107 +280,113 @@ export default function AdminDashboard() {
       {/* Main Content */}
       <div className="w-full py-6 px-4 sm:px-6 lg:px-8">
         {/* Stats Grid */}
-        <div className="grid grid-cols-1 gap-5 sm:grid-cols-3 mb-8 w-full">
-          <div className="bg-white overflow-hidden shadow rounded-lg">
-            <div className="p-6">
-              <div className="flex items-center">
-                <div className="flex-shrink-0">
-                  <Users className="h-6 w-6 text-gray-400" />
-                </div>
-                <div className="ml-5 w-0 flex-1">
-                  <dl>
-                    <dt className="text-sm font-medium text-gray-500 truncate">
-                      Total Users
-                    </dt>
-                    <dd className="text-lg font-medium text-gray-900">
-                      {stats.totalUsers}
-                    </dd>
-                  </dl>
+        {visibleWidgets.includes('StatsGrid') && (
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-3 mb-8 w-full">
+            <div className="bg-white overflow-hidden shadow rounded-lg">
+              <div className="p-6">
+                <div className="flex items-center">
+                  <div className="flex-shrink-0">
+                    <Users className="h-6 w-6 text-gray-400" />
+                  </div>
+                  <div className="ml-5 w-0 flex-1">
+                    <dl>
+                      <dt className="text-sm font-medium text-gray-500 truncate">
+                        Total Users
+                      </dt>
+                      <dd className="text-lg font-medium text-gray-900">
+                        {stats.totalUsers}
+                      </dd>
+                    </dl>
+                  </div>
                 </div>
               </div>
             </div>
-          </div>
 
-          <div className="bg-white overflow-hidden shadow rounded-lg">
-            <div className="p-6">
-              <div className="flex items-center">
-                <div className="flex-shrink-0">
-                  <UserCheck className="h-6 w-6 text-green-400" />
-                </div>
-                <div className="ml-5 w-0 flex-1">
-                  <dl>
-                    <dt className="text-sm font-medium text-gray-500 truncate">
-                      Active Users
-                    </dt>
-                    <dd className="text-lg font-medium text-gray-900">
-                      {stats.activeUsers}
-                    </dd>
-                  </dl>
+            <div className="bg-white overflow-hidden shadow rounded-lg">
+              <div className="p-6">
+                <div className="flex items-center">
+                  <div className="flex-shrink-0">
+                    <UserCheck className="h-6 w-6 text-green-400" />
+                  </div>
+                  <div className="ml-5 w-0 flex-1">
+                    <dl>
+                      <dt className="text-sm font-medium text-gray-500 truncate">
+                        Active Users
+                      </dt>
+                      <dd className="text-lg font-medium text-gray-900">
+                        {stats.activeUsers}
+                      </dd>
+                    </dl>
+                  </div>
                 </div>
               </div>
             </div>
-          </div>
 
-          <div className="bg-white overflow-hidden shadow rounded-lg">
-            <div className="p-6">
-              <div className="flex items-center">
-                <div className="flex-shrink-0">
-                  <Shield className="h-6 w-6 text-blue-400" />
-                </div>
-                <div className="ml-5 w-0 flex-1">
-                  <dl>
-                    <dt className="text-sm font-medium text-gray-500 truncate">
-                      Roles
-                    </dt>
-                    <dd className="text-lg font-medium text-gray-900">
-                      {Object.keys(stats.usersByRole).length}
-                    </dd>
-                  </dl>
+            <div className="bg-white overflow-hidden shadow rounded-lg">
+              <div className="p-6">
+                <div className="flex items-center">
+                  <div className="flex-shrink-0">
+                    <Shield className="h-6 w-6 text-blue-400" />
+                  </div>
+                  <div className="ml-5 w-0 flex-1">
+                    <dl>
+                      <dt className="text-sm font-medium text-gray-500 truncate">
+                        Roles
+                      </dt>
+                      <dd className="text-lg font-medium text-gray-900">
+                        {Object.keys(stats.usersByRole).length}
+                      </dd>
+                    </dl>
+                  </div>
                 </div>
               </div>
             </div>
           </div>
-        </div>
+        )}
 
         {/* Role-Based Navigation */}
-        <div className="bg-white shadow rounded-lg mb-6 w-full">
-          <div className="px-4 py-5 sm:p-6">
-            <h3 className="text-lg leading-6 font-medium text-gray-900 mb-4">
-              Available Actions (based on your role)
-            </h3>
-            <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
-              {navigationItems.map((item) => (
-                <button
-                  key={item.name}
-                  onClick={() => router.push(item.href)}
-                  className="relative group bg-white p-4 focus-within:ring-2 focus-within:ring-inset focus-within:ring-blue-500 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors"
-                >
-                  <div>
-                    <span className="rounded-lg inline-flex p-2 bg-blue-50 text-blue-600 group-hover:bg-blue-100">
-                      <item.icon className="h-5 w-5" />
-                    </span>
-                  </div>
-                  <div className="mt-4">
-                    <h3 className="text-sm font-medium text-gray-900">
-                      <span className="absolute inset-0" aria-hidden="true" />
-                      {item.name}
-                    </h3>
-                    <p className="mt-1 text-xs text-gray-500">
-                      Access {item.name.toLowerCase()}
-                    </p>
-                  </div>
-                </button>
-              ))}
+        {visibleWidgets.includes('RoleBasedNavigation') && (
+          <div className="bg-white shadow rounded-lg mb-6 w-full">
+            <div className="px-4 py-5 sm:p-6">
+              <h3 className="text-lg leading-6 font-medium text-gray-900 mb-4">
+                Available Actions (based on your role)
+              </h3>
+              <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+                {navigationItems.map((item) => (
+                  <button
+                    key={item.name}
+                    onClick={() => router.push(item.href)}
+                    className="relative group bg-white p-4 focus-within:ring-2 focus-within:ring-inset focus-within:ring-blue-500 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors"
+                  >
+                    <div>
+                      <span className="rounded-lg inline-flex p-2 bg-blue-50 text-blue-600 group-hover:bg-blue-100">
+                        <item.icon className="h-5 w-5" />
+                      </span>
+                    </div>
+                    <div className="mt-4">
+                      <h3 className="text-sm font-medium text-gray-900">
+                        <span className="absolute inset-0" aria-hidden="true" />
+                        {item.name}
+                      </h3>
+                      <p className="mt-1 text-xs text-gray-500">
+                        Access {item.name.toLowerCase()}
+                      </p>
+                    </div>
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
-        </div>
+        )}
 
         {/* Enhanced Analytics and Resource Management */}
-        <AnalyticsSection />
-        <ResourceManagement />
-        <AllResourcesSection
-          onNavigate={(section) => router.push(`/admin/${section}`)}
-        />
+        {visibleWidgets.includes('AnalyticsSection') && <AnalyticsSection />}
+        {visibleWidgets.includes('ResourceManagement') && <ResourceManagement />}
+        {visibleWidgets.includes('AllResourcesSection') && (
+          <AllResourcesSection
+            onNavigate={(section) => router.push(`/admin/${section}`)}
+          />
+        )}
       </div>
     </div>
   );

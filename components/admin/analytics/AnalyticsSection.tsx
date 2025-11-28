@@ -4,23 +4,24 @@ import React, { useState, useEffect } from 'react';
 import { biovisionApi } from '@/lib/api-config';
 import { sampleArticles } from '@/app/data/sampledata';
 import { seedData } from '@/lib/data/seedData';
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 
-interface AnalyticsSectionProps {
-  siteVisitsData?: Array<{ month: string; visits: number }>;
-  topStories?: Array<{ rank: number; title: string; author?: string; time: string }>;
+interface AnalyticsConfig {
+  defaultRange?: string; // e.g., 'last_30_days', 'last_90_days', '6-months'
+  // Add other configurable properties here as needed
 }
 
-const AnalyticsSection: React.FC<AnalyticsSectionProps> = ({ siteVisitsData, topStories }) => {
+interface AnalyticsSectionProps {
+  topStories?: Array<{ rank: number; title: string; author?: string; time: string }>;
+  config?: AnalyticsConfig; // New config prop
+}
+
+const AnalyticsSection: React.FC<AnalyticsSectionProps> = ({ topStories, config }) => {
   const [realTopStories, setRealTopStories] = useState<any[]>([]);
+  const [siteVisits, setSiteVisits] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
-  const defaultSiteVisits = [
-    { month: 'Jan', visits: 0 },
-    { month: 'Feb', visits: 0 },
-    { month: 'Mar', visits: 0 },
-    { month: 'Apr', visits: 0 },
-    { month: 'May', visits: 0 },
-    { month: 'Jun', visits: 0 }
-  ];
+  const [siteVisitsLoading, setSiteVisitsLoading] = useState(true);
+  const [selectedRange, setSelectedRange] = useState(config?.defaultRange || '6-months'); // Initialize with config or default
 
   const defaultTopStories = [
     { rank: 1, title: 'Create your first content to see analytics', author: 'System', time: new Date().toISOString(), commentCount: 0 },
@@ -28,12 +29,39 @@ const AnalyticsSection: React.FC<AnalyticsSectionProps> = ({ siteVisitsData, top
     { rank: 3, title: 'Monitor comment engagement here', author: 'System', time: new Date().toISOString(), commentCount: 0 }
   ];
 
-  const visits = siteVisitsData || defaultSiteVisits;
-  
+  // Effect to update selectedRange when config changes
+  useEffect(() => {
+    if (config?.defaultRange) {
+      setSelectedRange(config.defaultRange);
+    }
+  }, [config?.defaultRange]);
+
   // Load real top performing content from database
   useEffect(() => {
     loadTopPerformingContent();
-  }, []);
+  }, []); // Only load content once on mount
+
+  useEffect(() => {
+    loadSiteVisitsData();
+  }, [selectedRange]); // Re-fetch site visits when selectedRange changes
+
+  const loadSiteVisitsData = async () => {
+    try {
+      setSiteVisitsLoading(true);
+      console.log(`[ANALYTICS] Loading site visits data from API for range: ${selectedRange}...`);
+      const response = await biovisionApi.getAnalytics({ type: 'site-visits', range: selectedRange });
+      if (response.success && response.data) {
+        setSiteVisits(response.data);
+      }
+    } catch (error) {
+      console.error('[ANALYTICS] Error loading site visits:', error);
+      // Fallback to empty data on error
+      setSiteVisits([]);
+    } finally {
+      setSiteVisitsLoading(false);
+    }
+  };
+
 
   const loadTopPerformingContent = async () => {
     try {
@@ -139,26 +167,47 @@ const AnalyticsSection: React.FC<AnalyticsSectionProps> = ({ siteVisitsData, top
         <div className="lg:col-span-2 bg-white rounded-lg shadow-sm p-6 border border-gray-100">
           <div className="flex justify-between items-center mb-6">
             <h3 className="text-sm font-medium text-gray-700">Site Visits</h3>
-            <select className="text-sm border border-gray-200 rounded px-3 py-1">
-              <option>Monthly</option>
+            <select 
+              className="text-sm border border-gray-200 rounded px-3 py-1"
+              value={selectedRange}
+              onChange={(e) => setSelectedRange(e.target.value)}
+            >
+              <option value="last_30_days">Last 30 Days</option>
+              <option value="last_90_days">Last 90 Days</option>
+              <option value="6-months">Last 6 Months</option>
+              <option value="12-months">Last 12 Months</option>
             </select>
           </div>
           
-          {/* Chart Area - Placeholder for ResponsiveContainer */}
-          <div className="h-[200px] flex items-end justify-between gap-2 bg-gradient-to-t from-green-50 to-transparent rounded">
-            {visits.map((item, index) => (
-              <div key={index} className="flex flex-col items-center flex-1">
-                <div 
-                  className="bg-gradient-to-t from-green-400 to-green-300 w-full rounded-t-sm transition-all duration-300 hover:from-green-500 hover:to-green-400"
-                  style={{ 
-                    height: `${(item.visits / Math.max(...visits.map(d => d.visits))) * 160}px`,
-                    minHeight: '20px'
+          {siteVisitsLoading ? (
+            <div className="flex items-center justify-center h-[200px]">
+              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-green-600"></div>
+            </div>
+          ) : siteVisits.length === 0 ? (
+            <div className="flex items-center justify-center h-[200px]">
+              <p className="text-gray-500">No site visit data available.</p>
+            </div>
+          ) : (
+            <ResponsiveContainer width="100%" height={200}>
+              <BarChart data={siteVisits} margin={{ top: 5, right: 10, left: 10, bottom: 5 }}>
+                <CartesianGrid strokeDasharray="3 3" vertical={false} className="stroke-gray-200" />
+                <XAxis dataKey="month" axisLine={false} tickLine={false} className="text-xs text-gray-500" />
+                <YAxis axisLine={false} tickLine={false} className="text-xs text-gray-500" />
+                <Tooltip 
+                  cursor={{ fill: 'rgba(0,0,0,0.05)' }} 
+                  contentStyle={{ 
+                    backgroundColor: '#fff', 
+                    borderColor: '#e5e7eb', 
+                    borderRadius: '0.375rem',
+                    fontSize: '0.875rem' 
                   }}
-                ></div>
-                <span className="text-xs text-gray-500 mt-2">{item.month}</span>
-              </div>
-            ))}
-          </div>
+                  itemStyle={{ color: '#1f2937' }}
+                  labelStyle={{ color: '#6b7280' }}
+                />
+                <Bar dataKey="visits" fill="#22C55E" radius={[4, 4, 0, 0]} />
+              </BarChart>
+            </ResponsiveContainer>
+          )}
         </div>
 
         {/* Top Performing Stories */}
