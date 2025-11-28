@@ -1,7 +1,7 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import { authService } from '@/lib/api-config';
+import { authService } from '@/lib/services';
+import { useEffect, useState } from 'react';
 
 export interface AuthState {
   user: any | null;
@@ -69,25 +69,25 @@ export const useAuth = () => {
   // Permission checking functions using simple role-based logic
   const hasPermission = (permission: string): boolean => {
     if (!authState.user?.role_id) return false;
-    
+
     // Role-based permission mapping
     const rolePermissions: Record<string, string[]> = {
       // Super Admin - Full access
       '2c0c9b69-557a-4d1c-ace3-5655d1543fee': [
-        'analytics:view', 'users:view', 'content:view', 'products:view', 
-        'outlets:view', 'surveys:view', 'events:view', 'newsletters:view', 
+        'analytics:view', 'users:view', 'content:view', 'products:view',
+        'outlets:view', 'surveys:view', 'events:view', 'newsletters:view',
         'media:view', 'system:manage'
       ],
       // Admin - Most permissions
       'a16eae8a-2faf-4d6d-bada-9f7a664cbdcb': [
-        'analytics:view', 'users:view', 'content:view', 'products:view', 
-        'outlets:view', 'surveys:view', 'events:view', 'newsletters:view', 
+        'analytics:view', 'users:view', 'content:view', 'products:view',
+        'outlets:view', 'surveys:view', 'events:view', 'newsletters:view',
         'media:view', 'system:manage'
       ],
       // Admin_2 - Most permissions
       '14c97db4-76a3-4d69-90cb-ffdd59b689b1': [
-        'analytics:view', 'users:view', 'content:view', 'products:view', 
-        'outlets:view', 'surveys:view', 'events:view', 'newsletters:view', 
+        'analytics:view', 'users:view', 'content:view', 'products:view',
+        'outlets:view', 'surveys:view', 'events:view', 'newsletters:view',
         'media:view', 'system:manage'
       ],
       // Content Manager - Content, events, newsletters, analytics
@@ -104,7 +104,7 @@ export const useAuth = () => {
       ],
       // Analyst - Analytics, surveys, users, products, events, content
       '82065658-b493-4504-aa1f-039302052a65': [
-        'analytics:view', 'surveys:view', 'users:view', 'products:view', 
+        'analytics:view', 'surveys:view', 'users:view', 'products:view',
         'events:view', 'content:view'
       ],
       // Researcher - Surveys, analytics, content
@@ -116,7 +116,7 @@ export const useAuth = () => {
         'products:view', 'content:view', 'events:view'
       ]
     };
-    
+
     const userPermissions = rolePermissions[authState.user.role_id] || [];
     const hasIt = userPermissions.includes(permission);
     console.log(`[AUTH] Permission check: ${permission} = ${hasIt} for role ${authState.user.role_id}`);
@@ -143,7 +143,7 @@ export const useAuth = () => {
   const getRoleName = (): string => {
     if (!authState.user) return 'User';
     const roleId = authState.user.role_id;
-    
+
     // Map role IDs to display names
     const roleNames: Record<string, string> = {
       '2c0c9b69-557a-4d1c-ace3-5655d1543fee': 'Super Admin',
@@ -156,7 +156,7 @@ export const useAuth = () => {
       'b1c80e0c-300b-48bd-89c6-317480ad6dd3': 'Producer',
       'b46814f4-4111-4a59-aa47-d8d534f4880b': 'Researcher'
     };
-    
+
     return roleNames[roleId] || 'User';
   };
 
@@ -183,7 +183,7 @@ export const useAuth = () => {
     ...authState,
     role: authState.user ? { id: authState.user.role_id, displayName: getRoleName() } : null,
     hasPermission,
-    hasAnyPermission, 
+    hasAnyPermission,
     hasAllPermissions,
     isAdmin,
     getRoleName,

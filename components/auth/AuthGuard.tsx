@@ -1,9 +1,9 @@
 'use client';
 
+import { authService } from '@/lib/services';
+import { Loader, Lock } from 'lucide-react';
+import { usePathname, useRouter } from 'next/navigation';
 import React, { useEffect, useState } from 'react';
-import { useRouter, usePathname } from 'next/navigation';
-import { authService } from '@/lib/api-config';
-import { Lock, Loader } from 'lucide-react';
 
 interface AuthGuardProps {
   children: React.ReactNode;
@@ -17,19 +17,19 @@ export default function AuthGuard({ children, requireAdmin = false }: AuthGuardP
   const [isLoading, setIsLoading] = useState(true);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [isAuthorized, setIsAuthorized] = useState(false);
-  
+
   useEffect(() => {
     setMounted(true);
   }, []);
 
   useEffect(() => {
     if (!mounted) return;
-    
+
     const checkAuth = async () => {
       try {
         const token = authService.getToken();
         const user = authService.getCurrentUser();
-        
+
         console.log('[AUTH-GUARD] Checking authentication:', {
           hasToken: !!token,
           hasUser: !!user,
@@ -40,7 +40,7 @@ export default function AuthGuard({ children, requireAdmin = false }: AuthGuardP
           permissionCount: user?.role?.role_permissions?.length || 0,
           requireAdmin
         });
-        
+
         if (!token || !user) {
           // No token or user, redirect to login
           console.log('[AUTH-GUARD] No authentication found, redirecting to login');
@@ -60,10 +60,10 @@ export default function AuthGuard({ children, requireAdmin = false }: AuthGuardP
           const hasUsersView = authService.hasPermission('users:view');
           const hasContentView = authService.hasPermission('content:view');
           const isSuperAdmin = user.role_id === '2c0c9b69-557a-4d1c-ace3-5655d1543fee';
-          
+
           // Allow access if user has any admin-related permission or is authenticated (temporary fix)
           const hasAnyAdminAccess = hasAnalyticsDashboard || hasUsersView || hasContentView || isSuperAdmin || userPermissions.length > 0;
-          
+
           console.log('[AUTH-GUARD] Admin access check:', {
             hasAnalyticsDashboard,
             hasUsersView,
@@ -75,7 +75,7 @@ export default function AuthGuard({ children, requireAdmin = false }: AuthGuardP
             userRoleId: user.role_id,
             allPermissions: userPermissions
           });
-          
+
           if (!hasAnyAdminAccess) {
             console.log('[AUTH-GUARD] Access denied - insufficient permissions');
             console.log('[AUTH-GUARD] User permissions:', userPermissions);

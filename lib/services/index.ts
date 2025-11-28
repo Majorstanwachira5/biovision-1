@@ -1,114 +1,73 @@
 /**
- * Unified API Services - Main Export
- * 
- * This file exports all API services and types for easy importing throughout the application.
- * 
- * Usage:
- * import { unifiedApi, useProducts, useUsers } from '@/lib/services';
+ * Unified API Services Export
+ * Import all services from a single location
  */
 
-// Export the main API service
-export { unifiedApi, default } from './unifiedApiService';
+export { auditService } from './audit.service';
+export { authService } from './auth.service';
+export { availabilityService } from './availability.service';
+export { commentService } from './comment.service';
+export { contactService } from './contact.service';
+export { contentService } from './content.service';
+export { eventService } from './event.service';
+export { healthService } from './health.service';
+export { mediaService } from './media.service';
+export { newsletterService } from './newsletter.service';
+export { notificationService } from './notification.service';
+export { outletService } from './outlet.service';
+export { productService } from './product.service';
+export { roleService } from './role.service';
+export { searchService } from './search.service';
+export { settingsService } from './settings.service';
+export { siteContentService } from './site-content.service';
+export { statsService } from './stats.service';
+export { submissionService } from './submission.service';
+export { surveyService } from './survey.service';
 
-// Export all types
-export type {
-  ApiResponse,
-  PaginationParams,
-  User,
-  Product,
-  ProductImage,
-  OutletProductAvailability,
-  Outlet,
-  Content,
-  Event,
-  Survey,
-  SurveyQuestion,
-  Newsletter,
-  Comment,
-  Media,
-  AuditLog,
-  Submission,
-  Role,
-  SiteContent,
-  Stats,
-  ContactSubmission,
-} from './unifiedApiService';
+// Re-export API client utilities
+export { API_BASE_URL, apiRequest, tokenManager } from './api-client';
 
-// Export individual service modules for direct access
-export {
-  authApi,
-  userApi,
-  roleApi,
-  productApi,
-  outletApi,
-  availabilityApi,
-  contentApi,
-  commentApi,
-  eventApi,
-  surveyApi,
-  newsletterApi,
-  mediaApi,
-  auditApi,
-  submissionApi,
-  searchApi,
-  notificationApi,
-  settingsApi,
-  siteContentApi,
-  statsApi,
-  contactApi,
-} from './unifiedApiService';
+// Unified API object for convenience
+import { auditService } from './audit.service';
+import { authService } from './auth.service';
+import { availabilityService } from './availability.service';
+import { commentService } from './comment.service';
+import { contactService } from './contact.service';
+import { contentService } from './content.service';
+import { eventService } from './event.service';
+import { healthService } from './health.service';
+import { mediaService } from './media.service';
+import { newsletterService } from './newsletter.service';
+import { notificationService } from './notification.service';
+import { outletService } from './outlet.service';
+import { productService } from './product.service';
+import { roleService } from './role.service';
+import { searchService } from './search.service';
+import { settingsService } from './settings.service';
+import { siteContentService } from './site-content.service';
+import { statsService } from './stats.service';
+import { submissionService } from './submission.service';
+import { surveyService } from './survey.service';
 
-// Export all hooks
-export {
-  // Users
-  useUsers,
-  useUser,
-  useCreateUser,
-  useUpdateUser,
-  useDeleteUser,
-  
-  // Roles
-  useRoles,
-  
-  // Products
-  useProducts,
-  useProduct,
-  useCreateProduct,
-  useUpdateProduct,
-  useDeleteProduct,
-  
-  // Outlets
-  useOutlets,
-  useNearbyOutlets,
-  
-  // Content
-  useContent,
-  useCreateContent,
-  
-  // Events
-  useEvents,
-  useCreateEvent,
-  
-  // Surveys
-  useSurveys,
-  useCreateSurvey,
-  
-  // Media
-  useMedia,
-  useUploadMedia,
-  
-  // Audit
-  useAuditLogs,
-  
-  // Stats
-  useStats,
-  
-  // Newsletters
-  useNewsletters,
-  
-  // Submissions
-  useSubmissions,
-  
-  // Search
-  useSearch,
-} from '../hooks/useUnifiedApi';
+export const api = {
+  auth: authService,
+  products: productService,
+  outlets: outletService,
+  content: contentService,
+  events: eventService,
+  newsletters: newsletterService,
+  surveys: surveyService,
+  comments: commentService,
+  media: mediaService,
+  search: searchService,
+  notifications: notificationService,
+  audit: auditService,
+  availability: availabilityService,
+  settings: settingsService,
+  contact: contactService,
+  stats: statsService,
+  roles: roleService,
+  submissions: submissionService,
+  siteContent: siteContentService,
+  health: healthService,
+};

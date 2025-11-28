@@ -1,7 +1,7 @@
 'use client';
 
-import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
-import { authService } from '@/lib/api-config';
+import { authService } from '@/lib/services';
+import { createContext, ReactNode, useContext, useEffect, useState } from 'react';
 
 // Types based on User Service API
 type User = {
@@ -114,15 +114,15 @@ export function AdminUserProvider({ children }: AdminUserProviderProps) {
         createdAt: new Date(now.getTime() - 24 * 60 * 60000).toISOString() // 1 day ago
       }
     ];
-    
+
     setNotifications(notifications);
     const unread = notifications.filter(n => !n.read).length;
     setUnreadCount(unread);
   };
 
   const markNotificationAsRead = async (notificationId: string) => {
-    setNotifications(prev => 
-      prev.map(notif => 
+    setNotifications(prev =>
+      prev.map(notif =>
         notif.id === notificationId ? { ...notif, read: true } : notif
       )
     );
@@ -130,7 +130,7 @@ export function AdminUserProvider({ children }: AdminUserProviderProps) {
   };
 
   const markAllNotificationsAsRead = async () => {
-    setNotifications(prev => 
+    setNotifications(prev =>
       prev.map(notif => ({ ...notif, read: true }))
     );
     setUnreadCount(0);
@@ -142,7 +142,7 @@ export function AdminUserProvider({ children }: AdminUserProviderProps) {
       id: Date.now().toString(),
       createdAt: new Date().toISOString()
     };
-    
+
     setNotifications(prev => [newNotification, ...prev]);
     if (!newNotification.read) {
       setUnreadCount(prev => prev + 1);
@@ -155,7 +155,7 @@ export function AdminUserProvider({ children }: AdminUserProviderProps) {
     setAccessToken(null);
     setNotifications([]);
     setUnreadCount(0);
-    
+
     if (typeof window !== 'undefined') {
       window.location.href = '/auth/signin';
     }
@@ -198,7 +198,7 @@ export function AdminUserProvider({ children }: AdminUserProviderProps) {
   // Simulate periodic system notifications
   useEffect(() => {
     if (!user) return;
-    
+
     const systemNotifications = [
       {
         title: 'System Performance Check',
@@ -221,7 +221,7 @@ export function AdminUserProvider({ children }: AdminUserProviderProps) {
         type: 'warning' as const
       }
     ];
-    
+
     // Add a random system notification every 30 seconds (for demo purposes)
     const interval = setInterval(() => {
       const randomNotification = systemNotifications[Math.floor(Math.random() * systemNotifications.length)];
@@ -230,7 +230,7 @@ export function AdminUserProvider({ children }: AdminUserProviderProps) {
         read: false
       });
     }, 30000); // 30 seconds
-    
+
     return () => clearInterval(interval);
   }, [user]);
 

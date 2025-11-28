@@ -1,7 +1,7 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import { authService } from '@/lib/api-config';
+import { authService } from '@/lib/services';
+import { useEffect, useState } from 'react';
 
 interface UserInfo {
   id: string;
@@ -56,7 +56,7 @@ export function useAuth(): UseAuthReturn {
           localStorage.setItem('user_info', JSON.stringify(data.user));
           setUser(data.user);
         }
-        
+
         return { success: true };
       } else {
         return { success: false, error: data.error };

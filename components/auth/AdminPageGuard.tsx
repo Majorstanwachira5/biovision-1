@@ -1,9 +1,9 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import { authService } from '@/lib/services';
+import { ArrowLeft, Home, Lock, Shield } from 'lucide-react';
 import { useRouter } from 'next/navigation';
-import { authService } from '@/lib/api-config';
-import { Shield, Lock, ArrowLeft, Home } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
 
 interface AdminPageGuardProps {
   children: React.ReactNode;
@@ -13,8 +13,8 @@ interface AdminPageGuardProps {
   description?: string;
 }
 
-export default function AdminPageGuard({ 
-  children, 
+export default function AdminPageGuard({
+  children,
   requiredPermissions,
   requiredAllPermissions = [],
   pageName = 'Admin Page',
@@ -28,7 +28,7 @@ export default function AdminPageGuard({
   useEffect(() => {
     const currentUser = authService.getCurrentUser();
     const token = authService.getToken();
-    
+
     if (!currentUser || !token) {
       console.log('[ADMIN-PAGE-GUARD] No authentication found');
       setIsLoading(false);
@@ -42,7 +42,7 @@ export default function AdminPageGuard({
     const hasAnyPermission = authService.hasAnyPermission(requiredPermissions);
 
     // Check if user has all required permissions (if specified)
-    const hasAllRequiredPermissions = requiredAllPermissions.length === 0 || 
+    const hasAllRequiredPermissions = requiredAllPermissions.length === 0 ||
       authService.hasAllPermissions(requiredAllPermissions);
 
     const accessGranted = hasAnyPermission && hasAllRequiredPermissions;

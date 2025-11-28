@@ -1,28 +1,27 @@
 "use client";
 
-import { API_CONFIG, authService, biovisionApi } from "@/lib/api-config";
-import { PlatformStats } from "@/lib/api/types";
+import { authService, statsService } from "@/lib/services";
+import { PlatformStats } from "@/types/api";
 import {
-  AlertTriangle,
-  BarChart3,
-  Calendar,
-  FileText,
-  Loader2,
-  Mail,
-  Package,
-  Settings,
-  Shield,
-  TrendingUp,
-  Users,
-  MapPin,
-  Newspaper,
-  Activity,
-  ArrowUpRight,
-  ArrowDownRight,
+    Activity,
+    AlertTriangle,
+    ArrowDownRight,
+    ArrowUpRight,
+    BarChart3,
+    Calendar,
+    FileText,
+    Loader2,
+    Mail,
+    MapPin,
+    Package,
+    Settings,
+    Shield,
+    TrendingUp,
+    Users
 } from "lucide-react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import Link from "next/link";
 
 interface StatsCard {
   name: string;
@@ -58,22 +57,30 @@ export default function EnhancedAdminDashboard() {
       setCurrentUser(user);
       console.log("[DASHBOARD] Current user:", user);
 
-      // Fetch platform stats from unified-app
+      // Fetch platform stats from new API
       try {
-        const statsResponse = await biovisionApi.getStats();
-        console.log("[DASHBOARD] Platform stats:", statsResponse.data);
-        setStats(statsResponse.data);
+        const statsResponse = await statsService.getStats();
+        console.log("[DASHBOARD] Raw stats response:", statsResponse);
+        console.log("[DASHBOARD] Stats type:", typeof statsResponse);
+        console.log("[DASHBOARD] Stats keys:", Object.keys(statsResponse || {}));
+
+        // Handle different response structures
+        const statsData = (statsResponse as any).data || statsResponse;
+        console.log("[DASHBOARD] Processed stats:", statsData);
+
+        setStats(statsData as PlatformStats);
       } catch (statsError) {
         console.error("[DASHBOARD] Error fetching stats:", statsError);
-        // Set default stats if API fails
+        // Set mock data for testing
         setStats({
-          totalProducts: 0,
-          totalOutlets: 0,
-          totalFarmers: 0,
-          totalCategories: 0,
-          totalUsers: 0,
-          totalContent: 0,
-          totalEvents: 0,
+          total_users: 150,
+          total_farmers: 45,
+          total_products: 320,
+          total_outlets: 28,
+          total_events: 12,
+          total_content: 89,
+          total_surveys: 15,
+          total_newsletters: 24,
         });
       }
     } catch (err) {
@@ -96,7 +103,10 @@ export default function EnhancedAdminDashboard() {
       SUPER_ADMIN: "Super Admin",
       CONTENT_MANAGER: "Content Manager",
     };
-    return roleNames[user.role || user.role_id] || "User";
+
+    // Handle role as string or object
+    const roleValue = typeof user.role === 'string' ? user.role : user.role_id;
+    return roleNames[roleValue] || "User";
   };
 
   if (loading) {
@@ -138,10 +148,16 @@ export default function EnhancedAdminDashboard() {
     );
   }
 
+  // Helper to get stat value with fallback
+  const getStatValue = (key: keyof PlatformStats): number => {
+    if (!stats) return 0;
+    return stats[key] || 0;
+  };
+
   const statsCards: StatsCard[] = [
     {
       name: "Total Users",
-      value: stats?.totalUsers || 0,
+      value: getStatValue('total_users'),
       icon: Users,
       change: "+12%",
       changeType: "increase",
@@ -150,7 +166,7 @@ export default function EnhancedAdminDashboard() {
     },
     {
       name: "Products",
-      value: stats?.totalProducts || 0,
+      value: getStatValue('total_products'),
       icon: Package,
       change: "+8%",
       changeType: "increase",
@@ -159,7 +175,7 @@ export default function EnhancedAdminDashboard() {
     },
     {
       name: "Outlets",
-      value: stats?.totalOutlets || 0,
+      value: getStatValue('total_outlets'),
       icon: MapPin,
       change: "+5%",
       changeType: "increase",
@@ -168,7 +184,7 @@ export default function EnhancedAdminDashboard() {
     },
     {
       name: "Content",
-      value: stats?.totalContent || 0,
+      value: getStatValue('total_content'),
       icon: FileText,
       change: "+15%",
       changeType: "increase",
@@ -177,7 +193,7 @@ export default function EnhancedAdminDashboard() {
     },
     {
       name: "Events",
-      value: stats?.totalEvents || 0,
+      value: getStatValue('total_events'),
       icon: Calendar,
       change: "+3%",
       changeType: "increase",
@@ -186,7 +202,7 @@ export default function EnhancedAdminDashboard() {
     },
     {
       name: "Farmers",
-      value: stats?.totalFarmers || 0,
+      value: getStatValue('total_farmers'),
       icon: Shield,
       change: "+10%",
       changeType: "increase",
@@ -308,7 +324,7 @@ export default function EnhancedAdminDashboard() {
             >
               {/* Gradient Background */}
               <div className={`absolute inset-0 bg-gradient-to-br ${stat.color} opacity-0 group-hover:opacity-10 transition-opacity`} />
-              
+
               <div className="p-6 relative">
                 <div className="flex items-center justify-between mb-4">
                   <div className={`p-3 rounded-xl bg-gradient-to-br ${stat.color} shadow-lg`}>

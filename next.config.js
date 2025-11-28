@@ -2,22 +2,22 @@
 const nextConfig = {
   // Enable React strict mode
   reactStrictMode: true,
-  
+
   // Disable source maps in production to hide source code
   productionBrowserSourceMaps: false,
-  
+
   // Disable x-powered-by header
   poweredByHeader: false,
-  
+
   // Compression
   compress: true,
-  
+
   // Image optimization
   images: {
     domains: ['139.59.165.92', 'localhost'],
     formats: ['image/webp', 'image/avif'],
   },
-  
+
   // Security headers
   async headers() {
     return [
@@ -38,6 +38,14 @@ const nextConfig = {
           }
         ]
       }
+    ]
+  },
+  async rewrites() {
+    return [
+      {
+        source: '/api/proxy/:path*',
+        destination: 'http://139.59.165.92:5000/:path*',
+      },
     ]
   }
 }

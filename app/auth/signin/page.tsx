@@ -1,9 +1,9 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import { authService } from '@/lib/services';
+import { AlertCircle, CheckCircle, Eye, EyeOff, Lock, User } from 'lucide-react';
 import { useRouter } from 'next/navigation';
-import { authService } from '@/lib/api-config';
-import { User, Lock, Eye, EyeOff, AlertCircle, CheckCircle } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
 
 export default function SignInPage() {
   const router = useRouter();
@@ -49,52 +49,21 @@ export default function SignInPage() {
         return;
       }
 
-      // Attempt authentication using local API route (which calls User Service server-side)
-      const response = await fetch('/api/auth/login', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          email: formData.email,
-          password: formData.password
-        })
+      // Use the new auth service directly
+      const response = await authService.login({
+        email: formData.email,
+        password: formData.password
       });
 
-      const data = await response.json();
-      
-      if (!response.ok || !data.success) {
-        throw new Error(data.error || 'Authentication failed');
-      }
-
-      if (data.success && data.user) {
-        console.log('[SIGNIN] Login successful, user data:', data.user);
-        
-        // Store authentication data in localStorage (matching authService format)
-        if (data.token) {
-          localStorage.setItem('token', data.token);
-        }
-        if (data.user) {
-          localStorage.setItem('user_info', JSON.stringify(data.user));
-          
-          // Also decode and store token info if available
-          try {
-            const tokenParts = data.token.split('.');
-            if (tokenParts.length === 3) {
-              const payload = JSON.parse(atob(tokenParts[1]));
-              localStorage.setItem('token_info', JSON.stringify(payload));
-            }
-          } catch (e) {
-            console.warn('[SIGNIN] Could not decode token:', e);
-          }
-        }
-        
+      // Check if we have access_token and user (the actual response structure)
+      if (response.access_token && response.user) {
+        console.log('[SIGNIN] Login successful, user data:', response.user);
         setSuccess('Login successful! Redirecting...');
-        
+
         // Immediate redirect without delay to prevent loops
         router.push('/admin');
       } else {
-        throw new Error('Authentication failed');
+        throw new Error('Authentication failed - no token received');
       }
     } catch (err: any) {
       console.error('Login error:', err);
@@ -212,17 +181,17 @@ export default function SignInPage() {
           {/* Links */}
           <div className="mt-6 space-y-2">
             <div className="text-center">
-              <button 
+              <button
                 className="text-sm text-green-600 hover:text-green-700"
                 onClick={() => router.push('/auth/forgot-password')}
               >
                 Forgot your password?
               </button>
             </div>
-            
+
             <div className="text-center text-sm text-gray-600">
               Don&apos;t have an account?{' '}
-              <button 
+              <button
                 className="text-green-600 hover:text-green-700"
                 onClick={() => router.push('/auth/signup')}
               >
@@ -234,7 +203,7 @@ export default function SignInPage() {
           {/* Admin Access */}
           <div className="mt-6 pt-6 border-t border-gray-200">
             <div className="text-center">
-              <button 
+              <button
                 className="text-xs text-gray-500 hover:text-gray-700"
                 onClick={() => router.push('/admin/login')}
               >

@@ -1,9 +1,9 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import { authService } from '@/lib/services';
+import { AlertCircle, CheckCircle, Eye, EyeOff, Lock, User } from 'lucide-react';
 import { useRouter } from 'next/navigation';
-import { Lock, User, Eye, EyeOff, AlertCircle, CheckCircle } from 'lucide-react';
-import { authService } from '@/lib/api-config';
+import React, { useEffect, useState } from 'react';
 
 export default function AdminLogin() {
   const router = useRouter();
@@ -47,14 +47,14 @@ export default function AdminLogin() {
       console.log('Attempting login with:', credentials.email);
 
       const result = await authService.login(credentials.email, credentials.password);
-      
+
       console.log('Authentication result:', result);
 
       if (result.success && result.user) {
         console.log('User authenticated:', result.user.email, 'Role ID:', result.user.role_id);
 
         setSuccess('Authentication successful! Redirecting to dashboard...');
-        
+
         // Direct redirect to admin dashboard
         setTimeout(() => {
           window.location.href = '/admin';
@@ -65,7 +65,7 @@ export default function AdminLogin() {
     } catch (err: any) {
       console.error('Authentication error:', err);
       let errorMessage = 'Authentication failed. Please try again.';
-      
+
       if (err.message) {
         if (err.message.includes('Network error')) {
           errorMessage = 'Network error. Please check your connection and try again.';
@@ -79,7 +79,7 @@ export default function AdminLogin() {
           errorMessage = err.message;
         }
       }
-      
+
       setError(errorMessage);
     } finally {
       setIsLoading(false);
