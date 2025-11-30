@@ -3,12 +3,15 @@
 # ===========================
 FROM node:20-alpine AS builder
 
+# Install build tools
 RUN apk add --no-cache bash git python3 make g++
 
 WORKDIR /app
 
 # Copy package files
 COPY package*.json ./
+
+# Install ALL dependencies (including devDependencies for build)
 RUN npm ci
 
 # Copy source code
@@ -28,26 +31,23 @@ WORKDIR /app
 RUN addgroup --system --gid 1001 nodejs
 RUN adduser --system --uid 1001 nextjs
 
-# Copy package files and install production dependencies
+# Copy package files
 COPY package*.json ./
+
+# Install ONLY production dependencies
 RUN npm ci --omit=dev && npm cache clean --force
 
 # Copy built application
-COPY --from=builder /app/.next ./.next
-COPY --from=builder /app/public ./public
-COPY --from=builder /app/next.config.ts ./
-COPY --from=builder /app/app ./app
-COPY --from=builder /app/lib ./lib
-COPY --from=builder /app/components ./components
-COPY --from=builder /app/assets ./assets
-COPY --from=builder /app/types ./types
+COPY --from=builder --chown=nextjs:nodejs /app/.next ./.next
+COPY --from=builder --chown=nextjs:nodejs /app/public ./public
+COPY --from=builder --chown=nextjs:nodejs /app/next.config.* ./
 
 # Set correct permissions
 RUN chown -R nextjs:nodejs /app
 USER nextjs
 
-# Expose port 3000 (Admin Panel/CRM Service)
-EXPOSE 3000
+# Expose port 3001 (Admin Panel/CRM Service)
+EXPOSE 3001
 
 # Set environment variables
 ENV NODE_ENV=production

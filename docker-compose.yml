@@ -5,46 +5,21 @@ services:
       dockerfile: Dockerfile
     container_name: biovision-crm-service
     ports:
-      - "3000:3000"
-    # Uncomment to use .env.production file instead of inline environment variables
-    # env_file:
-    #   - .env.production
+      - "${PORT:-3001}:3001"
+    env_file:
+      - .env
     environment:
       - NODE_ENV=production
-      - NEXT_PUBLIC_API_URL=http://139.59.165.92:5000/api
-      - NEXT_PUBLIC_API_KEY=your_api_key_here
       - NEXT_TELEMETRY_DISABLED=1
     networks:
       - biovision-network
     restart: unless-stopped
     healthcheck:
-      test: ["CMD-SHELL", "wget --no-verbose --tries=1 --spider http://localhost:3000 || exit 1"]
+      test: ["CMD-SHELL", "wget --no-verbose --tries=1 --spider http://localhost:3001 || exit 1"]
       interval: 30s
       timeout: 10s
       retries: 3
       start_period: 60s
-
-  # Backend API Service (if running together)
-  biovision-backend:
-    image: node:20-alpine
-    container_name: biovision-backend-api
-    ports:
-      - "5000:5000"
-    environment:
-      - NODE_ENV=production
-    networks:
-      - biovision-network
-    restart: unless-stopped
-    working_dir: /app
-    volumes:
-      - ./server.js:/app/server.js
-      - ./package.json:/app/package.json
-    command: ["node", "server.js"]
-    healthcheck:
-      test: ["CMD-SHELL", "wget --no-verbose --tries=1 --spider http://localhost:5000/api/health || exit 1"]
-      interval: 30s
-      timeout: 10s
-      retries: 3
 
 networks:
   biovision-network:

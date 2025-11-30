@@ -56,7 +56,7 @@ export interface EngagementData {
 }
 
 class ElasticsearchAnalyticsService {
-  private elasticsearchUrl = 'http://139.59.165.92:5006';
+  private elasticsearchUrl = process.env.NEXT_PUBLIC_ELASTICSEARCH_URL || 'http://localhost:9200';
   private searchEndpoint = '/api/search';
   
   // Utility delay method

@@ -88,7 +88,7 @@ export default function SeedDataPage() {
       <div className="flex justify-between items-center">
         <div>
           <h1 className="text-3xl font-bold text-gray-900">Seed Data Management</h1>
-          <p className="text-gray-600 mt-1">Push seed data to local backend (localhost:5000)</p>
+          <p className="text-gray-600 mt-1">Push seed data to backend ({process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000'})</p>
         </div>
         <div className="flex gap-3">
           <Button 

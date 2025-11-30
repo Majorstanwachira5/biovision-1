@@ -94,7 +94,7 @@ build_info:
     - echo "=== Build Information ==="
     - echo "Project: BioVision CRM Service (Admin Panel)"
     - echo "Service: Admin Panel & Customer Relationship Management"
-    - echo "Port: 3000"
+    - echo "Port: 3001"
     - echo "Branch: $CI_COMMIT_BRANCH"
     - echo "Commit: $CI_COMMIT_SHA"
     - echo "Tag: $DOCKER_TAG"
