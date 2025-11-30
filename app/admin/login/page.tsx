@@ -46,12 +46,15 @@ export default function AdminLogin() {
 
       console.log('Attempting login with:', credentials.email);
 
-      const result = await authService.login(credentials.email, credentials.password);
+      const result = await authService.login({
+        email: credentials.email,
+        password: credentials.password
+      });
 
       console.log('Authentication result:', result);
 
-      if (result.success && result.user) {
-        console.log('User authenticated:', result.user.email, 'Role ID:', result.user.role_id);
+      if (result.access_token && result.user) {
+        console.log('User authenticated:', result.user.email, 'Role ID:', (result.user as any).role_id);
 
         setSuccess('Authentication successful! Redirecting to dashboard...');
 
@@ -60,7 +63,7 @@ export default function AdminLogin() {
           window.location.href = '/admin';
         }, 1000);
       } else {
-        setError(result.error || 'Authentication failed. Please try again.');
+        setError(result.message || 'Authentication failed. Please try again.');
       }
     } catch (err: any) {
       console.error('Authentication error:', err);

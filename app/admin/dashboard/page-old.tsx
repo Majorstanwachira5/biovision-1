@@ -130,14 +130,14 @@ export default function AdminDashboard() {
       setVisibleWidgets(layout.widgets);
       setWidgetConfigs(layout.widgetConfig || {}); // Set widget configs
 
-      // Fetch users from User Service
+      // Fetch users from Unified API Service
       const response = await fetch(
-        `${API_CONFIG.USER_SERVICE.BASE_URL}${API_CONFIG.ENDPOINTS.USERS}`,
+        `${API_CONFIG.API_SERVICE.BASE_URL}${API_CONFIG.ENDPOINTS.USERS}`,
         {
           method: "GET",
           headers: {
             "Content-Type": "application/json",
-            "x-api-key": API_CONFIG.USER_SERVICE.API_KEY,
+            "x-api-key": API_CONFIG.API_SERVICE.API_KEY,
             Authorization: `Bearer ${token}`,
           },
           mode: "cors",

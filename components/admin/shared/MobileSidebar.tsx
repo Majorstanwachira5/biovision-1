@@ -57,9 +57,8 @@ export function MobileSidebar({ onClose }: MobileSidebarProps) {
         <img
           src="https://api.builder.io/api/v1/image/assets/TEMP/d2f677a766ed6af023da94e48e832c1d54358e5b?width=338"
           alt="Biovision Africa Trust"
-          className={`object-contain transition-all duration-300 ${
-            isCollapsed ? "h-[60px] w-[50px]" : "h-[100px] w-[169px]"
-          }`}
+          className={`object-contain transition-all duration-300 ${isCollapsed ? "h-[60px] w-[50px]" : "h-[100px] w-[169px]"
+            }`}
         />
       </div>
 
@@ -93,16 +92,14 @@ export function MobileSidebar({ onClose }: MobileSidebarProps) {
                 href={item.href}
                 onClick={onClose}
                 title={isCollapsed ? item.name : undefined}
-                className={`flex items-center ${isCollapsed ? "justify-center px-3 py-3" : "gap-3 px-4 py-3"} rounded-xl text-sm font-helvetica transition-colors ${
-                  isActive
+                className={`flex items-center ${isCollapsed ? "justify-center px-3 py-3" : "gap-3 px-4 py-3"} rounded-xl text-sm font-helvetica transition-colors ${isActive
                     ? "bg-surface-light border border-line-border text-green-primary font-bold"
                     : "text-text-primary hover:bg-surface-light"
-                }`}
+                  }`}
               >
                 <Icon
-                  className={`w-5 h-5 ${
-                    isActive ? "text-green-primary" : "text-text-primary"
-                  }`}
+                  className={`w-5 h-5 ${isActive ? "text-green-primary" : "text-text-primary"
+                    }`}
                 />
                 {!isCollapsed && <span className="leading-5">{item.name}</span>}
               </Link>
@@ -140,9 +137,9 @@ export function MobileSidebar({ onClose }: MobileSidebarProps) {
         {isCollapsed ? (
           <div className="flex flex-col items-center gap-3">
             <div className="w-8 h-8 rounded-full overflow-hidden bg-green-100 flex items-center justify-center">
-                              <span className="text-green-600 font-bold text-xs">
-                                {user?.first_name?.charAt(0) || 'A'}
-                              </span>            </div>
+              <span className="text-green-600 font-bold text-xs">
+                {user?.first_name?.charAt(0) || 'A'}
+              </span>            </div>
             <button
               onClick={logout}
               className="flex items-center justify-center p-2 text-red-logout rounded-xl hover:bg-surface-light transition-colors"
@@ -165,7 +162,7 @@ export function MobileSidebar({ onClose }: MobileSidebarProps) {
                 </div>
                 <div className="inline-flex items-center justify-center px-1.5 py-0 bg-green-100 rounded-full">
                   <span className="text-[10px] font-inter text-green-600 leading-4 tracking-[-0.5px]">
-                    {user?.role_id === '2c0c9b69-557a-4d1c-ace3-5655d1543fee' ? 'Super Admin' : 'Admin'}
+                    {(user?.role_id || '').toLowerCase() === 'super_admin' ? 'Super Admin' : 'Admin'}
                   </span>
                 </div>
               </div>
@@ -173,7 +170,7 @@ export function MobileSidebar({ onClose }: MobileSidebarProps) {
 
             {/* Logout */}
             <div className="px-5">
-              <button 
+              <button
                 onClick={logout}
                 className="flex items-center gap-3 text-red-logout text-sm font-inter leading-5 tracking-[-0.25px] hover:bg-surface-light rounded-xl p-2 transition-colors w-full"
               >

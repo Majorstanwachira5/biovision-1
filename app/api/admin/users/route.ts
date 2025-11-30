@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { API_CONFIG } from '@/lib/api-config';
 
-    // Server-side authentication function to get admin token
+// Server-side authentication function to get admin token
 async function getAdminToken(): Promise<string | null> {
   try {
     console.log('[ADMIN/USERS] Getting server-side admin token...');
@@ -22,8 +22,9 @@ async function getAdminToken(): Promise<string | null> {
 
     const data = await response.json();
     return data.tokens?.access_token || null;
-  } catch (error) {
-    console.error('[ADMIN/USERS] Failed to get admin token:', error);
+  } catch (error: any) {
+    console.error('[ADMIN/USERS] Failed to get admin token:', error.message);
+    if (error.cause) console.error('[ADMIN/USERS] Cause:', error.cause);
     return null;
   }
 }
@@ -37,37 +38,43 @@ export async function GET(request: NextRequest) {
     const search = searchParams.get('search') || undefined;
     const role = searchParams.get('role') || undefined;
     const status = searchParams.get('status') || undefined;
-    
-    // Get admin token server-side
-    const adminToken = await getAdminToken();
-    if (!adminToken) {
+
+    // Get token from request header or fallback to server-side admin token
+    let token = request.headers.get('authorization')?.replace('Bearer ', '');
+
+    if (!token) {
+      console.log('[ADMIN/USERS] No auth header found, falling back to server-side admin token...');
+      token = await getAdminToken() || undefined;
+    }
+
+    if (!token) {
       return NextResponse.json({
         success: false,
         error: 'Failed to authenticate with User Service'
-      }, { status: 500 });
+      }, { status: 401 });
     }
 
     console.log('[ADMIN/USERS] Fetching users from User Service...');
-    
+
     // Make direct request to User Service with admin authentication
     const response = await fetch(`${API_CONFIG.API_SERVICE.BASE_URL}${API_CONFIG.ENDPOINTS.USERS}`, {
       method: 'GET',
       headers: {
         'Content-Type': 'application/json',
         'Accept': 'application/json',
-        'Authorization': `Bearer ${adminToken}`,
+        'Authorization': `Bearer ${token}`,
       },
     });
-    
+
     if (!response.ok) {
       throw new Error(`User Service request failed: ${response.status} ${response.statusText}`);
     }
-    
+
     const result = await response.json();
-    
-    // The User Service returns {users: [...], stats: {...}, meta: {...}}
-    const users = result.users || [];
-    
+
+    // The User Service returns User[] (array) or {users: [...]}
+    const users = Array.isArray(result) ? result : (result.users || []);
+
     console.log('[ADMIN/USERS] Retrieved users count:', users.length);
 
     return NextResponse.json({

@@ -1,15 +1,15 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { 
-  Shield, 
-  Users, 
-  Plus, 
-  Edit2, 
-  Trash2, 
-  Save, 
-  X, 
-  Check, 
+import {
+  Shield,
+  Users,
+  Plus,
+  Edit2,
+  Trash2,
+  Save,
+  X,
+  Check,
   AlertTriangle,
   Eye,
   Lock,
@@ -25,7 +25,7 @@ import {
   ChevronRight,
   Search
 } from 'lucide-react';
-import { authService } from '@/lib/api-config';
+import { authService, biovisionApi } from '@/lib/api-config';
 import RoleDisplay from './RoleDisplay';
 
 interface Permission {
@@ -64,10 +64,65 @@ const PERMISSION_ICONS: Record<string, React.ComponentType<{ className?: string 
 
 const CRITICAL_PERMISSIONS = [
   'users:delete',
-  'roles:delete', 
+  'roles:delete',
   'system:manage',
   'roles:edit'
 ];
+
+// Helper functions for permission transformation
+function getPermissionModule(title: string): string {
+  const parts = title.split(':');
+  return parts[0] || 'general';
+}
+
+function formatPermissionName(title: string): string {
+  const parts = title.split(':');
+  if (parts.length !== 2) return title;
+
+  const [module, action] = parts;
+  const actionMap: Record<string, string> = {
+    'create': 'Create',
+    'view': 'View',
+    'list': 'List',
+    'update': 'Edit',
+    'delete': 'Delete',
+    'manage': 'Manage',
+    'manage_variants': 'Manage Variants',
+    'manage_roles': 'Manage Roles',
+    'manage_permissions': 'Manage Permissions',
+    'manage_subscribers': 'Manage Subscribers',
+    'register': 'Register',
+    'config': 'Configure',
+    'monitoring': 'Monitor',
+    'publish': 'Publish',
+    'moderate': 'Moderate',
+    'respond': 'Respond',
+    'analyze': 'Analyze',
+    'send': 'Send',
+    'analytics': 'Analytics',
+    'export': 'Export',
+    'dashboard': 'Dashboard',
+    'report': 'Report',
+    'refunds': 'Refunds',
+    'receive': 'Receive',
+    'upload': 'Upload',
+    'basic': 'Basic',
+    'advanced': 'Advanced',
+    'admin': 'Admin',
+    'local': 'Local'
+  };
+
+  const moduleMap: Record<string, string> = {
+    'apiKeys': 'API Keys',
+    'admin_users': 'Admin Users',
+    'newsletters': 'Newsletters'
+  };
+
+  const formattedAction = actionMap[action] || action.charAt(0).toUpperCase() + action.slice(1);
+  const formattedModule = moduleMap[module] || module.charAt(0).toUpperCase() + module.slice(1);
+
+  return `${formattedAction} ${formattedModule}`;
+}
 
 export default function RolePermissionManager({ isOpen, onClose, roles, onRolesUpdated }: Props) {
   const [loading, setLoading] = useState(false);
@@ -107,21 +162,26 @@ export default function RolePermissionManager({ isOpen, onClose, roles, onRolesU
   const loadPermissions = async () => {
     try {
       setLoading(true);
-      const response = await fetch('/api/permissions', {
-        headers: {
-          'Authorization': `Bearer ${authService.getToken()}`,
-        },
-      });
+      const response = await biovisionApi.getAllPermissions();
 
-      if (response.ok) {
-        const data = await response.json();
-        setPermissions(data.permissions || []);
-        
+      if (response.success) {
+        const rawPermissions = response.data || [];
+
+        // Transform permissions
+        const transformedPermissions = rawPermissions.map((perm: any) => ({
+          id: perm.title, // Use title as ID to match frontend expectation
+          name: formatPermissionName(perm.title),
+          module: getPermissionModule(perm.title),
+          description: perm.description || `Permission to ${perm.title.replace(':', ' ')}`
+        }));
+
+        setPermissions(transformedPermissions);
+
         // Auto-expand all modules initially
-        const modules = new Set((data.permissions?.map((p: Permission) => p.module) || []) as string[]);
+        const modules = new Set((transformedPermissions.map((p: any) => p.module) || []) as string[]);
         setExpandedModules(modules);
       } else {
-        throw new Error('Failed to load permissions');
+        throw new Error(response.message || 'Failed to load permissions');
       }
     } catch (err) {
       console.error('[ROLE-PERMISSION-MANAGER] Error loading permissions:', err);
@@ -134,15 +194,10 @@ export default function RolePermissionManager({ isOpen, onClose, roles, onRolesU
   const loadRolePermissions = async (role: Role) => {
     try {
       setLoading(true);
-      const response = await fetch(`/api/roles/${role.id}/permissions`, {
-        headers: {
-          'Authorization': `Bearer ${authService.getToken()}`,
-        },
-      });
+      const response = await biovisionApi.getRolePermissions(role.id);
 
-      if (response.ok) {
-        const data = await response.json();
-        const perms = data.permissions || role.permissions || [];
+      if (response.success) {
+        const perms = (response.data || []).map((p: any) => p.title); // Backend returns Permission objects, we need titles
         setRolePermissions(perms);
         setOriginalPermissions([...perms]);
       } else {
@@ -182,7 +237,7 @@ export default function RolePermissionManager({ isOpen, onClose, roles, onRolesU
     // Check for critical permission removals
     const removedPermissions = originalPermissions.filter(p => !rolePermissions.includes(p));
     const criticalRemovals = removedPermissions.filter(p => CRITICAL_PERMISSIONS.includes(p));
-    
+
     if (criticalRemovals.length > 0) {
       if (!confirm(`⚠️ Warning: You're removing critical permissions (${criticalRemovals.join(', ')}). This may affect system functionality. Continue?`)) {
         return;
@@ -191,21 +246,14 @@ export default function RolePermissionManager({ isOpen, onClose, roles, onRolesU
 
     try {
       setLoading(true);
-      const response = await fetch(`/api/roles/${selectedRole.id}/permissions`, {
-        method: 'PUT',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${authService.getToken()}`,
-        },
-        body: JSON.stringify({ permissions: rolePermissions }),
-      });
+      const response = await biovisionApi.setRolePermissions(selectedRole.id, rolePermissions);
 
-      if (response.ok) {
+      if (response.success) {
         setSuccessMessage(`Successfully updated permissions for ${selectedRole.title}`);
         setOriginalPermissions([...rolePermissions]);
         onRolesUpdated();
       } else {
-        throw new Error('Failed to update permissions');
+        throw new Error(response.message || 'Failed to update permissions');
       }
     } catch (err) {
       console.error('[ROLE-PERMISSION-MANAGER] Error saving permissions:', err);
@@ -223,22 +271,15 @@ export default function RolePermissionManager({ isOpen, onClose, roles, onRolesU
 
     try {
       setLoading(true);
-      const response = await fetch('/api/roles', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${authService.getToken()}`,
-        },
-        body: JSON.stringify(newRoleData),
-      });
+      const response = await biovisionApi.createRole(newRoleData);
 
-      if (response.ok) {
+      if (response.success) {
         setSuccessMessage(`Role "${newRoleData.title}" created successfully`);
         setShowCreateRole(false);
         setNewRoleData({ title: '', description: '', is_client_role: true });
         onRolesUpdated();
       } else {
-        throw new Error('Failed to create role');
+        throw new Error(response.message || 'Failed to create role');
       }
     } catch (err) {
       console.error('[ROLE-PERMISSION-MANAGER] Error creating role:', err);
@@ -270,12 +311,12 @@ export default function RolePermissionManager({ isOpen, onClose, roles, onRolesU
   }, {} as Record<string, Permission[]>);
 
   // Filter permissions by search
-  const filteredPermissions = searchQuery 
-    ? permissions.filter(p => 
-        p.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        p.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        p.module.toLowerCase().includes(searchQuery.toLowerCase())
-      )
+  const filteredPermissions = searchQuery
+    ? permissions.filter(p =>
+      p.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      p.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      p.module.toLowerCase().includes(searchQuery.toLowerCase())
+    )
     : permissions;
 
   const hasUnsavedChanges = JSON.stringify(rolePermissions.sort()) !== JSON.stringify(originalPermissions.sort());
@@ -337,17 +378,16 @@ export default function RolePermissionManager({ isOpen, onClose, roles, onRolesU
                 </button>
               </div>
             </div>
-            
+
             <div className="flex-1 overflow-y-auto p-4 space-y-2">
               {roles.map(role => (
                 <div
                   key={role.id}
                   onClick={() => handleRoleSelect(role)}
-                  className={`p-3 rounded-lg border cursor-pointer transition-all ${
-                    selectedRole?.id === role.id
+                  className={`p-3 rounded-lg border cursor-pointer transition-all ${selectedRole?.id === role.id
                       ? 'border-blue-300 bg-blue-50'
                       : 'border-gray-200 hover:border-gray-300 hover:bg-gray-50'
-                  }`}
+                    }`}
                 >
                   <div className="flex items-start justify-between">
                     <div className="flex-1 min-w-0">
@@ -394,7 +434,7 @@ export default function RolePermissionManager({ isOpen, onClose, roles, onRolesU
                       </div>
                     )}
                   </div>
-                  
+
                   {/* Search */}
                   <div className="mt-4 relative">
                     <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
@@ -420,9 +460,8 @@ export default function RolePermissionManager({ isOpen, onClose, roles, onRolesU
                         return (
                           <div
                             key={permission.id}
-                            className={`p-3 border rounded-lg hover:bg-gray-50 transition-colors ${
-                              isAssigned ? 'border-green-300 bg-green-50' : 'border-gray-200'
-                            }`}
+                            className={`p-3 border rounded-lg hover:bg-gray-50 transition-colors ${isAssigned ? 'border-green-300 bg-green-50' : 'border-gray-200'
+                              }`}
                           >
                             <div className="flex items-center gap-3">
                               <input
@@ -479,7 +518,7 @@ export default function RolePermissionManager({ isOpen, onClose, roles, onRolesU
                                 <ChevronRight className="h-5 w-5 text-gray-400" />
                               )}
                             </button>
-                            
+
                             {isExpanded && (
                               <div className="border-t border-gray-200">
                                 {modulePermissions.map(permission => {
@@ -489,9 +528,8 @@ export default function RolePermissionManager({ isOpen, onClose, roles, onRolesU
                                   return (
                                     <div
                                       key={permission.id}
-                                      className={`p-3 border-b border-gray-100 last:border-b-0 hover:bg-gray-50 transition-colors ${
-                                        isAssigned ? 'bg-green-25' : ''
-                                      }`}
+                                      className={`p-3 border-b border-gray-100 last:border-b-0 hover:bg-gray-50 transition-colors ${isAssigned ? 'bg-green-25' : ''
+                                        }`}
                                     >
                                       <div className="flex items-center gap-3">
                                         <input

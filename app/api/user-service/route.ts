@@ -28,11 +28,8 @@ function createUserServiceHeaders(): HeadersInit {
   };
 
   if (USER_SERVICE_API_KEY) {
-    if (USER_SERVICE_AUTH_HEADER === "Authorization") {
-      headers["Authorization"] = `Bearer ${USER_SERVICE_API_KEY}`;
-    } else {
-      headers[USER_SERVICE_AUTH_HEADER] = USER_SERVICE_API_KEY;
-    }
+    // Unified API doesn't require API key, but keep logic for compatibility
+    headers[USER_SERVICE_AUTH_HEADER] = USER_SERVICE_API_KEY;
   }
 
   return headers;

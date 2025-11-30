@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { MapPin, Calendar, ShoppingCart, FileText, Loader2, AlertCircle, ExternalLink } from 'lucide-react';
-import biovisionService from '@/lib/api/biovisionService';
+import { biovisionApi } from '@/lib/api-config';
 import type { Product, ProductCategory, Outlet, Event, Content } from '@/types/biovisionApi';
 
 interface ApiState<T> {
@@ -26,11 +26,12 @@ export default function LiveBioVisionPage() {
   const loadAllData = async () => {
     // Load health status
     try {
-      const healthResponse = await biovisionService.health.checkHealth();
+      // Health check endpoint - assuming it returns stats or simple status
+      const healthResponse = await biovisionApi.getStats();
       setHealthStatus({
         data: healthResponse.success ? healthResponse.data : null,
         loading: false,
-        error: healthResponse.success ? null : healthResponse.error || 'Health check failed'
+        error: healthResponse.success ? null : 'Health check failed'
       });
     } catch (error) {
       setHealthStatus({
@@ -42,11 +43,11 @@ export default function LiveBioVisionPage() {
 
     // Load categories
     try {
-      const categoriesResponse = await biovisionService.productCategories.getCategories();
+      const categoriesResponse = await biovisionApi.getCategories();
       setCategories({
         data: categoriesResponse.success ? (categoriesResponse.data || []) : [],
         loading: false,
-        error: categoriesResponse.success ? null : categoriesResponse.error || 'Failed to load categories'
+        error: categoriesResponse.success ? null : 'Failed to load categories'
       });
     } catch (error) {
       setCategories({
@@ -58,11 +59,11 @@ export default function LiveBioVisionPage() {
 
     // Load products
     try {
-      const productsResponse = await biovisionService.products.getProducts({ limit: 6 });
+      const productsResponse = await biovisionApi.getProducts({ limit: 6 });
       setProducts({
         data: productsResponse.success ? (productsResponse.data || []) : [],
         loading: false,
-        error: productsResponse.success ? null : productsResponse.error || 'Failed to load products'
+        error: productsResponse.success ? null : 'Failed to load products'
       });
     } catch (error) {
       setProducts({
@@ -74,11 +75,11 @@ export default function LiveBioVisionPage() {
 
     // Load outlets
     try {
-      const outletsResponse = await biovisionService.outlets.getOutlets();
+      const outletsResponse = await biovisionApi.getOutlets();
       setOutlets({
         data: outletsResponse.success ? (outletsResponse.data || []) : [],
         loading: false,
-        error: outletsResponse.success ? null : outletsResponse.error || 'Failed to load outlets'
+        error: outletsResponse.success ? null : 'Failed to load outlets'
       });
     } catch (error) {
       setOutlets({
@@ -90,11 +91,11 @@ export default function LiveBioVisionPage() {
 
     // Load events
     try {
-      const eventsResponse = await biovisionService.events.getEvents();
+      const eventsResponse = await biovisionApi.getEvents();
       setEvents({
         data: eventsResponse.success ? (eventsResponse.data || []) : [],
         loading: false,
-        error: eventsResponse.success ? null : eventsResponse.error || 'Failed to load events'
+        error: eventsResponse.success ? null : 'Failed to load events'
       });
     } catch (error) {
       setEvents({
@@ -423,11 +424,11 @@ export default function LiveBioVisionPage() {
           <h3 className="text-lg font-semibold text-gray-900 mb-4">API Information</h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
             <div>
-              <p className="text-gray-600"><strong>Base URL:</strong> {biovisionService.config.baseUrl}</p>
-              <p className="text-gray-600"><strong>API Key:</strong> {biovisionService.config.apiKey ? 'Configured ✓' : 'Not configured ✗'}</p>
+              <p className="text-gray-600"><strong>Base URL:</strong> {typeof window !== 'undefined' ? (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000') : 'Server-side'}</p>
+              <p className="text-gray-600"><strong>API Type:</strong> Unified Backend API</p>
             </div>
             <div>
-              <p className="text-gray-600"><strong>Timeout:</strong> {biovisionService.config.timeout}ms</p>
+              <p className="text-gray-600"><strong>Auth:</strong> JWT Bearer Token</p>
               <p className="text-gray-600"><strong>Last Updated:</strong> {new Date().toLocaleTimeString()}</p>
             </div>
           </div>

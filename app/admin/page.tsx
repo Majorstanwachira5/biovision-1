@@ -112,7 +112,9 @@ export default function AdminDashboard() {
         const eventsData =
           eventsRes.status === "fulfilled" ? eventsRes.value.data : [];
         const usersData =
-          usersRes.status === "fulfilled" ? usersRes.value.data || [] : [];
+          usersRes.status === "fulfilled"
+            ? (Array.isArray(usersRes.value.data) ? usersRes.value.data : [])
+            : [];
 
         console.log("[DASHBOARD] Loaded data:", {
           products: productsData.length,
@@ -264,7 +266,9 @@ export default function AdminDashboard() {
         type: "Content",
         category: "News",
         name: c.title || "Content Item",
-        contributor: c.author || "Unknown",
+        contributor: typeof c.author === 'object'
+          ? (c.author?.firstName || c.author?.first_name || c.author?.email || "Unknown")
+          : (c.author || "Unknown"),
         status:
           c.status === "published"
             ? "Green"
@@ -286,7 +290,9 @@ export default function AdminDashboard() {
         type: "Content",
         category: "Stories",
         name: c.title || "Content Item",
-        contributor: c.author || "Unknown",
+        contributor: typeof c.author === 'object'
+          ? (c.author?.firstName || c.author?.first_name || c.author?.email || "Unknown")
+          : (c.author || "Unknown"),
         status:
           c.status === "published"
             ? "Green"
@@ -308,7 +314,9 @@ export default function AdminDashboard() {
         type: "Content",
         category: "Learning",
         name: c.title || "Content Item",
-        contributor: c.author || "Unknown",
+        contributor: typeof c.author === 'object'
+          ? (c.author?.firstName || c.author?.first_name || c.author?.email || "Unknown")
+          : (c.author || "Unknown"),
         status:
           c.status === "published"
             ? "Green"
@@ -740,7 +748,7 @@ export default function AdminDashboard() {
                 10.40 AM, Fri 10 June 2025
               </div>
               <div className="text-gray-900 font-semibold mb-2 text-sm">
-                {users[0]?.first_name || "Mary"} N. submitted a new story
+                {users[0]?.first_name || users[0]?.firstName || "Mary"} N. submitted a new story
               </div>
               <div className="text-gray-600 text-xs">
                 Kindly check the requirements and terms of work and make sure
@@ -870,13 +878,14 @@ export default function AdminDashboard() {
                     <span className="text-lg">👤</span>
                     <div className="text-sm font-bold text-gray-800">
                       {users.length > 0
-                        ? `${
-                            users.sort(
+                        ? (() => {
+                            const latestUser = [...users].sort(
                               (a, b) =>
                                 new Date(b.created_at).getTime() -
                                 new Date(a.created_at).getTime()
-                            )[0]?.first_name || "User"
-                          } ${users[0]?.last_name || ""}`
+                            )[0];
+                            return `${latestUser?.first_name || latestUser?.firstName || "User"} ${latestUser?.last_name || latestUser?.lastName || ""}`;
+                          })()
                         : "No Users"}
                     </div>
                   </div>

@@ -168,7 +168,13 @@ export function useSubmission(id: string) {
 // Site content hooks
 export function useSiteContent(key?: string) {
   return useApiData(
-    () => key ? api.siteContent.getSiteContent(key) : api.siteContent.getAllSiteContent(),
+    async () => {
+      if (key) {
+        const item = await api.siteContent.getSiteContent(key);
+        return [item];
+      }
+      return api.siteContent.getAllSiteContent();
+    },
     [key]
   );
 }

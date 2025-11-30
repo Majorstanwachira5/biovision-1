@@ -227,9 +227,12 @@ export function extractUserPermissions(user: any): string[] {
 
   // Get canonical permissions from frontend definition based on user's role_id
   const rolePermissions = getRolePermissions(user.role_id);
-  
-  console.log('[PERMISSIONS] Extracted canonical permissions for user:', user.email, 'role_id:', user.role_id, rolePermissions);
-  return rolePermissions;
+
+  // Convert Permission objects to permission ID strings
+  const permissionIds = rolePermissions.map(p => p.id);
+
+  console.log('[PERMISSIONS] Extracted canonical permissions for user:', user.email, 'role_id:', user.role_id, permissionIds);
+  return permissionIds;
 }
 
 // Async function to fetch user permissions from User Service API

@@ -77,7 +77,7 @@ export const authService = {
    * Initiate Google OAuth login
    */
   getGoogleLoginUrl(): string {
-    return `${process.env.NEXT_PUBLIC_API_URL || 'http://139.59.165.92:5000'}/auth/google`;
+    return `${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000'}/auth/google`;
   },
 
   /**
@@ -85,7 +85,7 @@ export const authService = {
    * Initiate Facebook OAuth login
    */
   getFacebookLoginUrl(): string {
-    return `${process.env.NEXT_PUBLIC_API_URL || 'http://139.59.165.92:5000'}/auth/facebook`;
+    return `${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000'}/auth/facebook`;
   },
 
   /**
@@ -142,6 +142,32 @@ export const authService = {
     }
 
     return true; // Allow all authenticated users for now
+  },
+
+  /**
+   * Check if user has any of the required permissions
+   */
+  hasAnyPermission(permissions: string[]): boolean {
+    const user = this.getCurrentUser();
+    if (!user) return false;
+
+    const userPermissions = this.getUserPermissions();
+    return permissions.some(permission =>
+      userPermissions.includes(permission) || this.hasPermission(permission)
+    );
+  },
+
+  /**
+   * Check if user has all required permissions
+   */
+  hasAllPermissions(permissions: string[]): boolean {
+    const user = this.getCurrentUser();
+    if (!user) return false;
+
+    const userPermissions = this.getUserPermissions();
+    return permissions.every(permission =>
+      userPermissions.includes(permission) || this.hasPermission(permission)
+    );
   },
 
   /**

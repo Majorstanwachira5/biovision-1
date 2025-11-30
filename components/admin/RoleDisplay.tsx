@@ -1,13 +1,13 @@
 'use client';
 
 import React from 'react';
-import { 
-  Shield, 
-  Crown, 
-  Users, 
-  Package, 
-  FileText, 
-  Calendar, 
+import {
+  Shield,
+  Crown,
+  Users,
+  Package,
+  FileText,
+  Calendar,
   BarChart3,
   Settings,
   Key,
@@ -29,8 +29,8 @@ interface RoleInfo {
 // Role definitions with proper icons and colors
 export const ROLE_DEFINITIONS: Record<string, RoleInfo> = {
   // Super Admin
-  '2c0c9b69-557a-4d1c-ace3-5655d1543fee': {
-    id: '2c0c9b69-557a-4d1c-ace3-5655d1543fee',
+  'super_admin': {
+    id: 'super_admin',
     title: 'Super Admin',
     description: 'Full system access with role and permission management',
     color: 'bg-yellow-100 text-yellow-800 border-yellow-200',
@@ -39,8 +39,8 @@ export const ROLE_DEFINITIONS: Record<string, RoleInfo> = {
   },
 
   // Admin_2 (Rehema)
-  'a16eae8a-2faf-4d6d-bada-9f7a664cbdcb': {
-    id: 'a16eae8a-2faf-4d6d-bada-9f7a664cbdcb',
+  'admin_2': {
+    id: 'admin_2',
     title: 'Admin_2',
     description: 'Administrative access to most system features',
     color: 'bg-blue-100 text-blue-800 border-blue-200',
@@ -59,8 +59,8 @@ export const ROLE_DEFINITIONS: Record<string, RoleInfo> = {
   },
 
   // Content Manager
-  'dcc8ff64-07c8-4d69-86c7-173173ec6e4c': {
-    id: 'dcc8ff64-07c8-4d69-86c7-173173ec6e4c',
+  'content_manager': {
+    id: 'content_manager',
     title: 'Content Manager',
     description: 'Manages content, events, and newsletters',
     color: 'bg-green-100 text-green-800 border-green-200',
@@ -75,8 +75,8 @@ export const ROLE_DEFINITIONS: Record<string, RoleInfo> = {
   },
 
   // Admin
-  '14c97db4-76a3-4d69-90cb-ffdd59b689b1': {
-    id: '14c97db4-76a3-4d69-90cb-ffdd59b689b1',
+  'admin': {
+    id: 'admin',
     title: 'Admin',
     description: 'General administrative access',
     color: 'bg-purple-100 text-purple-800 border-purple-200',
@@ -89,8 +89,8 @@ export const ROLE_DEFINITIONS: Record<string, RoleInfo> = {
   },
 
   // Organizer
-  'd826ce64-8a9b-47eb-a90e-b80376baac7e': {
-    id: 'd826ce64-8a9b-47eb-a90e-b80376baac7e',
+  'organizer': {
+    id: 'organizer',
     title: 'Event Organizer',
     description: 'Manages events and newsletters',
     color: 'bg-orange-100 text-orange-800 border-orange-200',
@@ -102,8 +102,8 @@ export const ROLE_DEFINITIONS: Record<string, RoleInfo> = {
   },
 
   // Analyst
-  '82065658-b493-4504-aa1f-039302052a65': {
-    id: '82065658-b493-4504-aa1f-039302052a65',
+  'analyst': {
+    id: 'analyst',
     title: 'Data Analyst',
     description: 'Analytics, surveys, and reporting access',
     color: 'bg-indigo-100 text-indigo-800 border-indigo-200',
@@ -116,8 +116,8 @@ export const ROLE_DEFINITIONS: Record<string, RoleInfo> = {
   },
 
   // Consumer
-  '848ef73c-f127-4784-82ab-3d5b8d0c504a': {
-    id: '848ef73c-f127-4784-82ab-3d5b8d0c504a',
+  'consumer': {
+    id: 'consumer',
     title: 'Consumer',
     description: 'Basic read access to products and content',
     color: 'bg-gray-100 text-gray-800 border-gray-200',
@@ -128,8 +128,8 @@ export const ROLE_DEFINITIONS: Record<string, RoleInfo> = {
   },
 
   // Producer
-  'b1c80e0c-300b-48bd-89c6-317480ad6dd3': {
-    id: 'b1c80e0c-300b-48bd-89c6-317480ad6dd3',
+  'producer': {
+    id: 'producer',
     title: 'Producer',
     description: 'Product and content management',
     color: 'bg-teal-100 text-teal-800 border-teal-200',
@@ -141,8 +141,8 @@ export const ROLE_DEFINITIONS: Record<string, RoleInfo> = {
   },
 
   // Researcher
-  'b46814f4-4111-4a59-aa47-d8d534f4880b': {
-    id: 'b46814f4-4111-4a59-aa47-d8d534f4880b',
+  'researcher': {
+    id: 'researcher',
     title: 'Researcher',
     description: 'Surveys, analytics, and content research',
     color: 'bg-pink-100 text-pink-800 border-pink-200',
@@ -162,16 +162,17 @@ interface RoleDisplayProps {
   className?: string;
 }
 
-export default function RoleDisplay({ 
-  roleId, 
-  roleName, 
-  showPermissions = false, 
+export default function RoleDisplay({
+  roleId,
+  roleName,
+  showPermissions = false,
   compact = false,
-  className = '' 
+  className = ''
 }: RoleDisplayProps) {
   // Get role info from definitions or create a fallback
-  const roleInfo = roleId ? ROLE_DEFINITIONS[roleId] : null;
-  
+  const roleKey = roleId ? Object.keys(ROLE_DEFINITIONS).find(k => k.toLowerCase() === roleId.toLowerCase()) : null;
+  const roleInfo = roleKey ? ROLE_DEFINITIONS[roleKey] : null;
+
   const displayRole = roleInfo || {
     title: roleName || 'Unknown Role',
     description: 'Custom role',
@@ -241,10 +242,10 @@ export function getRoleInfo(roleId?: string): RoleInfo | null {
 export function hasRolePermission(roleId: string, permission: string): boolean {
   const roleInfo = ROLE_DEFINITIONS[roleId];
   if (!roleInfo) return false;
-  
+
   // Super admin has all permissions
   if (roleInfo.permissions.includes('*')) return true;
-  
+
   // Check specific permission
   return roleInfo.permissions.includes(permission);
 }
@@ -269,9 +270,9 @@ export function CurrentUserRole({ user, showPermissions = false }: CurrentUserRo
           <p className="text-sm text-blue-700">{user.email}</p>
         </div>
       </div>
-      
-      <RoleDisplay 
-        roleId={user.role_id} 
+
+      <RoleDisplay
+        roleId={user.role_id}
         roleName={user.role?.title}
         showPermissions={showPermissions}
         className="mt-3 bg-white"

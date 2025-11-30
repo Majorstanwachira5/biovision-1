@@ -2,8 +2,8 @@
 
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { userService, authUtils, auditLogger } from '@/lib/api/externalApiService';
-import { User, Lock, Mail, Eye, EyeOff, AlertCircle, CheckCircle, Shield } from 'lucide-react';
+import { authService } from '@/lib/api-config';
+import { User, Lock, Mail, Eye, EyeOff, AlertCircle, CheckCircle, Shield, Phone, Globe } from 'lucide-react';
 
 export default function SignUpPage() {
   const router = useRouter();
@@ -14,6 +14,8 @@ export default function SignUpPage() {
     firstName: '',
     lastName: '',
     username: '',
+    phone: '',
+    countryCode: '254',
     role: 'user',
   });
   const [showPassword, setShowPassword] = useState(false);
@@ -39,7 +41,7 @@ export default function SignUpPage() {
 
     try {
       // Validate form
-      if (!formData.email || !formData.password || !formData.confirmPassword || !formData.firstName || !formData.lastName) {
+      if (!formData.email || !formData.password || !formData.confirmPassword || !formData.firstName || !formData.lastName || !formData.phone || !formData.countryCode) {
         setError('Please fill in all required fields');
         return;
       }
@@ -49,41 +51,26 @@ export default function SignUpPage() {
         return;
       }
 
-      // Sign up the user
-      const response = await userService.signUp({
+      // Sign up the user via unified API
+      const response = await authService.signup({
         email: formData.email,
         password: formData.password,
-        username: formData.username || undefined,
-        firstName: formData.firstName,
-        lastName: formData.lastName,
-        role: formData.role,
+        first_name: formData.firstName,
+        last_name: formData.lastName,
+        phone_number: formData.phone,
+        country_code: formData.countryCode,
+        role: formData.role.toUpperCase(), // Backend expects uppercase enum
       });
 
       if (response.success) {
-        // Store tokens and user data
-        authUtils.setToken(response.token);
-        if (response.refreshToken) {
-          authUtils.setRefreshToken(response.refreshToken);
-        }
-        authUtils.setUser(response.user);
+        setSuccess('Account created successfully! Please sign in.');
 
-        // Log signup event
-        await auditLogger.logAction('USER_SIGNUP', 'auth', {
-          email: formData.email,
-          role: formData.role,
-          userId: response.user.id,
-        });
-
-        setSuccess('Account created successfully! Redirecting...');
-        
-        // Redirect based on role
+        // Redirect to signin
         setTimeout(() => {
-          if (['admin', 'manager', 'super_admin'].includes(response.user.role)) {
-            router.push('/admin');
-          } else {
-            router.push('/');
-          }
-        }, 1500);
+          router.push('/auth/signin');
+        }, 2000);
+      } else {
+        throw new Error(response.error || 'Signup failed');
       }
     } catch (err: any) {
       console.error('Signup error:', err);
@@ -174,6 +161,38 @@ export default function SignUpPage() {
                   onChange={handleInputChange}
                   className="block w-full pl-10 pr-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
                   placeholder="johndoe"
+                />
+              </div>
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">Phone Number</label>
+              <div className="relative">
+                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                  <Phone className="w-5 h-5 text-gray-400" />
+                </div>
+                <input
+                  name="phone"
+                  value={formData.phone}
+                  onChange={handleInputChange}
+                  className="block w-full pl-10 pr-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                  placeholder="1234567890"
+                  required
+                />
+              </div>
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">Country Code</label>
+              <div className="relative">
+                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                  <Globe className="w-5 h-5 text-gray-400" />
+                </div>
+                <input
+                  name="countryCode"
+                  value={formData.countryCode}
+                  onChange={handleInputChange}
+                  className="block w-full pl-10 pr-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                  placeholder="254"
+                  required
                 />
               </div>
             </div>

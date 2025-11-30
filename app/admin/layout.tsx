@@ -4,6 +4,7 @@ import { SidebarShell } from "@/components/admin/shared/SidebarShell";
 import AuthGuard from "@/components/auth/AuthGuard";
 import { AdminUserProvider } from "@/components/admin/AdminUserContext";
 import { ToastProvider } from "@/components/admin/shared/Toast";
+import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { usePathname } from "next/navigation";
 import { ReactNode, useEffect, useState } from "react";
 
@@ -30,34 +31,40 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   // For dashboard page only, don't use the sidebar layout
   if (isDashboardPage) {
     return (
-      <AuthGuard requireAdmin={true}>
-        <AdminUserProvider>
-          <ToastProvider>
-            {children}
-          </ToastProvider>
-        </AdminUserProvider>
-      </AuthGuard>
+      <ErrorBoundary>
+        <AuthGuard requireAdmin={true}>
+          <AdminUserProvider>
+            <ToastProvider>
+              {children}
+            </ToastProvider>
+          </AdminUserProvider>
+        </AuthGuard>
+      </ErrorBoundary>
     );
   }
 
   if (isLoginPage) {
     // Don't apply AuthGuard to login page
     return (
-      <div>
-        {children}
-      </div>
+      <ErrorBoundary>
+        <div>
+          {children}
+        </div>
+      </ErrorBoundary>
     );
   }
 
   return (
-    <AuthGuard requireAdmin={true}>
-      <AdminUserProvider>
-        <ToastProvider>
-          <div className="h-screen w-full overflow-hidden">
-            <SidebarShell>{children}</SidebarShell>
-          </div>
-        </ToastProvider>
-      </AdminUserProvider>
-    </AuthGuard>
+    <ErrorBoundary>
+      <AuthGuard requireAdmin={true}>
+        <AdminUserProvider>
+          <ToastProvider>
+            <div className="h-screen w-full overflow-hidden">
+              <SidebarShell>{children}</SidebarShell>
+            </div>
+          </ToastProvider>
+        </AdminUserProvider>
+      </AuthGuard>
+    </ErrorBoundary>
   );
 }

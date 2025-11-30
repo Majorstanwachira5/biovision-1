@@ -56,14 +56,14 @@ export const CreatePost: React.FC = () => {
   };
 
   const handleTagToggle = (tagId: string) => {
-    setTags(prev => 
-      prev.map(tag => 
-        tag.id === tagId 
+    setTags(prev =>
+      prev.map(tag =>
+        tag.id === tagId
           ? { ...tag, selected: !tag.selected }
           : tag
       )
     );
-    
+
     setPostData(prev => ({
       ...prev,
       selectedTags: tags
@@ -82,9 +82,9 @@ export const CreatePost: React.FC = () => {
   };
 
   const handleFileUpload = (files: File[]) => {
-    setPostData(prev => ({ 
-      ...prev, 
-      uploadedFiles: [...prev.uploadedFiles, ...files] 
+    setPostData(prev => ({
+      ...prev,
+      uploadedFiles: [...prev.uploadedFiles, ...files]
     }));
   };
 
@@ -105,14 +105,17 @@ export const CreatePost: React.FC = () => {
         type: 'article', // Required field
         excerpt: postData.story, // Map story to excerpt
         tags: postData.selectedTags,
+        slug: postData.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)+/g, ''),
         mediaFiles: postData.mediaFiles.map(media => media.data?.id).filter(Boolean),
+        featuredImage: postData.mediaFiles.length > 0 ? postData.mediaFiles[0].data?.url : null,
+        images: postData.mediaFiles.map(media => media.data?.url).filter(Boolean),
         published: true,
         status: 'published'
       };
 
       console.log('Publishing content:', contentPayload);
       const response: ContentApiResponse = await contentManagementApi.create(contentPayload);
-      
+
       setPostData(prev => ({ ...prev, contentId: response.id }));
       console.log('Content published successfully:', response);
       alert('Post published successfully!');
@@ -133,13 +136,16 @@ export const CreatePost: React.FC = () => {
         type: 'article', // Required field
         excerpt: postData.story, // Map story to excerpt
         tags: postData.selectedTags,
+        slug: postData.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)+/g, ''),
         mediaFiles: postData.mediaFiles.map(media => media.data?.id).filter(Boolean),
+        featuredImage: postData.mediaFiles.length > 0 ? postData.mediaFiles[0].data?.url : null,
+        images: postData.mediaFiles.map(media => media.data?.url).filter(Boolean),
         published: false,
         status: 'draft'
       };
 
       console.log('Saving draft:', contentPayload);
-      
+
       let response: ContentApiResponse;
       if (postData.contentId) {
         // Update existing draft
@@ -149,7 +155,7 @@ export const CreatePost: React.FC = () => {
         response = await contentManagementApi.create(contentPayload);
         setPostData(prev => ({ ...prev, contentId: response.id }));
       }
-      
+
       console.log('Draft saved successfully:', response);
       alert('Draft saved successfully!');
     } catch (error) {

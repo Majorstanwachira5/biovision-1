@@ -20,12 +20,12 @@ export async function POST(request: NextRequest) {
       }, { status: 400 });
     }
 
-    // Forward request to User Service client signup endpoint
-    const response = await fetch(`${API_CONFIG.USER_SERVICE.BASE_URL}/auth/signup`, {
+    // Forward request to Unified API client signup endpoint
+    const response = await fetch(`${API_CONFIG.API_SERVICE.BASE_URL}/auth/signup`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'x-api-key': API_CONFIG.USER_SERVICE.API_KEY,
+        'x-api-key': API_CONFIG.API_SERVICE.API_KEY,
       },
       body: JSON.stringify(body),
     });

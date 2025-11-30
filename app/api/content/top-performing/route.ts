@@ -9,11 +9,11 @@ export async function GET(request: NextRequest) {
     const topContent = await biovisionApi.getTopPerformingContent();
     
     console.log('[TOP-PERFORMING] Retrieved content:', topContent);
-    
+
     return NextResponse.json({
       success: true,
-      data: topContent,
-      count: topContent.length,
+      data: topContent.data || topContent,
+      count: (topContent.data || topContent).length,
       timestamp: new Date().toISOString()
     });
     

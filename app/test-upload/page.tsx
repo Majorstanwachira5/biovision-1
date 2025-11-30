@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from 'react';
-import { biovisionApi } from '@/lib/api-config'; // Import biovisionApi directly
+import { biovisionApi, API_CONFIG } from '@/lib/api-config';
 
 export default function TestUploadPage() {
   const [uploadResult, setUploadResult] = useState<string>('');

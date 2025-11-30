@@ -30,22 +30,39 @@ export default function ActivitiesPage() {
       setLoading(true);
       setError(null);
 
+      if (!biovisionApi) {
+        throw new Error("API client is not initialized");
+      }
+
       console.log("[ACTIVITIES] Fetching content activities...");
       const response = await biovisionApi.getContent();
+
+      if (!response) {
+        throw new Error("No response from API");
+      }
+
       const contentData = response.data || [];
-      
+
       // Sort by creation date (most recent first)
-      const sortedActivities = contentData
+      const sortedActivities = Array.isArray(contentData) ? contentData
         .map((item: any) => ({
           id: item.id,
           title: item.title || "Untitled Content",
-          author: item.author || "Unknown Author",
+          author: typeof item.author === 'object' && item.author !== null
+            ? (item.author.firstName && item.author.lastName
+              ? `${item.author.firstName} ${item.author.lastName}`
+              : item.author.email || "Unknown Author")
+            : (item.author || "Unknown Author"),
           category: item.category || "general",
           status: item.status || "draft",
           createdAt: item.createdAt || item.created_at || new Date().toISOString(),
           updatedAt: item.updatedAt || item.updated_at || new Date().toISOString(),
         }))
-        .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+        .sort((a, b) => {
+          const dateA = new Date(a.createdAt).getTime();
+          const dateB = new Date(b.createdAt).getTime();
+          return (isNaN(dateB) ? 0 : dateB) - (isNaN(dateA) ? 0 : dateA);
+        }) : [];
 
       setActivities(sortedActivities);
       console.log("[ACTIVITIES] Loaded activities:", sortedActivities.length);
@@ -58,10 +75,13 @@ export default function ActivitiesPage() {
   };
 
   const formatTimeAgo = (dateString: string) => {
+    if (!dateString) return "Unknown";
     const now = new Date();
     const date = new Date(dateString);
+    if (isNaN(date.getTime())) return "Invalid Date";
+
     const diffInMinutes = Math.floor((now.getTime() - date.getTime()) / (1000 * 60));
-    
+
     if (diffInMinutes < 1) return "Just now";
     if (diffInMinutes < 60) return `${diffInMinutes} minutes ago`;
     if (diffInMinutes < 1440) return `${Math.floor(diffInMinutes / 60)} hours ago`;
@@ -70,7 +90,10 @@ export default function ActivitiesPage() {
   };
 
   const formatDateTime = (dateString: string) => {
+    if (!dateString) return "Unknown";
     const date = new Date(dateString);
+    if (isNaN(date.getTime())) return "Invalid Date";
+
     return date.toLocaleString('en-US', {
       hour: '2-digit',
       minute: '2-digit',
@@ -83,6 +106,7 @@ export default function ActivitiesPage() {
   };
 
   const getActivityIcon = (category: string) => {
+    if (!category) return '📄';
     switch (category.toLowerCase()) {
       case 'news':
         return '📰';
@@ -96,6 +120,7 @@ export default function ActivitiesPage() {
   };
 
   const getStatusColor = (status: string) => {
+    if (!status) return 'text-gray-600 bg-gray-100';
     switch (status.toLowerCase()) {
       case 'published':
         return 'text-green-600 bg-green-100';
@@ -181,45 +206,46 @@ export default function ActivitiesPage() {
           <div className="divide-y divide-gray-200">
             {activities.length > 0 ? (
               activities.map((activity, index) => (
-                <div key={activity.id} className="p-6 hover:bg-gray-50 transition-colors">
-                  <div className="flex items-start gap-4">
-                    <div className="flex-shrink-0">
-                      <div className="w-10 h-10 bg-gray-100 rounded-full flex items-center justify-center text-lg">
-                        {getActivityIcon(activity.category)}
+                activity ? (
+                  <div key={activity.id || index} className="p-6 hover:bg-gray-50 transition-colors">
+                    <div className="flex items-start gap-4">
+                      <div className="flex-shrink-0">
+                        <div className="w-10 h-10 bg-gray-100 rounded-full flex items-center justify-center text-lg">
+                          {getActivityIcon(activity.category)}
+                        </div>
                       </div>
-                    </div>
-                    
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-start justify-between">
-                        <div className="flex-1">
-                          <div className="text-gray-500 text-xs mb-1">
-                            {formatDateTime(activity.createdAt)}
-                          </div>
-                          <div className="text-gray-900 font-semibold mb-2 text-sm">
-                            {activity.author} submitted a new {activity.category}
-                          </div>
-                          <div className="text-gray-600 text-sm mb-3">
-                            "{activity.title}" - Kindly check the requirements and terms of work and make sure everything is right.
-                          </div>
-                          <div className="flex items-center gap-4 text-xs text-gray-500">
-                            <span className="flex items-center gap-1">
-                              <FileText className="h-3 w-3" />
-                              {activity.category}
-                            </span>
-                            <span className="flex items-center gap-1">
-                              <Calendar className="h-3 w-3" />
-                              {formatTimeAgo(activity.createdAt)}
-                            </span>
-                            <span className={`px-2 py-1 rounded-full text-xs font-medium ${getStatusColor(activity.status)}`}>
-                              {activity.status}
-                            </span>
+
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-start justify-between">
+                          <div className="flex-1">
+                            <div className="text-gray-500 text-xs mb-1">
+                              {formatDateTime(activity.createdAt)}
+                            </div>
+                            <div className="text-gray-900 font-semibold mb-2 text-sm">
+                              {activity.author} submitted a new {activity.category}
+                            </div>
+                            <div className="text-gray-600 text-sm mb-3">
+                              "{activity.title}" - Kindly check the requirements and terms of work and make sure everything is right.
+                            </div>
+                            <div className="flex items-center gap-4 text-xs text-gray-500">
+                              <span className="flex items-center gap-1">
+                                <FileText className="h-3 w-3" />
+                                {activity.category}
+                              </span>
+                              <span className="flex items-center gap-1">
+                                <Calendar className="h-3 w-3" />
+                                {formatTimeAgo(activity.createdAt)}
+                              </span>
+                              <span className={`px-2 py-1 rounded-full text-xs font-medium ${getStatusColor(activity.status)}`}>
+                                {activity.status}
+                              </span>
+                            </div>
                           </div>
                         </div>
                       </div>
                     </div>
                   </div>
-                </div>
-              ))
+                ) : null))
             ) : (
               <div className="p-12 text-center text-gray-500">
                 <FileText className="h-12 w-12 mx-auto mb-4 text-gray-300" />

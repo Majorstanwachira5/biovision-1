@@ -7,7 +7,6 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: "BioVision",
   description: "Bringing Organic Farm Yields to the people",
-  themeColor: '#2E7D32',
   appleWebApp: {
     capable: true,
     statusBarStyle: 'default',
@@ -20,6 +19,7 @@ export const viewport: Viewport = {
   initialScale: 1,
   maximumScale: 1,
   userScalable: false,
+  themeColor: '#2E7D32',
 };
 
 export default function RootLayout({
@@ -29,7 +29,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className="antialiased font-sans">
+      <body className="antialiased font-sans" suppressHydrationWarning>
         <SecurityProvider>
           {children}
         </SecurityProvider>

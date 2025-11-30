@@ -35,7 +35,7 @@ export default function SimpleProductsPage() {
 
       // Load categories
       console.log('Fetching categories...');
-      const categoriesResult = await biovisionApi.productCategories.getCategories(); // Using the specific service method
+      const categoriesResult = await biovisionApi.getCategories();
 
       if (!categoriesResult.success) {
         throw new Error(categoriesResult.message || "Failed to fetch categories");

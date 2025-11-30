@@ -56,13 +56,12 @@ const createApiClient = () => {
     'Content-Type': 'application/json',
   };
 
-  // Use JWT token if available, fallback to API key
+  // Use JWT token if available
   if (token) {
     baseHeaders['Authorization'] = `Bearer ${token}`;
     console.log('[USER-SERVICE] Using JWT authentication');
   } else {
-    baseHeaders['X-API-Key'] = USER_SERVICE_CONFIG.FALLBACK_API_KEY;
-    console.log('[USER-SERVICE] Using fallback API key authentication');
+    console.log('[USER-SERVICE] No authentication token available');
   }
 
   const apiCall = async (endpoint: string, options: RequestInit = {}) => {

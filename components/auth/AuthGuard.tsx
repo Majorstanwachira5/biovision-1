@@ -59,7 +59,7 @@ export default function AuthGuard({ children, requireAdmin = false }: AuthGuardP
           const hasAnalyticsDashboard = authService.hasPermission('analytics:dashboard');
           const hasUsersView = authService.hasPermission('users:view');
           const hasContentView = authService.hasPermission('content:view');
-          const isSuperAdmin = user.role_id === '2c0c9b69-557a-4d1c-ace3-5655d1543fee';
+          const isSuperAdmin = (user.role_id || '').toLowerCase() === 'super_admin';
 
           // Allow access if user has any admin-related permission or is authenticated (temporary fix)
           const hasAnyAdminAccess = hasAnalyticsDashboard || hasUsersView || hasContentView || isSuperAdmin || userPermissions.length > 0;

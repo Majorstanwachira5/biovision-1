@@ -1,8 +1,10 @@
 'use client';
 
-import { authService } from '@/lib/services';
+import { authService } from '@/lib/api-config';
 import { useEffect, useState } from 'react';
 
+// Re-export or redefine UserInfo if needed, or import from api-config if exported
+// For now, keeping local definition to avoid breaking changes if api-config changes
 interface UserInfo {
   id: string;
   first_name: string;
@@ -12,6 +14,7 @@ interface UserInfo {
   account_status: string;
   is_verified: boolean;
   last_login: string;
+  role?: any;
 }
 
 interface UseAuthReturn {
@@ -30,36 +33,20 @@ export function useAuth(): UseAuthReturn {
   useEffect(() => {
     // Check if user is already logged in
     const currentUser = authService.getCurrentUser();
-    setUser(currentUser);
+    setUser(currentUser as UserInfo);
     setIsLoading(false);
   }, []);
 
   const login = async (email: string, password: string) => {
     setIsLoading(true);
     try {
-      const response = await fetch('/api/auth/login', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ email, password }),
-      });
+      const result = await authService.login(email, password);
 
-      const data = await response.json();
-
-      if (data.success) {
-        // Store authentication data
-        if (data.token) {
-          localStorage.setItem('token', data.token);
-        }
-        if (data.user) {
-          localStorage.setItem('user_info', JSON.stringify(data.user));
-          setUser(data.user);
-        }
-
+      if (result.success && result.user) {
+        setUser(result.user as UserInfo);
         return { success: true };
       } else {
-        return { success: false, error: data.error };
+        return { success: false, error: result.error || 'Login failed' };
       }
     } catch (error) {
       console.error('Login error:', error);
@@ -71,11 +58,10 @@ export function useAuth(): UseAuthReturn {
 
   const logout = async () => {
     try {
-      await fetch('/api/auth/logout', { method: 'POST' });
+      await authService.logout();
     } catch (error) {
       console.error('Logout error:', error);
     } finally {
-      authService.clearAuth();
       setUser(null);
     }
   };

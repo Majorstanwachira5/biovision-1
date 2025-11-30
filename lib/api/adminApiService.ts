@@ -1,4 +1,6 @@
-const API_BASE_URL = 'http://localhost:5000/api';
+// Import from constants for consistency
+import { API_BASE_URL } from '../constants';
+// Note: Unified backend doesn't use /api prefix
 
 export interface ApiResponse<T> {
   success: boolean;

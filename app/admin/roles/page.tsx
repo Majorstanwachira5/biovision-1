@@ -1,13 +1,13 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { 
-  Shield, 
-  Users, 
-  Key, 
-  Plus, 
-  Edit, 
-  Trash2, 
+import {
+  Shield,
+  Users,
+  Key,
+  Plus,
+  Edit,
+  Trash2,
   Search,
   Check,
   X,
@@ -19,7 +19,8 @@ import {
   ChevronRight
 } from 'lucide-react';
 
-import { authService, API_CONFIG } from '@/lib/api-config';
+import { authService, biovisionApi } from '@/lib/api-config';
+import { USER_SERVICE_ROLES } from '@/lib/user-service-roles';
 import AdminPageGuard from '@/components/auth/AdminPageGuard';
 
 interface Role {
@@ -55,23 +56,23 @@ function RoleManagement() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
-  
+
   const [roles, setRoles] = useState<Role[]>([]);
   const [permissions, setPermissions] = useState<Permission[]>([]);
   const [users, setUsers] = useState<User[]>([]);
-  
+
   // UI state
   const [activeTab, setActiveTab] = useState<'roles' | 'permissions'>('roles');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedRole, setSelectedRole] = useState<Role | null>(null);
   const [expandedRoles, setExpandedRoles] = useState<Set<string>>(new Set());
-  
+
   // Modal states
   const [showCreateRoleModal, setShowCreateRoleModal] = useState(false);
   const [showEditRoleModal, setShowEditRoleModal] = useState(false);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [showPermissionModal, setShowPermissionModal] = useState(false);
-  
+
   // Form data
   const [roleFormData, setRoleFormData] = useState({
     title: '',
@@ -79,7 +80,7 @@ function RoleManagement() {
     is_client_role: true,
     permissions: [] as string[]
   });
-  
+
   const [isProcessing, setIsProcessing] = useState(false);
 
   useEffect(() => {
@@ -90,62 +91,46 @@ function RoleManagement() {
     try {
       setLoading(true);
       setError(null);
-      
-      const token = authService.getToken();
-      if (!token) {
-        setError('Authentication required');
-        return;
-      }
 
-      const headers = {
-        'Content-Type': 'application/json',
-        'x-api-key': API_CONFIG.USER_SERVICE.API_KEY,
-        'Authorization': `Bearer ${token}`,
-      };
-
-      // Load roles via server-side API route
-      const rolesResponse = await fetch('/api/roles', {
-        method: 'GET',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`,
-        },
-      });
-
+      // Load roles via unified API
+      const rolesResponse = await biovisionApi.getRoles();
       let rolesData = [];
-      if (rolesResponse.ok) {
-        const rolesResult = await rolesResponse.json();
-        rolesData = rolesResult.roles || rolesResult.data || [];
+      if (rolesResponse.success) {
+        const rawRoles = rolesResponse.data || [];
+        rolesData = rawRoles.map((r: any) => {
+          if (typeof r === 'string') {
+            const knownRole = USER_SERVICE_ROLES.find(ur => ur.id.toLowerCase() === r.toLowerCase());
+            if (knownRole) {
+              return {
+                ...knownRole,
+                role_permissions: knownRole.permissions.map(p => ({ permissions: p }))
+              };
+            }
+            return {
+              id: r,
+              title: r.replace(/_/g, ' '),
+              description: 'System Role',
+              is_client_role: false,
+              permissions: [],
+              role_permissions: []
+            };
+          }
+          return r;
+        });
       }
 
-      // Load permissions via server-side API route
-      const permissionsResponse = await fetch('/api/permissions', {
-        method: 'GET',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`,
-        },
-      });
-
+      // Load permissions via unified API
+      const permissionsResponse = await biovisionApi.getAllPermissions();
       let permissionsData = [];
-      if (permissionsResponse.ok) {
-        const permissionsResult = await permissionsResponse.json();
-        permissionsData = permissionsResult.permissions || permissionsResult.data || [];
+      if (permissionsResponse.success) {
+        permissionsData = permissionsResponse.data || [];
       }
 
-      // Load users to get role usage counts via server-side API route
-      const usersResponse = await fetch('/api/users', {
-        method: 'GET',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`,
-        },
-      });
-
+      // Load users to get role usage counts via unified API
+      const usersResponse = await biovisionApi.getUsers();
       let usersData = [];
-      if (usersResponse.ok) {
-        const usersResult = await usersResponse.json();
-        usersData = usersResult.users || usersResult.data || [];
+      if (usersResponse.success) {
+        usersData = usersResponse.data || [];
       }
 
       // Calculate role usage
@@ -184,25 +169,16 @@ function RoleManagement() {
   const handleCreateRole = async () => {
     try {
       setIsProcessing(true);
-      
-      const token = authService.getToken();
-      const response = await fetch('/api/roles', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`,
-        },
-        body: JSON.stringify(roleFormData)
-      });
 
-      if (response.ok) {
+      const response = await biovisionApi.createRole(roleFormData);
+
+      if (response.success) {
         setSuccessMessage('Role created successfully!');
         setShowCreateRoleModal(false);
         resetForm();
         loadData();
       } else {
-        const errorData = await response.json();
-        setError(errorData.message || 'Failed to create role');
+        setError(response.message || 'Failed to create role');
       }
     } catch (err) {
       setError('Failed to create role');
@@ -214,26 +190,19 @@ function RoleManagement() {
 
   const handleDeleteRole = async () => {
     if (!selectedRole) return;
-    
+
     try {
       setIsProcessing(true);
-      
-      const token = authService.getToken();
-      const response = await fetch(`/api/roles?id=${selectedRole.id}`, {
-        method: 'DELETE',
-        headers: {
-          'Authorization': `Bearer ${token}`,
-        },
-      });
 
-      if (response.ok) {
+      const response = await biovisionApi.deleteRole(selectedRole.id);
+
+      if (response.success) {
         setSuccessMessage('Role deleted successfully!');
         setShowDeleteModal(false);
         setSelectedRole(null);
         loadData();
       } else {
-        const errorData = await response.json();
-        setError(errorData.message || 'Failed to delete role');
+        setError(response.message || 'Failed to delete role');
       }
     } catch (err) {
       setError('Failed to delete role');
@@ -345,11 +314,10 @@ function RoleManagement() {
         <div className="flex border-b border-gray-200">
           <button
             onClick={() => setActiveTab('roles')}
-            className={`px-4 py-2 font-semibold border-b-2 transition-colors ${
-              activeTab === 'roles'
-                ? 'border-green-500 text-green-600'
-                : 'border-transparent text-gray-600 hover:text-gray-800'
-            }`}
+            className={`px-4 py-2 font-semibold border-b-2 transition-colors ${activeTab === 'roles'
+              ? 'border-green-500 text-green-600'
+              : 'border-transparent text-gray-600 hover:text-gray-800'
+              }`}
           >
             <div className="flex items-center gap-2">
               <Shield className="w-4 h-4" />
@@ -358,11 +326,10 @@ function RoleManagement() {
           </button>
           <button
             onClick={() => setActiveTab('permissions')}
-            className={`px-4 py-2 font-semibold border-b-2 transition-colors ${
-              activeTab === 'permissions'
-                ? 'border-green-500 text-green-600'
-                : 'border-transparent text-gray-600 hover:text-gray-800'
-            }`}
+            className={`px-4 py-2 font-semibold border-b-2 transition-colors ${activeTab === 'permissions'
+              ? 'border-green-500 text-green-600'
+              : 'border-transparent text-gray-600 hover:text-gray-800'
+              }`}
           >
             <div className="flex items-center gap-2">
               <Key className="w-4 h-4" />
@@ -537,7 +504,7 @@ function RoleManagement() {
                 <input
                   type="text"
                   value={roleFormData.title}
-                  onChange={(e) => setRoleFormData({...roleFormData, title: e.target.value})}
+                  onChange={(e) => setRoleFormData({ ...roleFormData, title: e.target.value })}
                   className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
                   placeholder="e.g., Content Editor"
                 />
@@ -548,7 +515,7 @@ function RoleManagement() {
                 </label>
                 <textarea
                   value={roleFormData.description}
-                  onChange={(e) => setRoleFormData({...roleFormData, description: e.target.value})}
+                  onChange={(e) => setRoleFormData({ ...roleFormData, description: e.target.value })}
                   className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
                   placeholder="Describe the role's purpose..."
                   rows={3}
@@ -559,7 +526,7 @@ function RoleManagement() {
                   type="checkbox"
                   id="is_client_role"
                   checked={roleFormData.is_client_role}
-                  onChange={(e) => setRoleFormData({...roleFormData, is_client_role: e.target.checked})}
+                  onChange={(e) => setRoleFormData({ ...roleFormData, is_client_role: e.target.checked })}
                   className="h-4 w-4 text-green-600 border-gray-300 rounded focus:ring-green-500"
                 />
                 <label htmlFor="is_client_role" className="text-sm text-gray-700">
@@ -602,13 +569,13 @@ function RoleManagement() {
               <div className="flex-1">
                 <h2 className="text-lg font-bold text-gray-900 mb-2">Delete Role</h2>
                 <p className="text-gray-600 mb-4">
-                  Are you sure you want to delete the role "{selectedRole.title}"? 
+                  Are you sure you want to delete the role "{selectedRole.title}"?
                   This action cannot be undone.
                 </p>
                 {(selectedRole.user_count ?? 0) > 0 && (
                   <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-3 mb-4">
                     <p className="text-yellow-800 text-sm">
-                      <strong>Warning:</strong> This role is assigned to {selectedRole.user_count ?? 0} user(s). 
+                      <strong>Warning:</strong> This role is assigned to {selectedRole.user_count ?? 0} user(s).
                       Deleting it may affect their access.
                     </p>
                   </div>

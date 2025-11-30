@@ -37,7 +37,7 @@ async function apiRequest<T>(
       headers: {
         'Content-Type': 'application/json',
         // ...options.headers,
-        'x-api-key': API_CONFIG.USER_SERVICE.API_KEY,
+        'x-api-key': API_CONFIG.API_SERVICE.API_KEY,
         'Authorization': 'Bearer ' + '', // Add token if available
       },
       ...options,

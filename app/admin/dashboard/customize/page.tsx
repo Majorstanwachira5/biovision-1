@@ -7,7 +7,7 @@ import dashboardLayouts from '@/app/data/dashboard-layouts.json';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { toast }s from 'sonner';
+import { toast } from 'sonner';
 
 const ALL_WIDGETS = [
   "StatsGrid",

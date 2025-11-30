@@ -38,9 +38,7 @@ export default function ProductsDebugPage() {
       }
 
       log('Testing categories...');
-      // Assuming a getProductCategories method exists or is handled
-      // For now, let's assume getCategories is available on productCategories or directly on biovisionApi
-      const categoriesResult = await biovisionApi.getProductCategories(); // Assuming this method now exists
+      const categoriesResult = await biovisionApi.getCategories();
       if(categoriesResult.success) {
         log(`Categories API Success: Found ${categoriesResult.data?.length || 0} categories`);
         setCategories({ data: categoriesResult.data || [] });

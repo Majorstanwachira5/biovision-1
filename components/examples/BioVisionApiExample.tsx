@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import biovisionService from '@/lib/api/biovisionService';
+import { biovisionApi, API_CONFIG } from '@/lib/api-config';
 import type { Product, ProductCategory, Outlet, Event } from '@/types/biovisionApi';
 
 interface ApiState<T> {
@@ -21,11 +21,11 @@ export default function BioVisionApiExample() {
   const checkHealth = async () => {
     setHealth({ data: null, loading: true, error: null });
     try {
-      const response = await biovisionService.health.checkHealth();
+      const response = await biovisionApi.checkHealth();
       if (response.success) {
         setHealth({ data: response.data, loading: false, error: null });
       } else {
-        setHealth({ data: null, loading: false, error: response.error || 'Health check failed' });
+        setHealth({ data: null, loading: false, error: response.message || 'Health check failed' });
       }
     } catch (error) {
       setHealth({ data: null, loading: false, error: error instanceof Error ? error.message : 'Unknown error' });
@@ -36,11 +36,11 @@ export default function BioVisionApiExample() {
   const loadCategories = async () => {
     setCategories({ data: null, loading: true, error: null });
     try {
-      const response = await biovisionService.productCategories.getCategories();
+      const response = await biovisionApi.getCategories();
       if (response.success) {
         setCategories({ data: response.data || [], loading: false, error: null });
       } else {
-        setCategories({ data: null, loading: false, error: response.error || 'Failed to load categories' });
+        setCategories({ data: null, loading: false, error: response.message || 'Failed to load categories' });
       }
     } catch (error) {
       setCategories({ data: null, loading: false, error: error instanceof Error ? error.message : 'Unknown error' });
@@ -51,11 +51,11 @@ export default function BioVisionApiExample() {
   const loadProducts = async () => {
     setProducts({ data: null, loading: true, error: null });
     try {
-      const response = await biovisionService.products.getProducts({ limit: 10 });
+      const response = await biovisionApi.getProducts({ limit: 10 });
       if (response.success) {
         setProducts({ data: response.data || [], loading: false, error: null });
       } else {
-        setProducts({ data: null, loading: false, error: response.error || 'Failed to load products' });
+        setProducts({ data: null, loading: false, error: response.message || 'Failed to load products' });
       }
     } catch (error) {
       setProducts({ data: null, loading: false, error: error instanceof Error ? error.message : 'Unknown error' });
@@ -66,11 +66,11 @@ export default function BioVisionApiExample() {
   const loadOutlets = async () => {
     setOutlets({ data: null, loading: true, error: null });
     try {
-      const response = await biovisionService.outlets.getOutlets();
+      const response = await biovisionApi.getOutlets();
       if (response.success) {
         setOutlets({ data: response.data || [], loading: false, error: null });
       } else {
-        setOutlets({ data: null, loading: false, error: response.error || 'Failed to load outlets' });
+        setOutlets({ data: null, loading: false, error: response.message || 'Failed to load outlets' });
       }
     } catch (error) {
       setOutlets({ data: null, loading: false, error: error instanceof Error ? error.message : 'Unknown error' });
@@ -81,11 +81,11 @@ export default function BioVisionApiExample() {
   const loadEvents = async () => {
     setEvents({ data: null, loading: true, error: null });
     try {
-      const response = await biovisionService.events.getEvents();
+      const response = await biovisionApi.getEvents();
       if (response.success) {
         setEvents({ data: response.data || [], loading: false, error: null });
       } else {
-        setEvents({ data: null, loading: false, error: response.error || 'Failed to load events' });
+        setEvents({ data: null, loading: false, error: response.message || 'Failed to load events' });
       }
     } catch (error) {
       setEvents({ data: null, loading: false, error: error instanceof Error ? error.message : 'Unknown error' });
@@ -260,9 +260,9 @@ export default function BioVisionApiExample() {
       <div className="mt-8 p-4 bg-gray-50 rounded-lg">
         <h3 className="text-lg font-semibold mb-3">API Configuration</h3>
         <div className="text-sm text-gray-700">
-          <p><strong>Base URL:</strong> {biovisionService.config.baseUrl}</p>
-          <p><strong>API Key:</strong> {biovisionService.config.apiKey ? '✓ Configured' : '✗ Not configured'}</p>
-          <p><strong>Timeout:</strong> {biovisionService.config.timeout}ms</p>
+          <p><strong>Base URL:</strong> {API_CONFIG.API_SERVICE.BASE_URL}</p>
+          <p><strong>API Key:</strong> {API_CONFIG.API_SERVICE.API_KEY ? '✓ Configured' : '✗ Not configured'}</p>
+          <p><strong>Environment:</strong> {process.env.NODE_ENV}</p>
         </div>
       </div>
     </div>

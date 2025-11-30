@@ -12,7 +12,7 @@ const API_KEY = process.env.NEXT_PUBLIC_API_KEY || 'your_api_key_here';
 // Helper function for authenticated requests
 async function authenticatedRequest(url: string, options: RequestInit = {}) {
   const token = typeof window !== 'undefined' ? localStorage.getItem('token') : null;
-  
+
   const initialHeaders: Record<string, string> = {
     'Content-Type': 'application/json',
     'X-API-Key': API_KEY,
@@ -66,10 +66,13 @@ export const contentManagementApi = {
       type: content.type || 'article', // Default to 'article' if no type specified
       excerpt: content.excerpt || content.story,
       status: content.status || (content.published ? 'published' : 'draft'),
+      slug: content.slug,
+      featuredImage: content.featuredImage,
+      images: content.images,
       // Remove fields that API doesn't accept in create requests
-      // slug, authorId, categoryIds, featuredImageUrl are not accepted
+      // authorId, categoryIds are not accepted
     };
-    
+
     console.log('[CONTENT-API] Creating content with payload:', payload);
     return authenticatedRequest(`${API_URLS.API}/content`, {
       method: 'POST',

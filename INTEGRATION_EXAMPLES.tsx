@@ -97,7 +97,9 @@ export function ProductsManagementPage() {
 export function EventCreationForm() {
   const [imageUrl, setImageUrl] = useState('');
   const createEvent = useApiMutation(eventService.createEvent);
-  const uploadMedia = useApiMutation(mediaService.uploadFile);
+  const uploadMedia = useApiMutation((params: { file: File; category: string }) =>
+    mediaService.uploadFile(params.file, params.category)
+  );
 
   async function handleImageUpload(file: File) {
     try {
@@ -297,7 +299,9 @@ function StatCard({ title, value, icon }: { title: string; value: number; icon: 
 export function SurveyBuilder() {
   const [questions, setQuestions] = useState<any[]>([]);
   const createSurvey = useApiMutation(surveyService.createSurvey);
-  const addQuestion = useApiMutation(surveyService.addQuestion);
+  const addQuestion = useApiMutation((params: { surveyId: string; data: any }) =>
+    surveyService.addQuestion(params.surveyId, params.data)
+  );
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -445,7 +449,9 @@ export function SurveyBuilder() {
 export function ContentDetailPage({ contentId }: { contentId: string }) {
   const { data: content, loading: contentLoading } = useContentById(contentId);
   const { data: comments, loading: commentsLoading, refetch } = useComments(contentId);
-  const createComment = useApiMutation(commentService.createComment);
+  const createComment = useApiMutation((params: { contentId: string; data: any }) =>
+    commentService.createComment(params.contentId, params.data)
+  );
 
   async function handleCommentSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();

@@ -216,7 +216,7 @@ export interface ContentCategory {
 
 export interface Comment {
   id: string;
-  content: string;
+  text: string;
   status: CommentStatus;
   contentId: string;
   content?: Content;
@@ -584,8 +584,13 @@ export interface RolePermission {
   createdAt: string;
 }
 
-export interface RoleWithPermissions extends Role {
+export interface RoleWithPermissions {
+  id: string;
+  name: string;
+  description?: string;
   permissions: string[];
+  createdAt?: string;
+  updatedAt?: string;
 }
 
 export interface PermissionDto {

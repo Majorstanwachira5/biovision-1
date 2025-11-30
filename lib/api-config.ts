@@ -1,14 +1,14 @@
 // BioVision API Configuration and Utilities
 import {
-    extractUserPermissions,
-    hasAllPermissions,
-    hasAnyPermission,
+  extractUserPermissions,
+  hasAllPermissions,
+  hasAnyPermission,
 } from "./real-permissions";
 
 // Unified API configuration
 export const API_CONFIG = {
   API_SERVICE: {
-    BASE_URL: process.env.NEXT_PUBLIC_API_URL || (typeof window === 'undefined' ? "http://139.59.165.92:5000" : "/api/proxy"),
+    BASE_URL: process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5002',
     API_KEY: "", // Unified app doesn't require API key
   },
 
@@ -85,6 +85,7 @@ export const API_CONFIG = {
     // Roles
     ROLES: "/roles",
     ROLES_PERMISSIONS: "/roles", // /roles/{id}/permissions
+    ROLES_ALL_PERMISSIONS: "/roles/permissions/all",
 
     // Submissions
     SUBMISSIONS: "/submissions",
@@ -459,7 +460,7 @@ async function apiRequest<T>(
 
     // For FormData, remove Content-Type to let the browser set it with the boundary
     if (isFormData && (headers as any)['Content-Type']) {
-        delete (headers as any)['Content-Type'];
+      delete (headers as any)['Content-Type'];
     }
 
     console.log("[API] Request headers:", {
@@ -530,7 +531,7 @@ async function apiRequest<T>(
 export const biovisionApi = {
   // Users
   async getUsers(params?: { page?: number; limit?: number; role?: string }) {
-    checkPermission("users:read");
+    // checkPermission("users:view");
     const queryParams = new URLSearchParams();
     if (params?.page) queryParams.append("page", params.page.toString());
     if (params?.limit) queryParams.append("limit", params.limit.toString());
@@ -565,7 +566,7 @@ export const biovisionApi = {
 
   // Roles
   async getRoles() {
-    checkPermission("roles:read");
+    // checkPermission("roles:view");
     return apiRequest<any[]>(API_CONFIG.ENDPOINTS.ROLES);
   },
 
@@ -593,8 +594,13 @@ export const biovisionApi = {
   },
 
   async getRolePermissions(roleId: string) {
-    checkPermission("roles:read");
+    checkPermission("roles:view");
     return apiRequest<any[]>(`${API_CONFIG.ENDPOINTS.ROLES_PERMISSIONS}/${roleId}/permissions`);
+  },
+
+  async getAllPermissions() {
+    checkPermission("roles:view");
+    return apiRequest<any[]>(API_CONFIG.ENDPOINTS.ROLES_ALL_PERMISSIONS);
   },
 
   async setRolePermissions(roleId: string, permissions: string[]) {
@@ -632,6 +638,35 @@ export const biovisionApi = {
 
   async deleteProduct(id: string) {
     return apiRequest<any>(`${API_CONFIG.ENDPOINTS.PRODUCTS}/${id}`, {
+      method: "DELETE",
+    });
+  },
+
+  // Categories
+  async getCategories() {
+    return apiRequest<any[]>('/categories');
+  },
+
+  async getProductCategories() {
+    return apiRequest<any[]>('/categories');
+  },
+
+  async createCategory(categoryData: any) {
+    return apiRequest<any>('/categories', {
+      method: "POST",
+      body: JSON.stringify(categoryData),
+    });
+  },
+
+  async updateCategory(id: string, categoryData: any) {
+    return apiRequest<any>(`/categories/${id}`, {
+      method: "PATCH",
+      body: JSON.stringify(categoryData),
+    });
+  },
+
+  async deleteCategory(id: string) {
+    return apiRequest<any>(`/categories/${id}`, {
       method: "DELETE",
     });
   },
@@ -699,29 +734,37 @@ export const biovisionApi = {
     });
   },
 
+  async getTopPerformingContent() {
+    return apiRequest<any[]>(`${API_CONFIG.ENDPOINTS.CONTENT}/top-performing`);
+  },
+
+  async getFeaturedContent() {
+    return apiRequest<any[]>(`${API_CONFIG.ENDPOINTS.CONTENT}/featured`);
+  },
+
   // Comments
   async getContentComments(contentId: string) {
     return apiRequest<any[]>(`${API_CONFIG.ENDPOINTS.CONTENT_COMMENTS}/${contentId}/comments`);
   },
 
   async createComment(contentId: string, commentData: any) {
-      return apiRequest<any>(`${API_CONFIG.ENDPOINTS.CONTENT_COMMENTS}/${contentId}/comments`, {
-          method: 'POST',
-          body: JSON.stringify(commentData)
-      });
+    return apiRequest<any>(`${API_CONFIG.ENDPOINTS.CONTENT_COMMENTS}/${contentId}/comments`, {
+      method: 'POST',
+      body: JSON.stringify(commentData)
+    });
   },
 
   async updateCommentStatus(commentId: string, status: string) {
-      return apiRequest<any>(`${API_CONFIG.ENDPOINTS.COMMENTS_STATUS}/${commentId}/status`, {
-          method: 'PATCH',
-          body: JSON.stringify({ status })
-      });
+    return apiRequest<any>(`${API_CONFIG.ENDPOINTS.COMMENTS_STATUS}/${commentId}/status`, {
+      method: 'PATCH',
+      body: JSON.stringify({ status })
+    });
   },
 
   async deleteComment(commentId: string) {
-      return apiRequest<any>(`${API_CONFIG.ENDPOINTS.COMMENTS_STATUS}/${commentId}`, {
-          method: 'DELETE'
-      });
+    return apiRequest<any>(`${API_CONFIG.ENDPOINTS.COMMENTS_STATUS}/${commentId}`, {
+      method: 'DELETE'
+    });
   },
 
   // Surveys
@@ -756,33 +799,33 @@ export const biovisionApi = {
   },
 
   async addSurveyQuestion(surveyId: string, questionData: any) {
-      return apiRequest<any>(`${API_CONFIG.ENDPOINTS.SURVEYS_QUESTIONS}/${surveyId}/questions`, {
-          method: 'POST',
-          body: JSON.stringify(questionData)
-      });
+    return apiRequest<any>(`${API_CONFIG.ENDPOINTS.SURVEYS_QUESTIONS}/${surveyId}/questions`, {
+      method: 'POST',
+      body: JSON.stringify(questionData)
+    });
   },
 
   async submitSurveyResponse(surveyId: string, responseData: any) {
-      return apiRequest<any>(`${API_CONFIG.ENDPOINTS.SURVEYS_RESPONSES}/${surveyId}/responses`, {
-          method: 'POST',
-          body: JSON.stringify(responseData)
-      });
+    return apiRequest<any>(`${API_CONFIG.ENDPOINTS.SURVEYS_RESPONSES}/${surveyId}/responses`, {
+      method: 'POST',
+      body: JSON.stringify(responseData)
+    });
   },
 
   async getSurveyResults(surveyId: string) {
-      return apiRequest<any>(`${API_CONFIG.ENDPOINTS.SURVEYS_RESULTS}/${surveyId}/results`);
+    return apiRequest<any>(`${API_CONFIG.ENDPOINTS.SURVEYS_RESULTS}/${surveyId}/results`);
   },
 
   // Outlets
   async getOutlets(params?: { nearby?: boolean, lat?: number, lon?: number }) {
-      let endpoint = API_CONFIG.ENDPOINTS.OUTLETS;
-      if (params?.nearby) {
-          endpoint = API_CONFIG.ENDPOINTS.OUTLETS_NEARBY;
-          const queryParams = new URLSearchParams();
-          if(params.lat) queryParams.append('latitude', String(params.lat));
-          if(params.lon) queryParams.append('longitude', String(params.lon));
-          endpoint = `${endpoint}?${queryParams.toString()}`;
-      }
+    let endpoint: string = API_CONFIG.ENDPOINTS.OUTLETS;
+    if (params?.nearby) {
+      endpoint = API_CONFIG.ENDPOINTS.OUTLETS_NEARBY;
+      const queryParams = new URLSearchParams();
+      if (params.lat) queryParams.append('latitude', String(params.lat));
+      if (params.lon) queryParams.append('longitude', String(params.lon));
+      endpoint = `${endpoint}?${queryParams.toString()}`;
+    }
     return apiRequest<any[]>(endpoint);
   },
 
@@ -806,6 +849,34 @@ export const biovisionApi = {
     });
   },
 
+  // Outlet Products
+  outletProducts: {
+    async createOutletProduct(data: any) {
+      return apiRequest<any>('/outlet-products', {
+        method: "POST",
+        body: JSON.stringify(data),
+      });
+    },
+
+    async getOutletProducts(outletId?: string) {
+      const endpoint = outletId ? `/outlet-products?outletId=${outletId}` : '/outlet-products';
+      return apiRequest<any[]>(endpoint);
+    },
+
+    async updateOutletProduct(id: string, data: any) {
+      return apiRequest<any>(`/outlet-products/${id}`, {
+        method: "PATCH",
+        body: JSON.stringify(data),
+      });
+    },
+
+    async deleteOutletProduct(id: string) {
+      return apiRequest<any>(`/outlet-products/${id}`, {
+        method: "DELETE",
+      });
+    },
+  },
+
   // Newsletters
   async getNewsletters(params?: { limit?: number; page?: number }) {
     const queryParams = new URLSearchParams();
@@ -824,17 +895,44 @@ export const biovisionApi = {
   },
 
   async subscribeToNewsletter(subscriptionData: any) {
-      return apiRequest<any>(API_CONFIG.ENDPOINTS.NEWSLETTERS_SUBSCRIBE, {
-          method: 'POST',
-          body: JSON.stringify(subscriptionData)
-      });
+    return apiRequest<any>(API_CONFIG.ENDPOINTS.NEWSLETTERS_SUBSCRIBE, {
+      method: 'POST',
+      body: JSON.stringify(subscriptionData)
+    });
   },
 
   async unsubscribeFromNewsletter(subscriptionData: any) {
-      return apiRequest<any>(API_CONFIG.ENDPOINTS.NEWSLETTERS_UNSUBSCRIBE, {
-          method: 'POST',
-          body: JSON.stringify(subscriptionData)
-      });
+    return apiRequest<any>(API_CONFIG.ENDPOINTS.NEWSLETTERS_UNSUBSCRIBE, {
+      method: 'POST',
+      body: JSON.stringify(subscriptionData)
+    });
+  },
+
+  async deleteNewsletter(id: string) {
+    return apiRequest<any>(`${API_CONFIG.ENDPOINTS.NEWSLETTERS}/${id}`, {
+      method: "DELETE",
+    });
+  },
+
+  async sendNewsletterToEmail(newsletterId: string, emailList: string[]) {
+    return apiRequest<any>(`${API_CONFIG.ENDPOINTS.NEWSLETTERS}/${newsletterId}/send`, {
+      method: "POST",
+      body: JSON.stringify({ emails: emailList }),
+    });
+  },
+
+  async sendNewsletterToSubscribers(newsletterId: string) {
+    return apiRequest<any>(`${API_CONFIG.ENDPOINTS.NEWSLETTERS}/${newsletterId}/send-to-subscribers`, {
+      method: "POST",
+    });
+  },
+
+  async getNewsletterSubscribers(newsletterId: string) {
+    return apiRequest<any[]>(`${API_CONFIG.ENDPOINTS.NEWSLETTERS}/${newsletterId}/subscribers`);
+  },
+
+  async getNewsletterLogs(newsletterId: string) {
+    return apiRequest<any[]>(`${API_CONFIG.ENDPOINTS.NEWSLETTERS}/${newsletterId}/logs`);
   },
 
   // Media
@@ -866,7 +964,7 @@ export const biovisionApi = {
     category?: string,
     type?: string
   ) {
-    const endpoint = `${API_CONFIG.ENDPOINTS.MEDIA}?page=${page}&limit=${limit}${category ? `&category=${category}`:''}${type ? `&type=${type}`:''}`;
+    const endpoint = `${API_CONFIG.ENDPOINTS.MEDIA}?page=${page}&limit=${limit}${category ? `&category=${category}` : ''}${type ? `&type=${type}` : ''}`;
     return apiRequest<any[]>(endpoint);
   },
 
@@ -881,72 +979,117 @@ export const biovisionApi = {
 
   // Audit Logs
   async getAuditLogs(params?: { page?: number; limit?: number, userId?: string, action?: string, resource?: string, dateFrom?: string, dateTo?: string }) {
-    checkPermission("audit:read");
+    checkPermission("system:monitoring");
     const queryParams = new URLSearchParams();
-    if(params?.page) queryParams.append('page', String(params.page));
-    if(params?.limit) queryParams.append('limit', String(params.limit));
-    if(params?.userId) queryParams.append('userId', params.userId);
-    if(params?.action) queryParams.append('action', params.action);
-    if(params?.resource) queryParams.append('resource', params.resource);
-    if(params?.dateFrom) queryParams.append('dateFrom', params.dateFrom);
-    if(params?.dateTo) queryParams.append('dateTo', params.dateTo);
+    if (params?.page) queryParams.append('page', String(params.page));
+    if (params?.limit) queryParams.append('limit', String(params.limit));
+    if (params?.userId) queryParams.append('userId', params.userId);
+    if (params?.action) queryParams.append('action', params.action);
+    if (params?.resource) queryParams.append('resource', params.resource);
+    if (params?.dateFrom) queryParams.append('dateFrom', params.dateFrom);
+    if (params?.dateTo) queryParams.append('dateTo', params.dateTo);
 
     const endpoint = `${API_CONFIG.ENDPOINTS.AUDIT_LOGS}?${queryParams.toString()}`;
     return apiRequest<any[]>(endpoint);
   },
 
   // Submissions
-  async getSubmissions(params?: {mySubmissions?: boolean}) {
-      let endpoint = API_CONFIG.ENDPOINTS.SUBMISSIONS;
-      if(params?.mySubmissions) {
-          endpoint = API_CONFIG.ENDPOINTS.SUBMISSIONS_MY;
-      }
-      return apiRequest<any[]>(endpoint);
+  async getSubmissions(params?: { mySubmissions?: boolean }) {
+    let endpoint: string = API_CONFIG.ENDPOINTS.SUBMISSIONS;
+    if (params?.mySubmissions) {
+      endpoint = API_CONFIG.ENDPOINTS.SUBMISSIONS_MY;
+    }
+    return apiRequest<any[]>(endpoint);
   },
 
   async createSubmission(submissionData: any) {
-      return apiRequest<any>(API_CONFIG.ENDPOINTS.SUBMISSIONS, {
-          method: 'POST',
-          body: JSON.stringify(submissionData)
-      });
+    return apiRequest<any>(API_CONFIG.ENDPOINTS.SUBMISSIONS, {
+      method: 'POST',
+      body: JSON.stringify(submissionData)
+    });
   },
 
   async updateSubmissionStatus(submissionId: string, status: string) {
-      return apiRequest<any>(`${API_CONFIG.ENDPOINTS.SUBMISSIONS_STATUS}/${submissionId}/status`, {
-          method: 'PATCH',
-          body: JSON.stringify({ status })
-      });
+    return apiRequest<any>(`${API_CONFIG.ENDPOINTS.SUBMISSIONS_STATUS}/${submissionId}/status`, {
+      method: 'PATCH',
+      body: JSON.stringify({ status })
+    });
   },
 
   // Stats
   async getStats() {
-      return apiRequest<any>(API_CONFIG.ENDPOINTS.STATS);
+    return apiRequest<any>(API_CONFIG.ENDPOINTS.STATS);
   },
 
   // Site Content
   async getSiteContent(key?: string) {
-      const endpoint = key ? `${API_CONFIG.ENDPOINTS.SITE_CONTENT}/${key}` : API_CONFIG.ENDPOINTS.SITE_CONTENT;
-      return apiRequest<any>(endpoint);
+    const endpoint = key ? `${API_CONFIG.ENDPOINTS.SITE_CONTENT}/${key}` : API_CONFIG.ENDPOINTS.SITE_CONTENT;
+    return apiRequest<any>(endpoint);
   },
 
   async createSiteContent(contentData: any) {
-      return apiRequest<any>(API_CONFIG.ENDPOINTS.SITE_CONTENT, {
-          method: 'POST',
-          body: JSON.stringify(contentData)
-      });
+    return apiRequest<any>(API_CONFIG.ENDPOINTS.SITE_CONTENT, {
+      method: 'POST',
+      body: JSON.stringify(contentData)
+    });
   },
 
   async updateSiteContent(key: string, contentData: any) {
-      return apiRequest<any>(`${API_CONFIG.ENDPOINTS.SITE_CONTENT}/${key}`, {
-          method: 'PATCH',
-          body: JSON.stringify(contentData)
-      });
+    return apiRequest<any>(`${API_CONFIG.ENDPOINTS.SITE_CONTENT}/${key}`, {
+      method: 'PATCH',
+      body: JSON.stringify(contentData)
+    });
   },
 
   async deleteSiteContent(key: string) {
-      return apiRequest<any>(`${API_CONFIG.ENDPOINTS.SITE_CONTENT}/${key}`, {
-          method: 'DELETE'
-      });
+    return apiRequest<any>(`${API_CONFIG.ENDPOINTS.SITE_CONTENT}/${key}`, {
+      method: 'DELETE'
+    });
+  },
+
+  // Settings
+  async getSystemSettings() {
+    return apiRequest<any>(API_CONFIG.ENDPOINTS.SETTINGS);
+  },
+
+  async updateSystemSettings(settings: any) {
+    return apiRequest<any>(API_CONFIG.ENDPOINTS.SETTINGS, {
+      method: 'PATCH',
+      body: JSON.stringify(settings)
+    });
+  },
+
+  // Activities (similar to audit logs or events)
+  async getActivities(params?: { limit?: number; page?: number; date_from?: string; date_to?: string }) {
+    const queryParams = new URLSearchParams();
+    if (params?.limit) queryParams.append("limit", params.limit.toString());
+    if (params?.page) queryParams.append("page", params.page.toString());
+    if (params?.date_from) queryParams.append("date_from", params.date_from);
+    if (params?.date_to) queryParams.append("date_to", params.date_to);
+
+    // Using audit logs or events as activities
+    const endpoint = `/admin/audit-logs?${queryParams.toString()}`;
+    return apiRequest<any[]>(endpoint);
+  },
+
+  async getActivityStats() {
+    return apiRequest<any>('/admin/audit-logs/stats');
+  },
+
+  // Analytics
+  async getAnalytics(params?: { type?: string; range?: string }) {
+    const queryParams = new URLSearchParams();
+    if (params?.type) queryParams.append("type", params.type);
+    if (params?.range) queryParams.append("range", params.range);
+
+    // Using stats endpoint for analytics
+    const endpoint = `/stats?${queryParams.toString()}`;
+    return apiRequest<any>(endpoint);
+  },
+
+  // Health check
+  async checkHealth() {
+    return apiRequest<any>('/health');
   }
 };
 

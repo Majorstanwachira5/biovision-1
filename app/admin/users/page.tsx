@@ -26,7 +26,7 @@ import AddUserModal from "@/components/admin/modal/AddUsermodal";
 import RoleDisplay, { CurrentUserRole } from "@/components/admin/RoleDisplay";
 import RolePermissionManager from "@/components/admin/RolePermissionManager";
 import AdminPageGuard from "@/components/auth/AdminPageGuard";
-import { API_CONFIG, authService } from "@/lib/api-config";
+import { API_CONFIG, authService, biovisionApi } from "@/lib/api-config";
 import { components, layout, typography } from "@/lib/biovision5-design";
 import { FEATURE_PERMISSIONS } from "@/lib/real-permissions";
 import {
@@ -157,54 +157,51 @@ function EnrichedUserManagement() {
       const currentUser = authService.getCurrentUser();
       console.log("[USER-MANAGEMENT] Current authenticated user:", currentUser);
 
-      // Load Users via admin API route (which we know works)
-      const usersResponse = await fetch("/api/admin/users", {
-        method: "GET",
-        headers: {
-          "Content-Type": "application/json",
-        },
-      });
+      // Load Users via unified API client
+      const response = await biovisionApi.getUsers();
 
       let users = [];
-      if (usersResponse.ok) {
-        const userData = await usersResponse.json();
-        // Admin API returns {success: true, data: {users: [...]}}
-        if (userData.success && userData.data && userData.data.users) {
-          users = userData.data.users;
-        } else {
-          users = userData.users || userData.data || userData || [];
-        }
+      if (response.success) {
+        users = response.data || [];
         console.log(
-          "[USER-MANAGEMENT] Fetched users via admin API route:",
+          "[USER-MANAGEMENT] Fetched users via unified API:",
           users.length
         );
       } else {
-        const errorData = await usersResponse.json().catch(() => null);
-        console.error("[USER-MANAGEMENT] Failed to fetch users:", {
-          status: usersResponse.status,
-          statusText: usersResponse.statusText,
-          error: errorData,
-        });
-        throw new Error(
-          `Failed to fetch users: ${usersResponse.status} - ${
-            errorData?.error || "Unknown error"
-          }`
+        console.error(
+          "[USER-MANAGEMENT] Failed to fetch users:",
+          response.message
         );
+        // Don't throw here, just log, so we can try to load roles/permissions
       }
 
       // Also load roles from User Service
-      const rolesResponse = await fetch("/api/roles", {
-        method: "GET",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${authService.getToken()}`,
-        },
-      });
+      // Also load roles from Unified API
+      const rolesResponse = await biovisionApi.getRoles();
 
       let rolesFromService = [];
-      if (rolesResponse.ok) {
-        const rolesData = await rolesResponse.json();
-        rolesFromService = rolesData.roles || rolesData.data || [];
+      if (rolesResponse.success) {
+        const rolesData = rolesResponse.data || [];
+        const rawRoles = Array.isArray(rolesData) ? rolesData : (rolesData.roles || rolesData.data || []);
+
+        // Map string roles to objects if needed
+        rolesFromService = rawRoles.map((r: any) => {
+          if (typeof r === 'string') {
+            // Try to find in USER_SERVICE_ROLES first to get nice title/description
+            const knownRole = USER_SERVICE_ROLES.find(ur => ur.id.toLowerCase() === r.toLowerCase());
+            if (knownRole) return knownRole;
+
+            return {
+              id: r,
+              title: r.charAt(0).toUpperCase() + r.slice(1).toLowerCase().replace(/_/g, ' '),
+              description: "Role from system",
+              is_client_role: false,
+              permissions: []
+            };
+          }
+          return r;
+        });
+
         console.log(
           "[USER-MANAGEMENT] Fetched roles from User Service:",
           rolesFromService.length
@@ -214,15 +211,15 @@ function EnrichedUserManagement() {
       // Transform users data to match our interface
       const transformedUsers: UserItem[] = users.map((user: any) => ({
         id: user.id,
-        firstName: user.first_name || "Unknown",
-        lastName: user.last_name || "User",
+        firstName: user.firstName || user.first_name || "Unknown",
+        lastName: user.lastName || user.last_name || "User",
         email: user.email,
-        role: user.role_id || "consumer",
-        status: user.account_status || "pending",
-        countryCode: user.country_code || "+254",
-        createdAt: user.created_at || new Date().toISOString(),
-        updatedAt: user.updated_at || new Date().toISOString(),
-        phone: user.phone_number,
+        role: user.role || user.role_id || "consumer",
+        status: user.accountStatus || user.account_status || "pending",
+        countryCode: user.countryCode || user.country_code || "+254",
+        createdAt: user.createdAt || user.created_at || new Date().toISOString(),
+        updatedAt: user.updatedAt || user.updated_at || new Date().toISOString(),
+        phone: user.phoneNumber || user.phone_number,
       }));
 
       // Use real roles from User Service or fallback to local ones
@@ -281,6 +278,7 @@ function EnrichedUserManagement() {
         method: "DELETE",
         headers: {
           "Content-Type": "application/json",
+          Authorization: `Bearer ${authService.getToken()}`,
         },
         body: JSON.stringify({ userId }),
       });
@@ -307,20 +305,9 @@ function EnrichedUserManagement() {
   const handleUpdateUserStatus = async (userId: string, newStatus: string) => {
     setIsProcessing(true);
     try {
-      const response = await fetch(
-        `${API_CONFIG.API_SERVICE.BASE_URL}${API_CONFIG.ENDPOINTS.USERS}/${userId}`,
-        {
-          method: "PUT",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${authService.getToken()}`,
-          },
-          body: JSON.stringify({ account_status: newStatus }),
-          mode: "cors",
-        }
-      );
+      const response = await biovisionApi.updateUser(userId, { accountStatus: newStatus });
 
-      if (response.ok) {
+      if (response.success) {
         setUsers((prev) =>
           prev.map((u) =>
             u.id === userId ? { ...u, status: newStatus as any } : u
@@ -329,7 +316,7 @@ function EnrichedUserManagement() {
         setSuccessMessage(`User status updated to ${newStatus}!`);
         await loadAllData(); // Refresh stats
       } else {
-        throw new Error(`Failed to update user status: ${response.status}`);
+        throw new Error(response.message || `Failed to update user status`);
       }
     } catch (err) {
       console.error("[USER-MANAGEMENT] Update status error:", err);
@@ -342,26 +329,15 @@ function EnrichedUserManagement() {
   const handleAssignRole = async (userId: string, roleId: string) => {
     setIsProcessing(true);
     try {
-      const response = await fetch(
-        `${API_CONFIG.API_SERVICE.BASE_URL}${API_CONFIG.ENDPOINTS.USERS}/${userId}`,
-        {
-          method: "PUT",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${authService.getToken()}`,
-          },
-          body: JSON.stringify({ role_id: roleId }),
-          mode: "cors",
-        }
-      );
+      const response = await biovisionApi.updateUser(userId, { role: roleId });
 
-      if (response.ok) {
+      if (response.success) {
         setUsers((prev) =>
           prev.map((u) => (u.id === userId ? { ...u, role: roleId } : u))
         );
         setSuccessMessage("User role updated successfully!");
       } else {
-        throw new Error(`Failed to assign role: ${response.status}`);
+        throw new Error(response.message || `Failed to assign role`);
       }
     } catch (err) {
       console.error("[USER-MANAGEMENT] Assign role error:", err);
@@ -376,31 +352,31 @@ function EnrichedUserManagement() {
   const handleEditUser = async (userId: string, formData: any) => {
     setIsProcessing(true);
     try {
-      const response = await fetch("/api/admin/users/update", {
-        method: "PUT",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ userId, ...formData }),
+      const response = await biovisionApi.updateUser(userId, {
+        firstName: formData.firstName,
+        lastName: formData.lastName,
+        email: formData.email,
+        phoneNumber: formData.phone,
+        country: formData.countryCode,
+        role: formData.role,
+        accountStatus: formData.status,
       });
 
-      const result = await response.json();
-
-      if (response.ok && result.success) {
+      if (response.success) {
         setUsers((prev) =>
           prev.map((u) =>
             u.id === userId
               ? {
-                  ...u,
-                  firstName: formData.firstName,
-                  lastName: formData.lastName,
-                  email: formData.email,
-                  role: formData.role,
-                  status: formData.status as any,
-                  phone: formData.phone,
-                  countryCode: formData.countryCode,
-                  updatedAt: new Date().toISOString(),
-                }
+                ...u,
+                firstName: formData.firstName,
+                lastName: formData.lastName,
+                email: formData.email,
+                role: formData.role,
+                status: formData.status as any,
+                phone: formData.phone,
+                countryCode: formData.countryCode,
+                updatedAt: new Date().toISOString(),
+              }
               : u
           )
         );
@@ -409,11 +385,11 @@ function EnrichedUserManagement() {
         setSelectedUser(null);
         await loadAllData(); // Refresh stats
       } else {
-        throw new Error(result.error || "Failed to update user");
+        throw new Error(response.message || `Failed to update user`);
       }
     } catch (err) {
       console.error("[USER-MANAGEMENT] Update user error:", err);
-      setError("Failed to update user. Please try again.");
+      setError(err instanceof Error ? err.message : "Failed to update user. Please try again.");
     } finally {
       setIsProcessing(false);
     }
@@ -463,17 +439,7 @@ function EnrichedUserManagement() {
     try {
       // Delete selected users
       const deletePromises = Array.from(selectedUsers).map((userId) =>
-        fetch(
-          `${API_CONFIG.API_SERVICE.BASE_URL}${API_CONFIG.ENDPOINTS.USERS}/${userId}`,
-          {
-            method: "DELETE",
-            headers: {
-              "Content-Type": "application/json",
-              Authorization: `Bearer ${authService.getToken()}`,
-            },
-            mode: "cors",
-          }
-        )
+        biovisionApi.deleteUser(userId)
       );
 
       await Promise.all(deletePromises);
@@ -497,18 +463,7 @@ function EnrichedUserManagement() {
     setIsProcessing(true);
     try {
       const updatePromises = Array.from(selectedUsers).map((userId) =>
-        fetch(
-          `${API_CONFIG.API_SERVICE.BASE_URL}${API_CONFIG.ENDPOINTS.USERS}/${userId}`,
-          {
-            method: "PUT",
-            headers: {
-              "Content-Type": "application/json",
-              Authorization: `Bearer ${authService.getToken()}`,
-            },
-            body: JSON.stringify({ account_status: newStatus }),
-            mode: "cors",
-          }
-        )
+        biovisionApi.updateUser(userId, { accountStatus: newStatus })
       );
 
       await Promise.all(updatePromises);
@@ -550,18 +505,7 @@ function EnrichedUserManagement() {
     setIsProcessing(true);
     try {
       const updatePromises = Array.from(selectedUsers).map((userId) =>
-        fetch(
-          `${API_CONFIG.API_SERVICE.BASE_URL}${API_CONFIG.ENDPOINTS.USERS}/${userId}`,
-          {
-            method: "PUT",
-            headers: {
-              "Content-Type": "application/json",
-              Authorization: `Bearer ${authService.getToken()}`,
-            },
-            body: JSON.stringify({ role_id: roleId }),
-            mode: "cors",
-          }
-        )
+        biovisionApi.updateUser(userId, { role: roleId })
       );
 
       await Promise.all(updatePromises);
@@ -948,7 +892,7 @@ function EnrichedUserManagement() {
 
       {/* Role Management Section - Super Admin Only */}
       {currentUser &&
-        currentUser.role_id === "2c0c9b69-557a-4d1c-ace3-5655d1543fee" && (
+        (currentUser.role_id?.toLowerCase() === "super_admin" || currentUser.role?.toLowerCase() === "super_admin") && (
           <div className="w-full mb-6">
             <div className="bg-[#b8efbb] rounded-xl border border-green-200 p-6">
               <div className="flex items-center justify-between">
@@ -1167,26 +1111,24 @@ function EnrichedUserManagement() {
                     {/* Status */}
                     <div className="col-span-1">
                       <span
-                        className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold ${
-                          user.status === "active"
-                            ? "bg-green-50 text-green-700 border border-green-200"
-                            : user.status === "inactive"
+                        className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold ${user.status === "active"
+                          ? "bg-green-50 text-green-700 border border-green-200"
+                          : user.status === "inactive"
                             ? "bg-gray-50 text-gray-700 border border-gray-200"
                             : user.status === "suspended"
-                            ? "bg-red-50 text-red-700 border border-red-200"
-                            : "bg-yellow-50 text-yellow-700 border border-yellow-200"
-                        }`}
+                              ? "bg-red-50 text-red-700 border border-red-200"
+                              : "bg-yellow-50 text-yellow-700 border border-yellow-200"
+                          }`}
                       >
                         <div
-                          className={`w-2 h-2 rounded-full ${
-                            user.status === "active"
-                              ? "bg-green-500"
-                              : user.status === "inactive"
+                          className={`w-2 h-2 rounded-full ${user.status === "active"
+                            ? "bg-green-500"
+                            : user.status === "inactive"
                               ? "bg-gray-400"
                               : user.status === "suspended"
-                              ? "bg-red-500"
-                              : "bg-yellow-500"
-                          }`}
+                                ? "bg-red-500"
+                                : "bg-yellow-500"
+                            }`}
                         ></div>
                         {user.status.charAt(0).toUpperCase() +
                           user.status.slice(1)}
@@ -1304,11 +1246,10 @@ function EnrichedUserManagement() {
                     <button
                       key={pageNum}
                       onClick={() => setCurrentPage(pageNum)}
-                      className={`w-8 h-8 text-sm rounded-lg transition-all ${
-                        currentPage === pageNum
-                          ? "bg-[#2E7D32] text-white"
-                          : "text-gray-600 hover:bg-gray-100"
-                      }`}
+                      className={`w-8 h-8 text-sm rounded-lg transition-all ${currentPage === pageNum
+                        ? "bg-[#2E7D32] text-white"
+                        : "text-gray-600 hover:bg-gray-100"
+                        }`}
                     >
                       {pageNum}
                     </button>
@@ -1377,11 +1318,10 @@ function EnrichedUserManagement() {
                 return (
                   <div
                     key={role.id}
-                    className={`relative rounded-lg border-2 cursor-pointer transition-all duration-200 ${
-                      isCurrentRole
-                        ? "border-blue-300 bg-blue-50"
-                        : "border-gray-200 hover:border-gray-300 hover:bg-gray-50"
-                    }`}
+                    className={`relative rounded-lg border-2 cursor-pointer transition-all duration-200 ${isCurrentRole
+                      ? "border-blue-300 bg-blue-50"
+                      : "border-gray-200 hover:border-gray-300 hover:bg-gray-50"
+                      }`}
                     onClick={() => {
                       if (!isCurrentRole && !isProcessing) {
                         if (

@@ -77,9 +77,10 @@ const AnalyticsSection: React.FC<AnalyticsSectionProps> = ({ topStories, config 
       if (allContent.length > 0) {
         // Try to get top performing content with comment counts first
         try {
-          const topContent = await biovisionApi.getTopPerformingContent();
+          const topContentResponse = await biovisionApi.getTopPerformingContent();
+          const topContent = topContentResponse.data || [];
           console.log('[ANALYTICS] Top performing content with metrics:', topContent);
-          
+
           if (topContent && topContent.length > 0 && topContent.some((c: any) => c.commentCount > 0)) {
             // We have real performance data - use top performing stories
             const formattedStories = topContent.slice(0, 3).map((content: any, index: number) => ({

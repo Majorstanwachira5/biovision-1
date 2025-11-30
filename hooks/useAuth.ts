@@ -69,57 +69,58 @@ export const useAuth = () => {
   // Permission checking functions using simple role-based logic
   const hasPermission = (permission: string): boolean => {
     if (!authState.user?.role_id) return false;
+    const roleId = authState.user.role_id.toLowerCase();
 
     // Role-based permission mapping
     const rolePermissions: Record<string, string[]> = {
       // Super Admin - Full access
-      '2c0c9b69-557a-4d1c-ace3-5655d1543fee': [
+      'super_admin': [
         'analytics:view', 'users:view', 'content:view', 'products:view',
         'outlets:view', 'surveys:view', 'events:view', 'newsletters:view',
         'media:view', 'system:manage'
       ],
       // Admin - Most permissions
-      'a16eae8a-2faf-4d6d-bada-9f7a664cbdcb': [
+      'admin': [
         'analytics:view', 'users:view', 'content:view', 'products:view',
         'outlets:view', 'surveys:view', 'events:view', 'newsletters:view',
         'media:view', 'system:manage'
       ],
       // Admin_2 - Most permissions
-      '14c97db4-76a3-4d69-90cb-ffdd59b689b1': [
+      'admin_2': [
         'analytics:view', 'users:view', 'content:view', 'products:view',
         'outlets:view', 'surveys:view', 'events:view', 'newsletters:view',
         'media:view', 'system:manage'
       ],
       // Content Manager - Content, events, newsletters, analytics
-      'dcc8ff64-07c8-4d69-86c7-173173ec6e4c': [
+      'content_manager': [
         'analytics:view', 'content:view', 'events:view', 'newsletters:view', 'media:view'
       ],
       // Producer - Products, content, outlets, surveys
-      'b1c80e0c-300b-48bd-89c6-317480ad6dd3': [
+      'producer': [
         'products:view', 'content:view', 'media:view', 'outlets:view', 'surveys:view'
       ],
       // Organizer - Events, content, newsletters
-      'd826ce64-8a9b-47eb-a90e-b80376baac7e': [
+      'organizer': [
         'events:view', 'content:view', 'newsletters:view', 'media:view'
       ],
       // Analyst - Analytics, surveys, users, products, events, content
-      '82065658-b493-4504-aa1f-039302052a65': [
+      'analyst': [
         'analytics:view', 'surveys:view', 'users:view', 'products:view',
         'events:view', 'content:view'
       ],
       // Researcher - Surveys, analytics, content
-      'b46814f4-4111-4a59-aa47-d8d534f4880b': [
+      'researcher': [
         'surveys:view', 'analytics:view', 'content:view', 'media:view'
       ],
       // Consumer - Products, content, events
-      '848ef73c-f127-4784-82ab-3d5b8d0c504a': [
+      'consumer': [
         'products:view', 'content:view', 'events:view'
       ]
     };
 
-    const userPermissions = rolePermissions[authState.user.role_id] || [];
+    const userPermissions = rolePermissions[roleId] || [];
     const hasIt = userPermissions.includes(permission);
-    console.log(`[AUTH] Permission check: ${permission} = ${hasIt} for role ${authState.user.role_id}`);
+    console.log(`[AUTH] Permission check: ${permission} = ${hasIt} for role ${roleId}`);
     return hasIt;
   };
 
@@ -133,28 +134,29 @@ export const useAuth = () => {
 
   const isAdmin = (): boolean => {
     if (!authState.user) return false;
-    const roleId = authState.user.role_id;
+    const roleId = (authState.user.role_id || '').toLowerCase();
     // Super Admin and Admin roles
-    return roleId === '2c0c9b69-557a-4d1c-ace3-5655d1543fee' || // Super Admin
-           roleId === 'a16eae8a-2faf-4d6d-bada-9f7a664cbdcb' || // Admin_2
-           roleId === '14c97db4-76a3-4d69-90cb-ffdd59b689b1';   // Admin
+    return roleId === 'super_admin' ||
+      roleId === 'admin_2' ||
+      roleId === 'admin' ||
+      roleId === 'super_admin_2';
   };
 
   const getRoleName = (): string => {
     if (!authState.user) return 'User';
-    const roleId = authState.user.role_id;
+    const roleId = (authState.user.role_id || '').toLowerCase();
 
     // Map role IDs to display names
     const roleNames: Record<string, string> = {
-      '2c0c9b69-557a-4d1c-ace3-5655d1543fee': 'Super Admin',
-      'a16eae8a-2faf-4d6d-bada-9f7a664cbdcb': 'Admin',
-      'dcc8ff64-07c8-4d69-86c7-173173ec6e4c': 'Content Manager',
-      '14c97db4-76a3-4d69-90cb-ffdd59b689b1': 'Admin',
-      'd826ce64-8a9b-47eb-a90e-b80376baac7e': 'Organizer',
-      '82065658-b493-4504-aa1f-039302052a65': 'Analyst',
-      '848ef73c-f127-4784-82ab-3d5b8d0c504a': 'Consumer',
-      'b1c80e0c-300b-48bd-89c6-317480ad6dd3': 'Producer',
-      'b46814f4-4111-4a59-aa47-d8d534f4880b': 'Researcher'
+      'super_admin': 'Super Admin',
+      'admin': 'Admin',
+      'admin_2': 'Admin',
+      'content_manager': 'Content Manager',
+      'organizer': 'Organizer',
+      'analyst': 'Analyst',
+      'consumer': 'Consumer',
+      'producer': 'Producer',
+      'researcher': 'Researcher'
     };
 
     return roleNames[roleId] || 'User';
