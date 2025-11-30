@@ -3,7 +3,7 @@
 
 const BASE_URLS = {
   USER_SERVICE: process.env.NEXT_PUBLIC_USER_SERVICE_URL || 'http://139.59.165.92:3010',
-  AUDIT_SERVICE: process.env.NEXT_PUBLIC_AUDIT_SERVICE_URL || 'http://139.59.165.92:5001', 
+  AUDIT_SERVICE: process.env.NEXT_PUBLIC_AUDIT_SERVICE_URL || 'http://139.59.165.92:5000',
   NOTIFICATION_SERVICE: process.env.NEXT_PUBLIC_NOTIFICATION_SERVICE_URL || 'http://139.59.165.92:3002',
   SUPPORT_SERVICE: process.env.NEXT_PUBLIC_SUPPORT_SERVICE_URL || 'http://139.59.165.92:4001'
 };
@@ -94,17 +94,17 @@ function getApiKeyForUrl(url: string): string | null {
 async function makeRequest(url: string, options: RequestInit = {}) {
   const token = typeof window !== 'undefined' ? localStorage.getItem('token') : null;
   const apiKey = getApiKeyForUrl(url);
-  
+
   const defaultHeaders: Record<string, string> = {
     'Content-Type': 'application/json',
     'Accept': 'application/json',
   };
-  
+
   // Add API key for external services
   if (apiKey) {
     defaultHeaders['x-api-key'] = apiKey;
   }
-  
+
   // Add authorization token if available (SINGLE Bearer token)
   if (token) {
     defaultHeaders['Authorization'] = `Bearer ${token}`;
@@ -125,9 +125,9 @@ async function makeRequest(url: string, options: RequestInit = {}) {
 
   try {
     const response = await fetch(url, config);
-    
+
     console.log('Response status:', response.status);
-    
+
     if (!response.ok) {
       let errorText = '';
       try {
@@ -135,11 +135,11 @@ async function makeRequest(url: string, options: RequestInit = {}) {
       } catch (e) {
         errorText = 'Failed to read error response';
       }
-      
+
       console.error(`API Error ${response.status}:`, errorText);
       throw new Error(`HTTP ${response.status}: ${errorText}`);
     }
-    
+
     const contentType = response.headers.get('content-type');
     if (contentType && contentType.includes('application/json')) {
       const jsonData = await response.json();
@@ -152,12 +152,12 @@ async function makeRequest(url: string, options: RequestInit = {}) {
   } catch (error) {
     console.error('API Request failed for URL:', url);
     console.error('Error details:', error);
-    
+
     // If it's a network error, provide more helpful message
     if (error instanceof TypeError && error.message.includes('Failed to fetch')) {
       throw new Error(`Network error: Unable to connect to ${url}. Check if the service is running and accessible.`);
     }
-    
+
     throw error;
   }
 }
@@ -190,7 +190,7 @@ export const userService = {
       method: 'POST',
       body: JSON.stringify(credentials),
     });
-    
+
     return response;
   },
 

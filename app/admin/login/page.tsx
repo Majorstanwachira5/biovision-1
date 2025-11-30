@@ -44,18 +44,7 @@ export default function AdminLogin() {
         return;
       }
 
-      console.log('Attempting login with:', credentials.email);
-
-      const result = await authService.login({
-        email: credentials.email,
-        password: credentials.password
-      });
-
-      console.log('Authentication result:', result);
-
       if (result.access_token && result.user) {
-        console.log('User authenticated:', result.user.email, 'Role ID:', (result.user as any).role_id);
-
         setSuccess('Authentication successful! Redirecting to dashboard...');
 
         // Direct redirect to admin dashboard
@@ -66,7 +55,6 @@ export default function AdminLogin() {
         setError(result.message || 'Authentication failed. Please try again.');
       }
     } catch (err: any) {
-      console.error('Authentication error:', err);
       let errorMessage = 'Authentication failed. Please try again.';
 
       if (err.message) {

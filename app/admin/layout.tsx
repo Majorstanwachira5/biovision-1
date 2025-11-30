@@ -11,11 +11,11 @@ import { ReactNode, useEffect, useState } from "react";
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   const [mounted, setMounted] = useState(false);
   const pathname = usePathname();
-  
+
   useEffect(() => {
     setMounted(true);
   }, []);
-  
+
   // Prevent SSR hydration issues
   if (!mounted) {
     return (
@@ -24,24 +24,25 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       </div>
     );
   }
-  
+
   const isDashboardPage = pathname === '/admin/dashboard';
   const isLoginPage = pathname === '/admin/login';
 
   // For dashboard page only, don't use the sidebar layout
-  if (isDashboardPage) {
-    return (
-      <ErrorBoundary>
-        <AuthGuard requireAdmin={true}>
-          <AdminUserProvider>
-            <ToastProvider>
-              {children}
-            </ToastProvider>
-          </AdminUserProvider>
-        </AuthGuard>
-      </ErrorBoundary>
-    );
-  }
+  // For dashboard page only, don't use the sidebar layout
+  // if (isDashboardPage) {
+  //   return (
+  //     <ErrorBoundary>
+  //       <AuthGuard requireAdmin={true}>
+  //         <AdminUserProvider>
+  //           <ToastProvider>
+  //             {children}
+  //           </ToastProvider>
+  //         </AdminUserProvider>
+  //       </AuthGuard>
+  //     </ErrorBoundary>
+  //   );
+  // }
 
   if (isLoginPage) {
     // Don't apply AuthGuard to login page

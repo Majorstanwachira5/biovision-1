@@ -57,12 +57,12 @@ export function Sidebar({
 }) {
   const pathname = usePathname();
   const { user, logout } = useAdminUser();
-  const { 
-    role, 
-    isAdmin, 
-    hasPermission, 
-    hasAnyPermission, 
-    hasAllPermissions, 
+  const {
+    role,
+    isAdmin,
+    hasPermission,
+    hasAnyPermission,
+    hasAllPermissions,
     getRoleName,
     getUserInitials
   } = useAuth();
@@ -77,22 +77,9 @@ export function Sidebar({
   );
 
   // Debug logging - Enhanced
-  console.log('[SIDEBAR DEBUG] Permission functions test:', {
-    testAnalytics: hasPermission('analytics:view'),
-    testNewsletters: hasPermission('newsletters:view'),
-    testContent: hasPermission('content:view'),
-    testEvents: hasPermission('events:view'),
-    testMedia: hasPermission('media:view'),
-  });
-  console.log('[SIDEBAR DEBUG] Navigation filtering:', {
-    user: user?.email,
-    userRole: user?.role_id,
-    role: role?.displayName,
-    isAdmin: isAdmin(),
-    totalNavigation: NAVIGATION_CONFIG.length,
-    allowedNavigation: allowedNavigation.length,
-    allowedItems: allowedNavigation.map(n => n.label),
-  });
+  // Debug logging - Enhanced
+  // console.log('[SIDEBAR DEBUG] Permission functions test:', { ... });
+  // console.log('[SIDEBAR DEBUG] Navigation filtering:', { ... });
 
   return (
     <div className={`bg-white border-r border-gray-200 flex flex-col ${isCollapsed ? 'w-16' : 'w-64'} transition-all duration-300 min-h-full`}>
@@ -118,16 +105,14 @@ export function Sidebar({
                   key={navItem.id}
                   href={navItem.href}
                   title={isCollapsed ? navItem.label : undefined}
-                  className={`${components.sidebar.navItem} ${isCollapsed ? "justify-center px-2 py-2" : "px-2 py-1"} ${
-                    isActive
+                  className={`${components.sidebar.navItem} ${isCollapsed ? "justify-center px-2 py-2" : "px-2 py-1"} ${isActive
                       ? components.sidebar.navItemActive
                       : components.sidebar.navItemInactive
-                  }`}
+                    }`}
                 >
                   <Icon
-                    className={`w-4 h-4 ${
-                      isActive ? "text-green-primary" : "text-text-primary"
-                    }`}
+                    className={`w-4 h-4 ${isActive ? "text-green-primary" : "text-text-primary"
+                      }`}
                   />
                   {!isCollapsed && <span className="leading-5">{navItem.label}</span>}
                 </Link>
@@ -140,15 +125,14 @@ export function Sidebar({
             </div>
           )}
         </div>
-        
+
         {/* Role indicator */}
         {!isCollapsed && role && (
           <div className="mt-2 px-2">
             <div className="bg-gray-50 rounded-lg p-2 border">
               <div className="flex items-center gap-2 mb-1">
-                <div className={`w-2 h-2 rounded-full ${
-                  isAdmin() ? 'bg-red-500' : 'bg-blue-500'
-                }`}></div>
+                <div className={`w-2 h-2 rounded-full ${isAdmin() ? 'bg-red-500' : 'bg-blue-500'
+                  }`}></div>
                 <span className="text-xs font-medium text-gray-700">
                   {getRoleName()}
                 </span>
@@ -213,12 +197,10 @@ export function Sidebar({
                 <div className="text-sm font-inter text-black-text leading-5 tracking-[-0.25px]">
                   {user?.first_name || 'User'} {user?.last_name || ''}
                 </div>
-                <div className={`inline-flex items-center justify-center px-1.5 py-0 rounded-full ${
-                  isAdmin() ? 'bg-red-100' : 'bg-blue-100'
-                }`}>
-                  <span className={`text-[10px] font-inter leading-4 tracking-[-0.5px] ${
-                    isAdmin() ? 'text-red-600' : 'text-blue-600'
+                <div className={`inline-flex items-center justify-center px-1.5 py-0 rounded-full ${isAdmin() ? 'bg-red-100' : 'bg-blue-100'
                   }`}>
+                  <span className={`text-[10px] font-inter leading-4 tracking-[-0.5px] ${isAdmin() ? 'text-red-600' : 'text-blue-600'
+                    }`}>
                     {getRoleName()}
                   </span>
                 </div>
@@ -227,7 +209,7 @@ export function Sidebar({
 
             {/* Logout */}
             <div className="px-3 pb-2">
-              <button 
+              <button
                 onClick={logout}
                 className="flex items-center gap-3 text-red-logout text-sm font-inter leading-5 tracking-[-0.25px] hover:bg-surface-light rounded-xl p-2 transition-colors w-full"
               >

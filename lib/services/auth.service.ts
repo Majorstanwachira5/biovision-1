@@ -4,10 +4,10 @@
  */
 
 import type {
-    AuthResponse,
-    LoginRequest,
-    RegisterRequest,
-    VerifyOTPRequest,
+  AuthResponse,
+  LoginRequest,
+  RegisterRequest,
+  VerifyOTPRequest,
 } from '@/types/api';
 import { apiRequest, tokenManager } from './api-client';
 
@@ -77,7 +77,7 @@ export const authService = {
    * Initiate Google OAuth login
    */
   getGoogleLoginUrl(): string {
-    return `${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000'}/auth/google`;
+    return `${process.env.NEXT_PUBLIC_API_URL || 'http://192.168.0.102:5000'}/auth/google`;
   },
 
   /**
@@ -85,7 +85,7 @@ export const authService = {
    * Initiate Facebook OAuth login
    */
   getFacebookLoginUrl(): string {
-    return `${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000'}/auth/facebook`;
+    return `${process.env.NEXT_PUBLIC_API_URL || 'http://192.168.0.102:5000'}/auth/facebook`;
   },
 
   /**
@@ -137,7 +137,8 @@ export const authService = {
     if (!user) return false;
 
     // If user has role field, check it
-    if (user.role === 'ADMIN' || user.role === 'SUPER_ADMIN') {
+    const role = (user.role || '').toUpperCase();
+    if (role === 'ADMIN' || role === 'SUPER_ADMIN') {
       return true;
     }
 
@@ -178,7 +179,8 @@ export const authService = {
     if (!user) return [];
 
     // Return basic permissions based on role
-    if (user.role === 'ADMIN' || user.role === 'SUPER_ADMIN') {
+    const role = (user.role || '').toUpperCase();
+    if (role === 'ADMIN' || role === 'SUPER_ADMIN') {
       return ['analytics:dashboard', 'users:view', 'content:view', 'all:access'];
     }
 

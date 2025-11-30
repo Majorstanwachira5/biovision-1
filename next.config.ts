@@ -2,7 +2,7 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
-  productionBrowserSourceMaps: false,
+  productionBrowserSourceMaps: true,
   poweredByHeader: false,
   compress: true,
 
@@ -32,11 +32,15 @@ const nextConfig: NextConfig = {
     ]
   },
 
+  env: {
+    NEXT_PUBLIC_API_URL: 'http://192.168.0.102:5000',
+  },
+
   async rewrites() {
     return [
       {
         source: '/api/proxy/:path*',
-        destination: 'http://139.59.165.92:5000/:path*',
+        destination: 'http://192.168.0.102:5000/:path*',
       },
     ]
   }

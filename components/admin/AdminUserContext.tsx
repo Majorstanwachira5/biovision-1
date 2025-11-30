@@ -9,7 +9,8 @@ type User = {
   first_name: string;
   last_name: string;
   email: string;
-  role_id: string;
+  role_id?: string;
+  role?: string;
   account_status: string;
   is_verified: boolean;
   last_login: string;
@@ -65,15 +66,10 @@ export function AdminUserProvider({ children }: AdminUserProviderProps) {
       const token = authService.getToken();
       if (userData) {
         setUser(userData as any);
-        console.log('[ADMIN-CONTEXT] User refreshed:', {
-          email: userData.email,
-          roleId: userData.role_id,
-          status: userData.account_status
-        });
       }
       setAccessToken(token);
     } catch (error) {
-      console.error('Failed to refresh user data:', error);
+      // Silent error
     }
   };
 
@@ -170,16 +166,10 @@ export function AdminUserProvider({ children }: AdminUserProviderProps) {
         const token = authService.getToken();
         if (userData) {
           setUser(userData as any);
-          console.log('[ADMIN-CONTEXT] User initialized:', {
-            email: userData.email,
-            roleId: userData.role_id,
-            status: userData.account_status,
-            hasToken: !!token
-          });
         }
         setAccessToken(token);
       } catch (error) {
-        console.error('Failed to initialize user:', error);
+        // Silent error
       } finally {
         setIsLoading(false);
       }
