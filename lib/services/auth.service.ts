@@ -77,7 +77,7 @@ export const authService = {
    * Initiate Google OAuth login
    */
   getGoogleLoginUrl(): string {
-    return `${process.env.NEXT_PUBLIC_API_URL || 'http://192.168.0.102:5000'}/auth/google`;
+    return `${process.env.NEXT_PUBLIC_API_URL || 'http://139.59.165.92:5000'}/auth/google`;
   },
 
   /**
@@ -85,7 +85,7 @@ export const authService = {
    * Initiate Facebook OAuth login
    */
   getFacebookLoginUrl(): string {
-    return `${process.env.NEXT_PUBLIC_API_URL || 'http://192.168.0.102:5000'}/auth/facebook`;
+    return `${process.env.NEXT_PUBLIC_API_URL || 'http://139.59.165.92:5000'}/auth/facebook`;
   },
 
   /**

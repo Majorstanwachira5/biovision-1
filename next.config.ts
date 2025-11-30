@@ -33,14 +33,14 @@ const nextConfig: NextConfig = {
   },
 
   env: {
-    NEXT_PUBLIC_API_URL: 'http://192.168.0.102:5000',
+    NEXT_PUBLIC_API_URL: 'http://139.59.165.92:5000',
   },
 
   async rewrites() {
     return [
       {
         source: '/api/proxy/:path*',
-        destination: 'http://192.168.0.102:5000/:path*',
+        destination: 'http://139.59.165.92:5000/:path*',
       },
     ]
   }
