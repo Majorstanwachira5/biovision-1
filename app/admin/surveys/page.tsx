@@ -1,12 +1,12 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { 
-  Plus, 
-  Search, 
-  BarChart3, 
-  Users, 
-  Clock, 
+import {
+  Plus,
+  Search,
+  BarChart3,
+  Users,
+  Clock,
   Eye,
   Edit2,
   Trash2,
@@ -29,6 +29,7 @@ interface SurveyItem {
   createdAt: string;
   updatedAt: string;
   questions?: any[];
+  imageUrl?: string | null;
 }
 
 interface DashboardStats {
@@ -57,9 +58,9 @@ export default function SurveysManagement() {
     try {
       setLoading(true);
       setError(null);
-      
+
       console.log('[SURVEYS] Loading comprehensive data from all APIs...');
-      
+
       // Load data from multiple endpoints in parallel
       const [surveysRes, eventsRes, productsRes, contentRes] = await Promise.allSettled([
         biovisionApi.getSurveys(),
@@ -100,10 +101,10 @@ export default function SurveysManagement() {
         totalProducts: products.length, // Real product count  
         totalContent: content.length // Real content count
       };
-      
+
       setSurveys(transformedSurveys);
       setDashboardStats(stats);
-      
+
     } catch (err) {
       console.error('[SURVEYS] Error loading data:', err);
       setError('Failed to load surveys data. Please try again.');
@@ -115,7 +116,7 @@ export default function SurveysManagement() {
   // Survey status management
   const handleDeleteSurvey = async (surveyId: string) => {
     if (!confirm('Are you sure you want to delete this survey?')) return;
-    
+
     try {
       console.log(`[SURVEYS] Deleting survey ${surveyId}`);
       setSurveys(prev => prev.filter(item => item.id !== surveyId));
@@ -136,7 +137,7 @@ export default function SurveysManagement() {
     const questionCount = survey.questions?.length || 0;
     const createdDate = new Date(survey.createdAt).toLocaleDateString();
     const lastUpdated = new Date(survey.updatedAt).toLocaleDateString();
-    
+
     const surveyDetails = `📊 Survey Details\n\n` +
       `📝 Title: "${survey.title}"\n` +
       `📋 Description: ${survey.description || 'No description provided'}\n\n` +
@@ -152,7 +153,7 @@ export default function SurveysManagement() {
       `• Individual responses\n` +
       `• Export options\n` +
       `• Response trends and charts`;
-    
+
     alert(surveyDetails);
   };
 
@@ -174,7 +175,7 @@ export default function SurveysManagement() {
       `• Pre-populate all current settings\n` +
       `• Allow safe modifications\n` +
       `• Show change history`;
-    
+
     if (confirm(`${editDetails}\n\n🚀 Would you like to proceed with editing "${survey.title}"?`)) {
       // In a real app, this would open the edit modal or navigate to edit page
       alert(`🎯 Opening editor for "${survey.title}"...\n\nEditor would load with current survey data for modification.`);
@@ -188,13 +189,13 @@ export default function SurveysManagement() {
       `📝 Survey: "${survey.title}"\n` +
       `📊 Status: ${survey.status}\n` +
       `👥 Responses: ${survey.responseCount || 0}\n\n` +
-      `${hasResponses ? 
+      `${hasResponses ?
         '⚠️ WARNING: This survey has responses!\nDeleting will permanently remove all collected data.\n\n' :
         '📋 This survey has no responses yet.\n\n'
       }` +
       `❌ This action cannot be undone!\n\n` +
       `Are you absolutely sure you want to delete "${survey.title}"?`;
-    
+
     if (confirm(deleteWarning)) {
       handleDeleteSurvey(survey.id);
       alert(`✅ Survey "${survey.title}" has been deleted successfully.`);
@@ -206,7 +207,7 @@ export default function SurveysManagement() {
     const totalResponses = surveys.reduce((acc, s) => acc + (s.responseCount || 0), 0);
     const activeSurveysCount = activeSurveys.length;
     const completedSurveysCount = completedSurveys.length;
-    
+
     if (surveys.length === 0) {
       alert(`\ud83d\udcca Survey Response Dashboard\n\nNo surveys found yet!\n\nGet started by creating your first survey to start collecting valuable feedback from your community.\n\n\u2728 Click "Create Survey" to begin!`);
       return;
@@ -219,7 +220,7 @@ export default function SurveysManagement() {
     responseDetails += `\ud83d\udcdd Draft Surveys: ${draftSurveys.length}\n`;
     responseDetails += `\u2611\ufe0f Completed Surveys: ${completedSurveysCount}\n`;
     responseDetails += `\ud83d\udcbc Total Responses: ${totalResponses}\n\n`;
-    
+
     if (activeSurveysCount > 0) {
       responseDetails += `\ud83d\udd25 Active Surveys:\n`;
       activeSurveys.slice(0, 3).forEach((survey, index) => {
@@ -229,18 +230,18 @@ export default function SurveysManagement() {
         responseDetails += `   ... and ${activeSurveys.length - 3} more\n`;
       }
     }
-    
+
     if (completedSurveysCount > 0) {
       responseDetails += `\n\u2705 Recent Completions:\n`;
       completedSurveys.slice(0, 2).forEach((survey, index) => {
         responseDetails += `${index + 1}. "${survey.title}" - ${survey.responseCount || 0} responses\n`;
       });
     }
-    
+
     responseDetails += `\n\ud83d\ude80 Ready to dive deeper? \n\nThis is your survey response overview. In a full implementation, this would open a detailed analytics dashboard with:\n\n\u2022 Response trends over time\n\u2022 Individual survey breakdowns\n\u2022 User feedback analysis\n\u2022 Export options for data\n\u2022 Real-time response monitoring`;
-    
+
     alert(responseDetails);
-    
+
     // In a real app, you would navigate to a dedicated responses page or open a modal
     // For example: router.push('/admin/surveys/responses') or setShowResponsesModal(true)
   };
@@ -252,7 +253,7 @@ export default function SurveysManagement() {
   const archivedSurveys = surveys.filter(item => item.status === 'archived');
 
   // Pagination for bottom table
-  const allSurveys = surveys.filter(item => 
+  const allSurveys = surveys.filter(item =>
     !searchQuery || item.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
     (item.description && item.description.toLowerCase().includes(searchQuery.toLowerCase()))
   );
@@ -281,7 +282,7 @@ export default function SurveysManagement() {
             <p className="text-[#666666]">Design and publish user surveys to collect community feedback.</p>
           </div>
           <div className="flex flex-wrap items-center gap-3">
-            <button 
+            <button
               onClick={() => setIsCreateModalOpen(true)}
               className="flex items-center gap-2 px-4 py-2 bg-[#2E7D32] text-white rounded-lg hover:bg-[#1B5E20] transition-colors"
             >
@@ -303,60 +304,60 @@ export default function SurveysManagement() {
 
       {/* BioVision5 Exact Stats Cards Design */}
       <div className="flex flex-col justify-center items-start gap-[20px] w-full mb-6">
-          <div className="flex flex-col lg:flex-row justify-between items-start w-full gap-[20px]">
-            {/* Stats Cards */}
-            <div className="flex flex-1 flex-col items-start gap-[10px] w-full">
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-[20px] w-full min-w-0">
-                <div className="flex w-full min-w-[200px] h-[136px] p-[12px_12px_20px] flex-col justify-center items-start gap-[16px] rounded-[10px] border border-[#2C2A29]/10 bg-[#FFFDF7]">
-                  <div className="text-[#2C2A29] font-helvetica text-[18px] font-medium leading-[28px]">Surveys</div>
-                  <div className="text-[#2C2A29] font-helvetica text-[36px] font-medium leading-[28px]">{dashboardStats?.totalSurveys || 0}</div>
-                  <div className="text-[#6BBF6F] font-helvetica text-[16px] font-normal leading-[24px]">{activeSurveys.length} active</div>
-                </div>
-                
-                <div className="flex w-full min-w-[200px] h-[136px] p-[12px_12px_20px] flex-col justify-center items-start gap-[16px] rounded-[10px] border border-[#2C2A29]/10 bg-[#F8FFEF]">
-                  <div className="text-[#2C2A29] font-helvetica text-[18px] font-medium leading-[28px]">Published</div>
-                  <div className="text-[#2C2A29] font-helvetica text-[36px] font-medium leading-[28px]">{activeSurveys.length}</div>
-                  <div className="text-[#6BBF6F] font-helvetica text-[16px] font-normal leading-[24px]">this week</div>
-                </div>
-                
-                <div className="flex w-full min-w-[200px] h-[136px] p-[12px_12px_20px] flex-col justify-center items-start gap-[16px] rounded-[10px] border border-[#2C2A29]/10 bg-[#DFF1FF]">
-                  <div className="text-[#2C2A29] font-helvetica text-[18px] font-medium leading-[28px]">Draft</div>
-                  <div className="text-[#2C2A29] font-helvetica text-[36px] font-medium leading-[28px]">{draftSurveys.length}</div>
-                  <div className="text-[#6BBF6F] font-helvetica text-[16px] font-normal leading-[24px]">0 published this week</div>
-                </div>
+        <div className="flex flex-col lg:flex-row justify-between items-start w-full gap-[20px]">
+          {/* Stats Cards */}
+          <div className="flex flex-1 flex-col items-start gap-[10px] w-full">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-[20px] w-full min-w-0">
+              <div className="flex w-full min-w-[200px] h-[136px] p-[12px_12px_20px] flex-col justify-center items-start gap-[16px] rounded-[10px] border border-[#2C2A29]/10 bg-[#FFFDF7]">
+                <div className="text-[#2C2A29] font-helvetica text-[18px] font-medium leading-[28px]">Surveys</div>
+                <div className="text-[#2C2A29] font-helvetica text-[36px] font-medium leading-[28px]">{dashboardStats?.totalSurveys || 0}</div>
+                <div className="text-[#6BBF6F] font-helvetica text-[16px] font-normal leading-[24px]">{activeSurveys.length} active</div>
+              </div>
+
+              <div className="flex w-full min-w-[200px] h-[136px] p-[12px_12px_20px] flex-col justify-center items-start gap-[16px] rounded-[10px] border border-[#2C2A29]/10 bg-[#F8FFEF]">
+                <div className="text-[#2C2A29] font-helvetica text-[18px] font-medium leading-[28px]">Published</div>
+                <div className="text-[#2C2A29] font-helvetica text-[36px] font-medium leading-[28px]">{activeSurveys.length}</div>
+                <div className="text-[#6BBF6F] font-helvetica text-[16px] font-normal leading-[24px]">this week</div>
+              </div>
+
+              <div className="flex w-full min-w-[200px] h-[136px] p-[12px_12px_20px] flex-col justify-center items-start gap-[16px] rounded-[10px] border border-[#2C2A29]/10 bg-[#DFF1FF]">
+                <div className="text-[#2C2A29] font-helvetica text-[18px] font-medium leading-[28px]">Draft</div>
+                <div className="text-[#2C2A29] font-helvetica text-[36px] font-medium leading-[28px]">{draftSurveys.length}</div>
+                <div className="text-[#6BBF6F] font-helvetica text-[16px] font-normal leading-[24px]">0 published this week</div>
               </div>
             </div>
-            
-            {/* Activity Card */}
-            <div className="flex w-full lg:w-[506px] min-h-[136px] p-[20px] sm:p-[30px_50px] flex-col justify-center items-start gap-[10px] rounded-[10px] border border-[#2C2A29]/10 bg-[rgba(46,125,50,0.1)]">
-              <div className="flex flex-col items-start w-full gap-[10px]">
-                <div className="text-[#2C2A29] font-helvetica text-[18px] sm:text-[20px] font-medium leading-[28px]">
-                  New survey responses received
+          </div>
+
+          {/* Activity Card */}
+          <div className="flex w-full lg:w-[506px] min-h-[136px] p-[20px] sm:p-[30px_50px] flex-col justify-center items-start gap-[10px] rounded-[10px] border border-[#2C2A29]/10 bg-[rgba(46,125,50,0.1)]">
+            <div className="flex flex-col items-start w-full gap-[10px]">
+              <div className="text-[#2C2A29] font-helvetica text-[18px] sm:text-[20px] font-medium leading-[28px]">
+                New survey responses received
+              </div>
+              <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center w-full gap-[10px]">
+                <div className="text-[#2C2A29] font-helvetica text-[14px] font-normal leading-normal">
+                  Review latest community feedback
                 </div>
-                <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center w-full gap-[10px]">
-                  <div className="text-[#2C2A29] font-helvetica text-[14px] font-normal leading-normal">
-                    Review latest community feedback
-                  </div>
-                  <button 
-                    onClick={handleViewResponses}
-                    className="text-white text-center font-helvetica text-[14px] font-medium leading-normal flex h-[38px] px-4 py-[10px] justify-center items-center gap-[10px] rounded-[20px] bg-[#2E7D32] whitespace-nowrap hover:bg-[#1B5E20] transition-colors cursor-pointer active:scale-95 transform transition-transform"
-                    title="Click to view survey responses and analytics"
-                  >
-                    <svg className="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-                    </svg>
-                    View Responses
-                  </button>
-                </div>
+                <button
+                  onClick={handleViewResponses}
+                  className="text-white text-center font-helvetica text-[14px] font-medium leading-normal flex h-[38px] px-4 py-[10px] justify-center items-center gap-[10px] rounded-[20px] bg-[#2E7D32] whitespace-nowrap hover:bg-[#1B5E20] transition-colors cursor-pointer active:scale-95 transform transition-transform"
+                  title="Click to view survey responses and analytics"
+                >
+                  <svg className="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                  </svg>
+                  View Responses
+                </button>
               </div>
             </div>
           </div>
         </div>
+      </div>
 
       {/* Survey Status Columns */}
       <div className="w-full mb-6">
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-4">
-          
+
           {/* Active Surveys Column */}
           <div className="bg-white rounded-lg border border-gray-200">
             <div className="p-4 border-b border-gray-200">
@@ -582,14 +583,14 @@ export default function SurveysManagement() {
           <div className="p-6 border-b border-gray-200">
             <div className="flex items-center justify-between mb-4">
               <h3 className="text-lg font-semibold text-gray-900">All Surveys</h3>
-              <button 
+              <button
                 onClick={() => setIsCreateModalOpen(true)}
                 className="flex items-center justify-center w-8 h-8 bg-[#2E7D32] rounded-full hover:bg-[#2E7D32]/90 transition-colors"
               >
                 <Plus className="w-4 h-4 text-white" />
               </button>
             </div>
-            
+
             {/* Search */}
             <div className="mb-4">
               <div className="relative">
@@ -604,7 +605,7 @@ export default function SurveysManagement() {
               </div>
             </div>
           </div>
-          
+
           <div className="overflow-x-auto">
             <table className="w-full">
               <thead>
@@ -625,32 +626,31 @@ export default function SurveysManagement() {
                     <td className="py-4 px-6 text-sm text-gray-600">{survey.responseCount || 0}</td>
                     <td className="py-4 px-6 text-sm text-gray-600">{dataUtils.formatDate(survey.createdAt)}</td>
                     <td className="py-4 px-6">
-                      <span className={`inline-flex px-2 py-1 text-xs font-medium rounded-full ${
-                        survey.status === 'active' ? 'text-green-700 bg-green-100' :
-                        survey.status === 'draft' ? 'text-yellow-700 bg-yellow-100' :
-                        survey.status === 'completed' ? 'text-blue-700 bg-blue-100' :
-                        'text-gray-700 bg-gray-100'
-                      }`}>
+                      <span className={`inline-flex px-2 py-1 text-xs font-medium rounded-full ${survey.status === 'active' ? 'text-green-700 bg-green-100' :
+                          survey.status === 'draft' ? 'text-yellow-700 bg-yellow-100' :
+                            survey.status === 'completed' ? 'text-blue-700 bg-blue-100' :
+                              'text-gray-700 bg-gray-100'
+                        }`}>
                         {survey.status.charAt(0).toUpperCase() + survey.status.slice(1)}
                       </span>
                     </td>
                     <td className="py-4 px-6">
                       <div className="flex items-center gap-2">
-                        <button 
+                        <button
                           onClick={() => handleViewSurvey(survey)}
-                          className="p-1 text-green-600 hover:bg-green-50 rounded transition-colors" 
+                          className="p-1 text-green-600 hover:bg-green-50 rounded transition-colors"
                           title={`View details for "${survey.title}"`}
                         >
                           <Eye className="h-4 w-4" />
                         </button>
-                        <button 
+                        <button
                           onClick={() => handleEditSurvey(survey)}
                           className="p-1 text-blue-600 hover:bg-blue-50 rounded transition-colors"
                           title={`Edit "${survey.title}"`}
                         >
                           <Edit2 className="h-4 w-4" />
                         </button>
-                        <button 
+                        <button
                           onClick={() => handleDeleteSurveyFromTable(survey)}
                           className="p-1 text-red-600 hover:bg-red-50 rounded transition-colors"
                           title={`Delete "${survey.title}"`}
@@ -664,14 +664,14 @@ export default function SurveysManagement() {
               </tbody>
             </table>
           </div>
-          
+
           {/* Pagination */}
           <div className="p-4 border-t border-gray-200 flex items-center justify-between">
             <div className="text-sm text-gray-600">
               Showing {startIndex + 1} to {Math.min(startIndex + itemsPerPage, allSurveys.length)} of {allSurveys.length} surveys
             </div>
             <div className="flex items-center gap-2">
-              <button 
+              <button
                 onClick={() => setCurrentPage(prev => Math.max(1, prev - 1))}
                 disabled={currentPage === 1}
                 className="p-1 text-gray-400 hover:text-gray-600 disabled:opacity-50"
@@ -687,7 +687,7 @@ export default function SurveysManagement() {
                   {page}
                 </button>
               ))}
-              <button 
+              <button
                 onClick={() => setCurrentPage(prev => Math.min(totalPages, prev + 1))}
                 disabled={currentPage === totalPages}
                 className="p-1 text-gray-400 hover:text-gray-600 disabled:opacity-50"
@@ -698,9 +698,9 @@ export default function SurveysManagement() {
           </div>
         </div>
       </div>
-      
+
       {/* Create Survey Modal */}
-      <AddSurveyModal 
+      <AddSurveyModal
         isOpen={isCreateModalOpen}
         onClose={() => setIsCreateModalOpen(false)}
         onSuccess={handleSurveyCreated}

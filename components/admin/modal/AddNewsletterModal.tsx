@@ -17,8 +17,8 @@ interface ModalProps {
 }
 
 const newsletterTags = [
-  "Weekly Update", "Product News", "Agricultural Tips", "Market Insights", 
-  "Seasonal Guide", "Educational", "Promotional", "Community News", 
+  "Weekly Update", "Product News", "Agricultural Tips", "Market Insights",
+  "Seasonal Guide", "Educational", "Promotional", "Community News",
   "Research Updates", "Event Announcements", "Sustainability", "Innovation"
 ];
 
@@ -27,7 +27,7 @@ const newsletterCategories = [
   "Educational Content", "Event Notifications", "Seasonal Tips", "Research Findings"
 ];
 
-export default function AddNewsletterModal ({
+export default function AddNewsletterModal({
   isOpen,
   onClose,
   titleModal,
@@ -43,7 +43,7 @@ export default function AddNewsletterModal ({
   const [newsletterId, setNewsletterId] = useState<string | undefined>();
   const [isCreating, setIsCreating] = useState(false);
   const [showFileUpload, setShowFileUpload] = useState(false);
-  
+
   // Newsletter-specific form fields
   const [recipientEmail, setRecipientEmail] = useState('');
   const [scheduledDate, setScheduledDate] = useState('');
@@ -56,7 +56,7 @@ export default function AddNewsletterModal ({
 
   // Available recipient segments
   const recipientSegments = [
-    "All Subscribers", "Active Users", "Premium Members", "Farmers", 
+    "All Subscribers", "Active Users", "Premium Members", "Farmers",
     "Distributors", "Retailers", "Research Partners", "Beta Testers"
   ];
 
@@ -95,8 +95,8 @@ export default function AddNewsletterModal ({
   };
 
   const toggleSegment = (segment: string) => {
-    setSendToSegments(prev => 
-      prev.includes(segment) 
+    setSendToSegments(prev =>
+      prev.includes(segment)
         ? prev.filter(s => s !== segment)
         : [...prev, segment]
     );
@@ -127,16 +127,17 @@ export default function AddNewsletterModal ({
         subject: titleModal.trim(),
         body: description.trim(),
         scheduledAt: scheduledAt || new Date().toISOString(),
-        createdBy: "3fa85f64-5717-4562-b3fc-2c963f66afa6"
+        createdBy: "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+        imageUrl: uploadedImageUrls.length > 0 ? uploadedImageUrls[0] : null
       };
 
       console.log('Creating newsletter with BioVision API:', newsletterPayload);
       const response = await biovisionApi.createNewsletter(newsletterPayload);
-      
+
       const newNewsletterId = response.data?.id || `newsletter-${Date.now()}`;
       setNewsletterId(newNewsletterId);
       console.log('Newsletter created successfully:', response);
-      
+
       // Send to test emails if provided
       if (recipientEmail.trim()) {
         try {
@@ -151,11 +152,11 @@ export default function AddNewsletterModal ({
       } else {
         alert('Newsletter created successfully!');
       }
-      
+
       if (onNewsletterCreated) {
         onNewsletterCreated(newNewsletterId);
       }
-      
+
       onClose();
     } catch (error) {
       console.error('Error creating newsletter:', error);
@@ -190,7 +191,7 @@ export default function AddNewsletterModal ({
 
   return (
     <div className="fixed inset-0 z-50 overflow-y-hidden">
-      
+
       {/* Background overlay */}
       <div className="fixed inset-0 bg-black/50 transition-opacity duration-300 ease-in-out"></div>
 
@@ -207,7 +208,7 @@ export default function AddNewsletterModal ({
         >
           {/* Back Button */}
           <div className="flex items-start gap-12 mb-5">
-            <button 
+            <button
               onClick={onClose}
               className="flex w-12 h-12 items-center justify-center rounded-full border border-[#2C2A29]/40 hover:bg-gray-50 transition-colors"
             >
@@ -353,11 +354,10 @@ export default function AddNewsletterModal ({
                 <button
                   key={segment}
                   onClick={() => toggleSegment(segment)}
-                  className={`text-sm font-normal leading-[150%] px-4 py-1.5 rounded-[30px] cursor-pointer transition-colors ${
-                    sendToSegments.includes(segment)
+                  className={`text-sm font-normal leading-[150%] px-4 py-1.5 rounded-[30px] cursor-pointer transition-colors ${sendToSegments.includes(segment)
                       ? "bg-[#2E7D32] text-[#FDFBF6]"
                       : "bg-[#2E7D32]/10 text-[#2C2A29] hover:bg-[#2E7D32]/20"
-                  }`}
+                    }`}
                 >
                   {segment}
                 </button>
@@ -375,11 +375,10 @@ export default function AddNewsletterModal ({
                 <button
                   key={tag}
                   onClick={() => toggleTag(tag)}
-                  className={`text-sm font-normal leading-[150%] px-4 py-1.5 rounded-[30px] cursor-pointer transition-colors ${
-                    selectedTags.includes(tag)
+                  className={`text-sm font-normal leading-[150%] px-4 py-1.5 rounded-[30px] cursor-pointer transition-colors ${selectedTags.includes(tag)
                       ? "bg-[#2E7D32] text-[#FDFBF6]"
                       : "bg-[#2E7D32]/10 text-[#2C2A29] hover:bg-[#2E7D32]/20"
-                  }`}
+                    }`}
                 >
                   {tag}
                 </button>
@@ -458,7 +457,7 @@ export default function AddNewsletterModal ({
                   </p>
                 </div>
               </div>
-              <button 
+              <button
                 onClick={() => setShowFileUpload(!showFileUpload)}
                 className="flex w-12 h-12 items-center justify-center rounded-full border border-[#2C2A29]/40 flex-shrink-0 hover:bg-gray-50 transition-colors"
               >
@@ -481,7 +480,7 @@ export default function AddNewsletterModal ({
                 </svg>
               </button>
             </div>
-            
+
             {/* File Upload Section */}
             {showFileUpload && (
               <div className="mt-8">
@@ -497,14 +496,14 @@ export default function AddNewsletterModal ({
 
           {/* Action Buttons */}
           <div className="flex justify-center">
-            <button 
+            <button
               onClick={handleAddNewsletter}
               disabled={isCreating}
               className="bg-[#2E7D32] text-[#FDFBF6] text-sm font-bold leading-normal px-[60px] py-5 rounded-full hover:bg-[#2E7D32]/90 transition-colors disabled:opacity-50"
             >
-              {isCreating ? 'Creating Newsletter...' : 
-                status === 'scheduled' ? 'Schedule Newsletter' : 
-                status === 'sent' ? 'Send Newsletter' : 'Save Newsletter'}
+              {isCreating ? 'Creating Newsletter...' :
+                status === 'scheduled' ? 'Schedule Newsletter' :
+                  status === 'sent' ? 'Send Newsletter' : 'Save Newsletter'}
             </button>
           </div>
 

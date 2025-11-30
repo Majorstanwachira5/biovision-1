@@ -19,6 +19,7 @@ import {
 import { useEffect, useState } from "react";
 
 import AddEventModal from "@/components/admin/modal/AddEventModal";
+import RegistrationsModal from "@/components/admin/modal/RegistrationsModal";
 import AdminPageGuard from "@/components/auth/AdminPageGuard";
 import { biovisionApi, dataUtils } from "@/lib/api-config";
 import {
@@ -78,6 +79,8 @@ function EventsPageContent() {
   const [isViewModalOpen, setIsViewModalOpen] = useState(false);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [selectedEvent, setSelectedEvent] = useState<EventItem | null>(null);
+  const [showRegistrationsModal, setShowRegistrationsModal] = useState(false);
+  const [selectedEventForRegistrations, setSelectedEventForRegistrations] = useState<EventItem | null>(null);
 
   // Modal state for AddEventModal
   const [titleModal, setTitleModal] = useState("");
@@ -190,6 +193,11 @@ function EventsPageContent() {
   const handleEditEvent = (event: EventItem) => {
     setSelectedEvent(event);
     setIsEditModalOpen(true);
+  };
+
+  const handleViewRegistrations = (event: EventItem) => {
+    setSelectedEventForRegistrations(event);
+    setShowRegistrationsModal(true);
   };
 
   const handleEditSave = async (updatedEvent: Partial<EventItem>) => {
@@ -554,6 +562,13 @@ function EventsPageContent() {
                   <td className={components.table.cell}>
                     <div className="flex items-center gap-2">
                       <button
+                        onClick={() => handleViewRegistrations(event)}
+                        className={`${components.button.icon} text-purple-600 hover:bg-purple-50`}
+                        title="View Registrations"
+                      >
+                        <Users className="h-4 w-4" />
+                      </button>
+                      <button
                         onClick={() => handleViewEvent(event)}
                         className={`${components.button.icon} text-green-600 hover:bg-green-50`}
                         title="View Event"
@@ -656,6 +671,19 @@ function EventsPageContent() {
           selectedTags={selectedTags}
           toggleTag={toggleTag}
           onEventCreated={handleEventCreated}
+        />
+      )}
+
+      {/* Registrations Modal */}
+      {showRegistrationsModal && selectedEventForRegistrations && (
+        <RegistrationsModal
+          isOpen={showRegistrationsModal}
+          onClose={() => {
+            setShowRegistrationsModal(false);
+            setSelectedEventForRegistrations(null);
+          }}
+          eventId={selectedEventForRegistrations.id}
+          eventTitle={selectedEventForRegistrations.title}
         />
       )}
     </div>

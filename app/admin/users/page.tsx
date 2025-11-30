@@ -181,7 +181,7 @@ function EnrichedUserManagement() {
 
       let rolesFromService = [];
       if (rolesResponse.success) {
-        const rolesData = rolesResponse.data || [];
+        const rolesData: any = rolesResponse.data || [];
         const rawRoles = Array.isArray(rolesData) ? rolesData : (rolesData.roles || rolesData.data || []);
 
         // Map string roles to objects if needed

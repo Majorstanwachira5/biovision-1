@@ -702,6 +702,10 @@ export const biovisionApi = {
     });
   },
 
+  async getEventRegistrations(id: string) {
+    return apiRequest<any[]>(`${API_CONFIG.ENDPOINTS.EVENTS}/${id}/registrations`);
+  },
+
   // Content
   async getContent(params?: { limit?: number; page?: number; status?: string; type?: string }) {
     const queryParams = new URLSearchParams();
@@ -710,8 +714,13 @@ export const biovisionApi = {
     if (params?.status) queryParams.append("status", params.status);
     if (params?.type) queryParams.append("type", params.type);
 
-    const endpoint = `${API_CONFIG.ENDPOINTS.CONTENT}?${queryParams.toString()}`;
-    return apiRequest<any[]>(endpoint);
+    return apiRequest<any[]>(`${API_CONFIG.ENDPOINTS.CONTENT}?${queryParams.toString()}`);
+  },
+
+  async toggleFeatured(id: string) {
+    return apiRequest<any>(`${API_CONFIG.ENDPOINTS.CONTENT}/${id}/toggle-featured`, {
+      method: "PATCH",
+    });
   },
 
   async createContent(contentData: any) {

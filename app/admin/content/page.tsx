@@ -14,6 +14,7 @@ import {
   Package,
   Plus,
   Search,
+  Star,
   Trash2,
   XCircle,
 } from "lucide-react";
@@ -49,6 +50,7 @@ interface ContentItem {
   commentCount: number;
   createdAt: string;
   updatedAt: string;
+  isFeatured: boolean;
 }
 
 interface ContentStats {
@@ -154,8 +156,8 @@ export default function ContentPage() {
             item.status === "published"
               ? "approved"
               : item.status === "draft"
-              ? "pending"
-              : item.status || "pending",
+                ? "pending"
+                : item.status || "pending",
           author: item.authorId
             ? `Author ${item.authorId.slice(0, 8)}`
             : "Unknown Author",
@@ -164,6 +166,7 @@ export default function ContentPage() {
           commentCount: item.commentCount || 0,
           createdAt: item.createdAt,
           updatedAt: item.updatedAt,
+          isFeatured: item.isFeatured || false,
         })
       );
 
@@ -216,6 +219,21 @@ export default function ContentPage() {
     }
   };
 
+  const handleToggleFeatured = async (contentId: string) => {
+    try {
+      await biovisionApi.toggleFeatured(contentId);
+      setContent((prev) =>
+        prev.map((item) =>
+          item.id === contentId ? { ...item, isFeatured: !item.isFeatured } : item
+        )
+      );
+      setSuccessMessage("Content featured status updated!");
+    } catch (err) {
+      console.error("[CONTENT] Toggle featured error:", err);
+      setError("Failed to update featured status.");
+    }
+  };
+
   const handleContentCreated = () => {
     loadAllData();
     setIsCreateModalOpen(false);
@@ -242,10 +260,10 @@ export default function ContentPage() {
             prev.map((item) =>
               item.id === selectedContent.id
                 ? {
-                    ...item,
-                    ...updatedContent,
-                    updatedAt: new Date().toISOString(),
-                  }
+                  ...item,
+                  ...updatedContent,
+                  updatedAt: new Date().toISOString(),
+                }
                 : item
             )
           );
@@ -471,11 +489,10 @@ export default function ContentPage() {
               setCategoryFilter("");
               setCurrentPage(1);
             }}
-            className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
-              categoryFilter === ""
-                ? "bg-green-600 text-white"
-                : "bg-gray-100 text-gray-700 hover:bg-gray-200"
-            }`}
+            className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${categoryFilter === ""
+              ? "bg-green-600 text-white"
+              : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+              }`}
           >
             All
           </button>
@@ -486,11 +503,10 @@ export default function ContentPage() {
                 setCategoryFilter(category.toLowerCase());
                 setCurrentPage(1);
               }}
-              className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
-                categoryFilter === category.toLowerCase()
-                  ? "bg-green-600 text-white"
-                  : "bg-gray-100 text-gray-700 hover:bg-gray-200"
-              }`}
+              className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${categoryFilter === category.toLowerCase()
+                ? "bg-green-600 text-white"
+                : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+                }`}
             >
               {category}
             </button>
@@ -561,6 +577,7 @@ export default function ContentPage() {
               <div className="w-32 flex-shrink-0">Author</div>
               <div className="w-28 flex-shrink-0 text-center">Status</div>
               <div className="w-24 flex-shrink-0 text-center">Views</div>
+              <div className="w-20 flex-shrink-0 text-center">Featured</div>
               <div className="w-40 flex-shrink-0 text-center">Actions</div>
             </div>
 
@@ -569,9 +586,8 @@ export default function ContentPage() {
               {paginatedContent.map((item, index) => (
                 <div
                   key={item.id}
-                  className={`border-b border-[#eaeaea] flex items-center px-4 py-3 text-sm text-[#1e1e1e] ${
-                    index === paginatedContent.length - 1 ? "rounded-b-md" : ""
-                  }`}
+                  className={`border-b border-[#eaeaea] flex items-center px-4 py-3 text-sm text-[#1e1e1e] ${index === paginatedContent.length - 1 ? "rounded-b-md" : ""
+                    }`}
                 >
                   {/* Checkbox */}
                   <div className="w-12 flex-shrink-0">
@@ -623,14 +639,13 @@ export default function ContentPage() {
                   <div className="w-28 flex-shrink-0 flex justify-center">
                     <div className="border border-[#eaeaea] rounded-md px-2 py-1 flex items-center gap-1.5 text-sm leading-[1.14] text-[#1e1e1e] text-center whitespace-nowrap">
                       <div
-                        className={`w-2 h-2 rounded-full flex-shrink-0 ${
-                          item.status === "published" ||
+                        className={`w-2 h-2 rounded-full flex-shrink-0 ${item.status === "published" ||
                           item.status === "approved"
-                            ? "bg-[#119c30]"
-                            : item.status === "pending"
+                          ? "bg-[#119c30]"
+                          : item.status === "pending"
                             ? "bg-[#f59e0b]"
                             : "bg-[#ed1010]"
-                        }`}
+                          }`}
                       />
                       {item.status.charAt(0).toUpperCase() +
                         item.status.slice(1)}
@@ -640,6 +655,18 @@ export default function ContentPage() {
                   {/* Views */}
                   <div className="w-24 flex-shrink-0 text-center text-sm leading-[1.14] text-[#1e1e1e]">
                     {item.viewCount}
+                  </div>
+
+                  {/* Featured */}
+                  <div className="w-20 flex-shrink-0 flex justify-center">
+                    <button
+                      onClick={() => handleToggleFeatured(item.id)}
+                      className={`p-1 rounded hover:bg-gray-100 transition-colors ${item.isFeatured ? "text-yellow-500" : "text-gray-300"
+                        }`}
+                      title={item.isFeatured ? "Unfeature" : "Feature"}
+                    >
+                      <Star className={`h-4 w-4 ${item.isFeatured ? "fill-current" : ""}`} />
+                    </button>
                   </div>
 
                   {/* Actions */}
@@ -692,14 +719,13 @@ export default function ContentPage() {
                   </div>
                   <div className="border border-[#eaeaea] rounded-md px-2 py-1 flex items-center gap-1.5 text-xs leading-[1.14] text-[#1e1e1e] text-center whitespace-nowrap">
                     <div
-                      className={`w-2 h-2 rounded-full flex-shrink-0 ${
-                        item.status === "published" ||
+                      className={`w-2 h-2 rounded-full flex-shrink-0 ${item.status === "published" ||
                         item.status === "approved"
-                          ? "bg-[#119c30]"
-                          : item.status === "pending"
+                        ? "bg-[#119c30]"
+                        : item.status === "pending"
                           ? "bg-[#f59e0b]"
                           : "bg-[#ed1010]"
-                      }`}
+                        }`}
                     />
                     {item.status.charAt(0).toUpperCase() + item.status.slice(1)}
                   </div>
@@ -730,6 +756,14 @@ export default function ContentPage() {
                     </span>
                   </div>
                   <div className="flex items-center gap-1">
+                    <button
+                      onClick={() => handleToggleFeatured(item.id)}
+                      className={`p-2 rounded hover:bg-gray-100 transition-colors ${item.isFeatured ? "text-yellow-500" : "text-gray-300"
+                        }`}
+                      title={item.isFeatured ? "Unfeature" : "Feature"}
+                    >
+                      <Star className={`h-4 w-4 ${item.isFeatured ? "fill-current" : ""}`} />
+                    </button>
                     <button
                       onClick={() => handleViewContent(item)}
                       className="p-2 rounded hover:bg-gray-100 text-green-600"
@@ -769,9 +803,8 @@ export default function ContentPage() {
               {paginatedContent.map((item, index) => (
                 <div
                   key={item.id}
-                  className={`border-b border-[#eaeaea] flex items-center px-4 py-3 text-sm text-[#1e1e1e] ${
-                    index === paginatedContent.length - 1 ? "rounded-b-md" : ""
-                  }`}
+                  className={`border-b border-[#eaeaea] flex items-center px-4 py-3 text-sm text-[#1e1e1e] ${index === paginatedContent.length - 1 ? "rounded-b-md" : ""
+                    }`}
                 >
                   {/* ID */}
                   <div className="w-24 flex-shrink-0 font-semibold leading-[1.14]">
@@ -799,16 +832,15 @@ export default function ContentPage() {
 
                   {/* Status */}
                   <div className="w-28 flex-shrink-0 flex justify-center">
-                    <div className="border border-[#eaeaea] rounded-md px-2 py-1 flex items-center gap-1.5 text-xs leading-[1.14] text-[#1e1e1e] text-center whitespace-nowrap">
+                    <div className="border border-[#eaeaea] rounded-md px-2 py-1 flex items-center gap-1.5 text-sm leading-[1.14] text-[#1e1e1e] text-center whitespace-nowrap">
                       <div
-                        className={`w-2 h-2 rounded-full flex-shrink-0 ${
-                          item.status === "published" ||
+                        className={`w-2 h-2 rounded-full flex-shrink-0 ${item.status === "published" ||
                           item.status === "approved"
-                            ? "bg-[#119c30]"
-                            : item.status === "pending"
+                          ? "bg-[#119c30]"
+                          : item.status === "pending"
                             ? "bg-[#f59e0b]"
                             : "bg-[#ed1010]"
-                        }`}
+                          }`}
                       />
                       {item.status.charAt(0).toUpperCase() +
                         item.status.slice(1)}
@@ -818,20 +850,31 @@ export default function ContentPage() {
                   {/* Actions */}
                   <div className="w-32 flex-shrink-0 flex justify-center items-center gap-1">
                     <button
+                      onClick={() => handleToggleFeatured(item.id)}
+                      className={`p-1 rounded hover:bg-gray-100 transition-colors ${item.isFeatured ? "text-yellow-500" : "text-gray-300"
+                        }`}
+                      title={item.isFeatured ? "Unfeature" : "Feature"}
+                    >
+                      <Star className={`h-4 w-4 ${item.isFeatured ? "fill-current" : ""}`} />
+                    </button>
+                    <button
                       onClick={() => handleViewContent(item)}
                       className="p-1 rounded hover:bg-gray-100 text-green-600"
+                      title="View Content"
                     >
                       <Eye className="h-4 w-4" />
                     </button>
                     <button
                       onClick={() => handleEditContent(item)}
                       className="p-1 rounded hover:bg-gray-100 text-blue-600"
+                      title="Edit Content"
                     >
                       <Edit2 className="h-4 w-4" />
                     </button>
                     <button
                       onClick={() => handleDeleteContent(item.id)}
                       className="p-1 rounded hover:bg-gray-100 text-red-600"
+                      title="Delete Content"
                     >
                       <Trash2 className="h-4 w-4" />
                     </button>
@@ -841,81 +884,63 @@ export default function ContentPage() {
             </div>
           </div>
 
-          {/* No Content Message */}
-          {paginatedContent.length === 0 && (
-            <div className="p-8 text-center text-gray-500">
-              <FileText className="h-12 w-12 mx-auto mb-4 text-gray-300" />
-              <p>No content found</p>
-              {(searchQuery || statusFilter) && (
-                <p className="text-sm mt-2">
-                  Try adjusting your search or filter criteria
-                </p>
-              )}
+          {/* Pagination */}
+          {totalPages > 1 && (
+            <div className={pagination.container}>
+              <div className={pagination.info}>
+                Showing {startIndex + 1} to{" "}
+                {Math.min(startIndex + itemsPerPage, stats.total)} of{" "}
+                {stats.total} content items
+              </div>
+              <div className={pagination.controls}>
+                <button
+                  onClick={() =>
+                    setCurrentPage((prev) => Math.max(1, prev - 1))
+                  }
+                  disabled={currentPage === 1}
+                  className={pagination.button}
+                >
+                  <ChevronLeft className="h-4 w-4" />
+                </button>
+                {Array.from({ length: totalPages }, (_, i) => i + 1).map(
+                  (page) => (
+                    <button
+                      key={page}
+                      onClick={() => setCurrentPage(page)}
+                      className={
+                        currentPage === page
+                          ? pagination.activePageButton
+                          : pagination.inactivePageButton
+                      }
+                    >
+                      {page}
+                    </button>
+                  )
+                )}
+                <button
+                  onClick={() =>
+                    setCurrentPage((prev) => Math.min(totalPages, prev + 1))
+                  }
+                  disabled={currentPage === totalPages}
+                  className={pagination.button}
+                >
+                  <ChevronRight className="h-4 w-4" />
+                </button>
+              </div>
             </div>
           )}
         </div>
       </div>
 
-      {/* Draft/Trash Floating Manager */}
-      <DraftTrashManager
-        activeDrafts={activeDrafts}
-        trashedDrafts={trashedDrafts}
-        onRestoreDraft={restoreDraft}
-        onDeletePermanently={deleteDraftPermanently}
-        renderDraftTitle={(d: any) => d.title || "Untitled"}
-        isSaving={isSaving}
-      />
-
-      {/* Pagination */}
-      {totalPages > 1 && (
-        <div className={pagination.container}>
-          <div className={pagination.info}>
-            Showing {startIndex + 1} to{" "}
-            {Math.min(startIndex + itemsPerPage, filteredContent.length)} of{" "}
-            {filteredContent.length} content items
-          </div>
-          <div className={pagination.controls}>
-            <button
-              onClick={() => setCurrentPage((prev) => Math.max(1, prev - 1))}
-              disabled={currentPage === 1}
-              className={pagination.button}
-            >
-              <ChevronLeft className="h-4 w-4" />
-            </button>
-            {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => (
-              <button
-                key={page}
-                onClick={() => setCurrentPage(page)}
-                className={
-                  currentPage === page
-                    ? pagination.activePageButton
-                    : pagination.inactivePageButton
-                }
-              >
-                {page}
-              </button>
-            ))}
-            <button
-              onClick={() =>
-                setCurrentPage((prev) => Math.min(totalPages, prev + 1))
-              }
-              disabled={currentPage === totalPages}
-              className={pagination.button}
-            >
-              <ChevronRight className="h-4 w-4" />
-            </button>
-          </div>
-        </div>
+      {/* Modals */}
+      {isCreateModalOpen && (
+        <CreateContentModal
+          isOpen={isCreateModalOpen}
+          onClose={() => setIsCreateModalOpen(false)}
+          onSuccess={handleContentCreated}
+        />
       )}
 
-      {/* Create Content Modal */}
-      <CreateContentModal
-        isOpen={isCreateModalOpen}
-        onClose={() => setIsCreateModalOpen(false)}
-        onSuccess={handleContentCreated}
-      />
-
-      {/* View Content Modal */}
       {isViewModalOpen && selectedContent && (
         <ViewContentModal
           isOpen={isViewModalOpen}
@@ -924,7 +949,6 @@ export default function ContentPage() {
         />
       )}
 
-      {/* Edit Content Modal */}
       {isEditModalOpen && selectedContent && (
         <EditContentModal
           isOpen={isEditModalOpen}

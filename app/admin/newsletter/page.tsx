@@ -33,6 +33,7 @@ interface Newsletter {
   updatedAt: string;
   subscribers?: any[];
   logs?: any[];
+  imageUrl?: string | null;
 }
 
 interface NewsletterStats {

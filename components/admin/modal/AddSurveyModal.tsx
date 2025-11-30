@@ -84,6 +84,7 @@ function AddSurveyModal({ isOpen, onClose, onSuccess }: ModalProps) {
         status: "published",
         is_public: true,
         requires_login: false,
+        imageUrl: uploadedImageUrls.length > 0 ? uploadedImageUrls[0] : null,
       };
 
       // Only include dates if they are provided

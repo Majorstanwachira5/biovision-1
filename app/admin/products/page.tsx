@@ -35,11 +35,11 @@ interface ProductItem {
   description: string;
   short_description: string;
   certification_status:
-    | "Certified"
-    | "Pending"
-    | "Rejected"
-    | "Expired"
-    | "string";
+  | "Certified"
+  | "Pending"
+  | "Rejected"
+  | "Expired"
+  | "string";
   certification_body: string;
   certification_id: string;
   certification_valid_until: string;
@@ -65,6 +65,8 @@ const ProductsManagement = () => {
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
+  const [categoryFilter, setCategoryFilter] = useState("all");
+  const [categories, setCategories] = useState<{ id: string; name: string }[]>([]);
   const [currentPage, setCurrentPage] = useState(1);
   const [showAddModal, setShowAddModal] = useState(false);
   const [selectedProduct, setSelectedProduct] = useState<ProductItem | null>(
@@ -128,6 +130,10 @@ const ProductsManagement = () => {
       console.log("[PRODUCTS] Retrieved products:", productData.length);
 
       setProducts(productData);
+
+      // Fetch categories
+      const categoriesRes = await biovisionApi.getProductCategories();
+      setCategories(categoriesRes.data || []);
     } catch (err) {
       console.error("Error fetching products:", err);
       setError("Failed to load products. Please try again.");
@@ -213,10 +219,10 @@ const ProductsManagement = () => {
         prev.map((item) =>
           item.id === selectedProduct.id
             ? {
-                ...item,
-                ...updatedProduct,
-                updated_at: new Date().toISOString(),
-              }
+              ...item,
+              ...updatedProduct,
+              updated_at: new Date().toISOString(),
+            }
             : item
         )
       );
@@ -329,6 +335,7 @@ const ProductsManagement = () => {
   const clearFilters = () => {
     setSearchQuery("");
     setStatusFilter("");
+    setCategoryFilter("");
     setCurrentPage(1);
   };
 
@@ -358,7 +365,12 @@ const ProductsManagement = () => {
       !statusFilter ||
       product.certification_status.toLowerCase() === statusFilter.toLowerCase();
 
-    return matchesSearch && matchesStatus;
+    const matchesCategory =
+      categoryFilter === "all" ||
+      !categoryFilter ||
+      product.categoryId === categoryFilter;
+
+    return matchesSearch && matchesStatus && matchesCategory;
   });
 
   const totalPages = Math.ceil(filteredProducts.length / itemsPerPage);
@@ -546,6 +558,18 @@ const ProductsManagement = () => {
               <option value="rejected">Rejected</option>
               <option value="expired">Expired</option>
             </select>
+            <select
+              value={categoryFilter}
+              onChange={(e) => setCategoryFilter(e.target.value)}
+              className="px-4 py-2 bg-white border-0 rounded-lg focus:ring-2 focus:ring-[#2E7D32] outline-none transition-all text-sm"
+            >
+              <option value="all">All Categories</option>
+              {categories.map((cat) => (
+                <option key={cat.id} value={cat.id}>
+                  {cat.name}
+                </option>
+              ))}
+            </select>
             {/* {(searchQuery || statusFilter) && (
               <button
                 onClick={clearFilters}
@@ -658,7 +682,7 @@ const ProductsManagement = () => {
                         )}
                       >
                         {product.certification_status === "string" ||
-                        !product.certification_status
+                          !product.certification_status
                           ? "Pending"
                           : product.certification_status}
                       </span>
@@ -694,27 +718,27 @@ const ProductsManagement = () => {
                       {(product.certification_status === "Pending" ||
                         product.certification_status === "string" ||
                         !product.certification_status) && (
-                        <>
-                          <button
-                            onClick={() =>
-                              handleStatusChange(product.id, "Certified")
-                            }
-                            className={`${components.button.icon} text-green-600 hover:bg-green-50`}
-                            title="Certify Product"
-                          >
-                            <CheckCircle className="h-4 w-4" />
-                          </button>
-                          <button
-                            onClick={() =>
-                              handleStatusChange(product.id, "Rejected")
-                            }
-                            className={`${components.button.icon} text-red-600 hover:bg-red-50`}
-                            title="Reject Product"
-                          >
-                            <XCircle className="h-4 w-4" />
-                          </button>
-                        </>
-                      )}
+                          <>
+                            <button
+                              onClick={() =>
+                                handleStatusChange(product.id, "Certified")
+                              }
+                              className={`${components.button.icon} text-green-600 hover:bg-green-50`}
+                              title="Certify Product"
+                            >
+                              <CheckCircle className="h-4 w-4" />
+                            </button>
+                            <button
+                              onClick={() =>
+                                handleStatusChange(product.id, "Rejected")
+                              }
+                              className={`${components.button.icon} text-red-600 hover:bg-red-50`}
+                              title="Reject Product"
+                            >
+                              <XCircle className="h-4 w-4" />
+                            </button>
+                          </>
+                        )}
                       <button
                         onClick={() => {
                           setSelectedProduct(product);
