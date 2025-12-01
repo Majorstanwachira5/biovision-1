@@ -17,6 +17,13 @@ import {
   Shield,
   Users,
   Image,
+  Star,
+  MessageSquare,
+  Folder,
+  GraduationCap,
+  Newspaper,
+  PenTool,
+  ClipboardList,
 } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import React from "react";
@@ -78,6 +85,13 @@ export default function RoleBasedSidebar() {
           permission: "users:view",
           description: "View user activity",
         },
+        {
+          name: "Directory",
+          href: "/admin/directory",
+          icon: Folder,
+          permission: "users:view",
+          description: "View user directory",
+        },
       ],
     },
     {
@@ -111,6 +125,27 @@ export default function RoleBasedSidebar() {
           permission: "media:view",
           description: "Manage media files and assets",
         },
+        {
+          name: "News",
+          href: "/admin/news",
+          icon: Newspaper,
+          permission: "content:view",
+          description: "Manage news articles",
+        },
+        {
+          name: "Stories",
+          href: "/admin/stories",
+          icon: PenTool,
+          permission: "content:view",
+          description: "Manage stories",
+        },
+        {
+          name: "Learning",
+          href: "/admin/learning",
+          icon: GraduationCap,
+          permission: "content:view",
+          description: "Manage learning resources",
+        },
       ],
     },
     {
@@ -136,6 +171,27 @@ export default function RoleBasedSidebar() {
           icon: PieChart,
           permission: "surveys:view",
           description: "Manage surveys and feedback",
+        },
+        {
+          name: "Survey Builder",
+          href: "/admin/survey-builder",
+          icon: ClipboardList,
+          permission: "surveys:view",
+          description: "Build new surveys",
+        },
+        {
+          name: "Reviews",
+          href: "/admin/reviews",
+          icon: Star,
+          permission: "products:view",
+          description: "Manage product reviews",
+        },
+        {
+          name: "Q&A",
+          href: "/admin/questions",
+          icon: MessageSquare,
+          permission: "products:view",
+          description: "Manage product questions",
         },
       ],
     },
@@ -305,18 +361,16 @@ export default function RoleBasedSidebar() {
                     <button
                       key={item.name}
                       onClick={() => handleNavigation(item.href)}
-                      className={`group flex items-center w-full px-0 py-0.5 text-xs font-medium rounded transition-colors ${
-                        isActive
-                          ? "bg-blue-600 text-white"
-                          : "text-gray-300 hover:bg-gray-700 hover:text-white"
-                      }`}
+                      className={`group flex items-center w-full px-0 py-0.5 text-xs font-medium rounded transition-colors ${isActive
+                        ? "bg-blue-600 text-white"
+                        : "text-gray-300 hover:bg-gray-700 hover:text-white"
+                        }`}
                     >
                       <item.icon
-                        className={`mr-0.4 h-3 w-3 ${
-                          isActive
-                            ? "text-white"
-                            : "text-gray-400 group-hover:text-white"
-                        }`}
+                        className={`mr-0.4 h-3 w-3 ${isActive
+                          ? "text-white"
+                          : "text-gray-400 group-hover:text-white"
+                          }`}
                       />
                       <span className="flex-1 text-left">{item.name}</span>
                     </button>
