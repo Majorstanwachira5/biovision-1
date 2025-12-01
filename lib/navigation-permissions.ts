@@ -110,9 +110,58 @@ export const NAVIGATION_CONFIG: NavigationItem[] = [
     requiredPermissions: ['system:manage'],
   },
   {
+    id: 'reviews',
+    label: 'Reviews',
+    href: '/admin/reviews',
+    icon: 'Star',
+    requiredPermissions: ['products:view'],
+  },
+  {
+    id: 'questions',
+    label: 'Q&A',
+    href: '/admin/questions',
+    icon: 'MessageSquare',
+    requiredPermissions: ['products:view'],
+  },
+  {
+    id: 'directory',
+    label: 'Directory',
+    href: '/admin/directory',
+    icon: 'Folder',
+    requiredPermissions: ['users:view'],
+  },
+  {
+    id: 'news',
+    label: 'News',
+    href: '/admin/news',
+    icon: 'Newspaper',
+    requiredPermissions: ['content:view'],
+  },
+  {
+    id: 'stories',
+    label: 'Stories',
+    href: '/admin/stories',
+    icon: 'PenTool',
+    requiredPermissions: ['content:view'],
+  },
+  {
+    id: 'learning',
+    label: 'Learning',
+    href: '/admin/learning',
+    icon: 'GraduationCap',
+    requiredPermissions: ['content:view'],
+  },
+  {
+    id: 'survey-builder',
+    label: 'Survey Builder',
+    href: '/admin/survey-builder',
+    icon: 'ClipboardList',
+    requiredPermissions: ['surveys:view'],
+  },
+  {
     id: 'analytics',
     label: 'Analytics',
-    href: '/admin/analytics', 
+    href: '/admin/analytics',
     icon: 'BarChart3',
     requiredPermissions: ['analytics:view'],
   }
@@ -121,12 +170,14 @@ export const NAVIGATION_CONFIG: NavigationItem[] = [
 // Define which navigation items are visible to each role
 export const ROLE_NAVIGATION_MAP: Record<string, string[]> = {
   super_admin: [
-    'dashboard', 'analytics', 'users', 'content', 'products', 'outlets', 
-    'surveys', 'events', 'newsletters', 'media', 'settings', 'audit'
+    'dashboard', 'analytics', 'users', 'content', 'products', 'outlets',
+    'surveys', 'events', 'newsletters', 'media', 'settings', 'audit',
+    'reviews', 'questions', 'directory', 'news', 'stories', 'learning', 'survey-builder'
   ],
   admin: [
     'dashboard', 'analytics', 'users', 'content', 'products', 'outlets',
-    'surveys', 'events', 'newsletters', 'media', 'settings', 'audit'
+    'surveys', 'events', 'newsletters', 'media', 'settings', 'audit',
+    'reviews', 'questions', 'directory', 'news', 'stories', 'learning', 'survey-builder'
   ],
   content_manager: [
     'dashboard', 'analytics', 'content', 'events', 'newsletters', 'media'
@@ -138,7 +189,7 @@ export const ROLE_NAVIGATION_MAP: Record<string, string[]> = {
     'dashboard', 'events', 'content', 'newsletters', 'media'
   ],
   analyst: [
-    'dashboard', 'analytics', 'surveys', 'users', 'products', 
+    'dashboard', 'analytics', 'surveys', 'users', 'products',
     'events', 'content'
   ],
   researcher: [
@@ -194,7 +245,7 @@ export const getFilteredNavigation = (
   hasAnyPermission: (permissions: string[]) => boolean,
   hasAllPermissions: (permissions: string[]) => boolean
 ): NavigationItem[] => {
-  return NAVIGATION_CONFIG.filter(navItem => 
+  return NAVIGATION_CONFIG.filter(navItem =>
     canAccessNavigation(navItem, userRole, isAdmin, hasPermission, hasAnyPermission, hasAllPermissions)
   );
 };

@@ -25,7 +25,13 @@ import {
   Activity,
   Settings,
   ShoppingCart,
-  Server
+  Server,
+  Star,
+  MessageSquare,
+  Folder,
+  Newspaper,
+  PenTool,
+  GraduationCap,
 } from "lucide-react";
 import Link from "next/link";
 
@@ -45,7 +51,13 @@ const iconMap: Record<string, any> = {
   'Activity': Activity,
   'Settings': Settings,
   'ShoppingCart': ShoppingCart,
-  'Server': Server
+  'Server': Server,
+  'Star': Star,
+  'MessageSquare': MessageSquare,
+  'Folder': Folder,
+  'Newspaper': Newspaper,
+  'PenTool': PenTool,
+  'GraduationCap': GraduationCap,
 };
 
 export function Sidebar({
@@ -106,8 +118,8 @@ export function Sidebar({
                   href={navItem.href}
                   title={isCollapsed ? navItem.label : undefined}
                   className={`${components.sidebar.navItem} ${isCollapsed ? "justify-center px-2 py-2" : "px-2 py-1"} ${isActive
-                      ? components.sidebar.navItemActive
-                      : components.sidebar.navItemInactive
+                    ? components.sidebar.navItemActive
+                    : components.sidebar.navItemInactive
                     }`}
                 >
                   <Icon
