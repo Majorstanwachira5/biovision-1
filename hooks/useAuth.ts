@@ -25,7 +25,7 @@ export const useAuth = () => {
         if (currentUser && isAuthenticated) {
           console.log('[AUTH] User authenticated:', {
             email: currentUser.email,
-            role_id: currentUser.role_id
+            role: currentUser.role?.id
           });
 
           setAuthState({
@@ -66,91 +66,44 @@ export const useAuth = () => {
   }, []);
 
 
-  // Permission checking functions using simple role-based logic
+  // Permission checking functions using authService (Server-based)
   const hasPermission = (permission: string): boolean => {
-    if (!authState.user?.role_id) return false;
-    const roleId = authState.user.role_id.toLowerCase();
-
-    // Role-based permission mapping
-    const rolePermissions: Record<string, string[]> = {
-      // Super Admin - Full access
-      'super_admin': [
-        'analytics:view', 'users:view', 'content:view', 'products:view',
-        'outlets:view', 'surveys:view', 'events:view', 'newsletters:view',
-        'media:view', 'system:manage'
-      ],
-      // Admin - Most permissions
-      'admin': [
-        'analytics:view', 'users:view', 'content:view', 'products:view',
-        'outlets:view', 'surveys:view', 'events:view', 'newsletters:view',
-        'media:view', 'system:manage'
-      ],
-      // Admin_2 - Most permissions
-      'admin_2': [
-        'analytics:view', 'users:view', 'content:view', 'products:view',
-        'outlets:view', 'surveys:view', 'events:view', 'newsletters:view',
-        'media:view', 'system:manage'
-      ],
-      // Content Manager - Content, events, newsletters, analytics
-      'content_manager': [
-        'analytics:view', 'content:view', 'events:view', 'newsletters:view', 'media:view'
-      ],
-      // Producer - Products, content, outlets, surveys
-      'producer': [
-        'products:view', 'content:view', 'media:view', 'outlets:view', 'surveys:view'
-      ],
-      // Organizer - Events, content, newsletters
-      'organizer': [
-        'events:view', 'content:view', 'newsletters:view', 'media:view'
-      ],
-      // Analyst - Analytics, surveys, users, products, events, content
-      'analyst': [
-        'analytics:view', 'surveys:view', 'users:view', 'products:view',
-        'events:view', 'content:view'
-      ],
-      // Researcher - Surveys, analytics, content
-      'researcher': [
-        'surveys:view', 'analytics:view', 'content:view', 'media:view'
-      ],
-      // Consumer - Products, content, events
-      'consumer': [
-        'products:view', 'content:view', 'events:view'
-      ]
-    };
-
-    const userPermissions = rolePermissions[roleId] || [];
-    const hasIt = userPermissions.includes(permission);
-    console.log(`[AUTH] Permission check: ${permission} = ${hasIt} for role ${roleId}`);
-    return hasIt;
+    return authService.hasPermission(permission);
   };
 
   const hasAnyPermission = (permissions: string[]): boolean => {
-    return permissions.some(permission => hasPermission(permission));
+    return authService.hasAnyPermission(permissions);
   };
 
   const hasAllPermissions = (permissions: string[]): boolean => {
-    return permissions.every(permission => hasPermission(permission));
+    return authService.hasAllPermissions(permissions);
   };
 
   const isAdmin = (): boolean => {
     if (!authState.user) return false;
-    const roleId = (authState.user.role_id || '').toLowerCase();
-    // Super Admin and Admin roles
-    return roleId === 'super_admin' ||
-      roleId === 'admin_2' ||
-      roleId === 'admin' ||
-      roleId === 'super_admin_2';
+    // Check if user has system management permission (server-based check)
+    if (authService.hasPermission('system:manage')) return true;
+
+    // Fallback to role ID check if permissions not available
+    const role = (authState.user.role?.id || '').toLowerCase();
+    return role === 'super_admin' ||
+      role === 'admin'
   };
 
   const getRoleName = (): string => {
     if (!authState.user) return 'User';
-    const roleId = (authState.user.role_id || '').toLowerCase();
 
-    // Map role IDs to display names
+    // Use server-provided role title if available
+    if (authState.user.role?.title) {
+      return authState.user.role.title;
+    }
+
+    const role = (authState.user.role?.id || '').toLowerCase();
+
+    // Map role IDs to display names (Fallback)
     const roleNames: Record<string, string> = {
       'super_admin': 'Super Admin',
       'admin': 'Admin',
-      'admin_2': 'Admin',
       'content_manager': 'Content Manager',
       'organizer': 'Organizer',
       'analyst': 'Analyst',
@@ -159,7 +112,7 @@ export const useAuth = () => {
       'researcher': 'Researcher'
     };
 
-    return roleNames[roleId] || 'User';
+    return roleNames[role] || 'User';
   };
 
   const getUserInitials = (): string => {
@@ -183,7 +136,7 @@ export const useAuth = () => {
 
   return {
     ...authState,
-    role: authState.user ? { id: authState.user.role_id, displayName: getRoleName() } : null,
+    role: authState.user?.role ? { id: authState.user.role.id, displayName: getRoleName() } : null,
     hasPermission,
     hasAnyPermission,
     hasAllPermissions,

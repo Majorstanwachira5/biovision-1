@@ -34,10 +34,10 @@ export default function AuthGuard({ children, requireAdmin = false }: AuthGuardP
           hasToken: !!token,
           hasUser: !!user,
           userEmail: user?.email,
-          roleId: user?.role_id,
+          roleId: user?.role?.id,
           hasRole: !!user?.role,
-          hasRolePermissions: !!user?.role?.role_permissions,
-          permissionCount: user?.role?.role_permissions?.length || 0,
+          hasPermissions: !!user?.role?.permissions,
+          permissionCount: user?.role?.permissions?.length || 0,
           requireAdmin
         });
 
@@ -52,21 +52,16 @@ export default function AuthGuard({ children, requireAdmin = false }: AuthGuardP
           return;
         }
 
-        // For admin access, check if user has admin permissions or just allow any authenticated user for now
         // For admin access, check if user has admin permissions
         if (requireAdmin) {
-          const userRole = (user.role || user.role_id || '').toUpperCase();
+          const userRole = (user.role?.id || '').toUpperCase();
           const isSuperAdmin = userRole === 'SUPER_ADMIN';
           const isAdmin = userRole === 'ADMIN';
 
-          // TEMPORARY FIX: Allow access to any authenticated user to unblock the user
-          const hasAnyAdminAccess = true; // Force true for now
-
+          console.log('[AUTH-GUARD] Admin check:', { userRole, isSuperAdmin, isAdmin });
 
           if (!isSuperAdmin && !isAdmin) {
-          }
-
-          if (!hasAnyAdminAccess) {
+            console.log('[AUTH-GUARD] User is not admin, denying access');
             setIsAuthenticated(true);
             setIsAuthorized(false);
             setIsLoading(false);
@@ -110,7 +105,7 @@ export default function AuthGuard({ children, requireAdmin = false }: AuthGuardP
           <Lock className="w-16 h-16 text-red-500 mx-auto mb-4" />
           <h2 className="text-lg font-semibold text-gray-700">Access Denied</h2>
           <p className="text-gray-500 mb-2">You don't have permission to access this page</p>
-          <p className="text-xs text-gray-400 mb-4">Current Role: {user?.role || user?.role_id || 'None'}</p>
+          <p className="text-xs text-gray-400 mb-4">Current Role: {user?.role?.id || 'None'}</p>
           <button
             onClick={() => router.push('/auth/signin')}
             className="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition-colors"

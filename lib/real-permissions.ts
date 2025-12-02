@@ -1,4 +1,4 @@
-import { getRolePermissions } from '../lib/roles-permissions';
+
 
 /**
  * Real User Service Permission Mapping
@@ -9,7 +9,7 @@ import { getRolePermissions } from '../lib/roles-permissions';
 export const REAL_PERMISSIONS = {
   // User Management
   USERS_VIEW: 'users:view',
-  USERS_LIST: 'users:list', 
+  USERS_LIST: 'users:list',
   USERS_CREATE: 'users:create',
   USERS_UPDATE: 'users:update',
   USERS_DELETE: 'users:delete',
@@ -26,7 +26,7 @@ export const REAL_PERMISSIONS = {
   // Role Management
   ROLES_VIEW: 'roles:view',
   ROLES_LIST: 'roles:list',
-  ROLES_CREATE: 'roles:create', 
+  ROLES_CREATE: 'roles:create',
   ROLES_UPDATE: 'roles:update',
   ROLES_DELETE: 'roles:delete',
 
@@ -217,7 +217,7 @@ export function hasAllPermissions(userPermissions: string[], requiredPermissions
   return requiredPermissions.every(permission => userPermissions.includes(permission));
 }
 
-// Get user permissions from User Service role data (synchronous fallback)
+// Get user permissions from User Service role data
 export function extractUserPermissions(user: any): string[] {
   // Handle case where user data is not fully loaded yet
   if (!user) {
@@ -225,14 +225,107 @@ export function extractUserPermissions(user: any): string[] {
     return [];
   }
 
-  // Get canonical permissions from frontend definition based on user's role_id
-  const rolePermissions = getRolePermissions(user.role_id);
+  // 1. Try to get permissions from user.role.permissions (New clean structure)
+  if (user.role && Array.isArray(user.role.permissions)) {
+    console.log('[PERMISSIONS] Using server-provided permissions from user.role.permissions:', user.role.permissions);
+    return user.role.permissions;
+  }
 
-  // Convert Permission objects to permission ID strings
-  const permissionIds = rolePermissions.map(p => p.id);
+  // 2. Legacy: Try to get permissions from user.role.role_permissions (Old structure)
+  if (user.role && Array.isArray(user.role.role_permissions)) {
+    console.log('[PERMISSIONS] Using legacy permissions from user.role.role_permissions:', user.role.role_permissions);
+    return user.role.role_permissions;
+  }
 
-  console.log('[PERMISSIONS] Extracted canonical permissions for user:', user.email, 'role_id:', user.role_id, permissionIds);
-  return permissionIds;
+  // 3. Legacy: Try to get permissions from user.permissions (Old Alternative location)
+  if (Array.isArray(user.permissions)) {
+    console.log('[PERMISSIONS] Using legacy permissions from user.permissions:', user.permissions);
+    return user.permissions;
+  }
+
+  // 4. Fallback for legacy string roles (e.g. "ADMIN")
+  if (typeof user.role === 'string') {
+    console.warn('[PERMISSIONS] Legacy string role detected:', user.role);
+    const role = user.role.toUpperCase();
+
+    // Map legacy roles to permissions based on backend seed configuration
+    const rolePermissionMap: Record<string, string[]> = {
+      'SUPER_ADMIN': ['*'], // All permissions
+
+      'ADMIN': [
+        'system:manage', 'system:configure', 'system:monitor',
+        'users:view', 'users:create', 'users:update', 'users:delete',
+        'products:view', 'products:create', 'products:update', 'products:delete',
+        'outlets:view', 'outlets:create', 'outlets:update', 'outlets:delete',
+        'content:view', 'content:create', 'content:update', 'content:delete', 'content:publish',
+        'events:view', 'events:create', 'events:update', 'events:delete',
+        'newsletters:view', 'newsletters:create', 'newsletters:update', 'newsletters:delete',
+        'surveys:view', 'surveys:create', 'surveys:update', 'surveys:delete',
+        'media:view', 'media:upload', 'media:delete',
+        'analytics:view', 'analytics:dashboard'
+      ],
+
+      'CONTENT_MANAGER': [
+        'content:view', 'content:create', 'content:update', 'content:delete', 'content:publish',
+        'events:view', 'events:create', 'events:update', 'events:delete',
+        'newsletters:view', 'newsletters:create', 'newsletters:update', 'newsletters:delete',
+        'surveys:view', 'surveys:create', 'surveys:update',
+        'media:view', 'media:upload',
+        'analytics:view'
+      ],
+
+      'PRODUCER': [
+        'products:view', 'products:create', 'products:update', 'products:delete',
+        'outlets:view', 'outlets:create', 'outlets:update',
+        'media:view', 'media:upload'
+      ],
+
+      'ORGANIZER': [
+        'events:view', 'events:create', 'events:update', 'events:delete',
+        'content:view', 'content:create',
+        'newsletters:view', 'newsletters:create'
+      ],
+
+      'ANALYST': [
+        'analytics:view', 'analytics:dashboard',
+        'users:view', 'products:view', 'content:view', 'events:view',
+        'surveys:view', 'newsletters:view'
+      ],
+
+      'RESEARCHER': [
+        'surveys:view', 'surveys:create', 'surveys:update', 'surveys:delete',
+        'content:view', 'content:create',
+        'analytics:view'
+      ],
+
+      'CONSUMER': [
+        'products:view', 'outlets:view',
+        'content:view', 'events:view'
+      ],
+
+      'OUTLET_MANAGER': [
+        'outlets:view', 'outlets:update',
+        'products:view'
+      ],
+
+      'USER': [
+        'products:view', 'content:view', 'events:view'
+      ],
+
+      'FARMER': [
+        'products:view', 'products:create', 'products:update',
+        'outlets:view', 'outlets:create',
+        'media:view', 'media:upload'
+      ]
+    };
+
+    const permissions = rolePermissionMap[role] || ['products:view', 'content:view']; // Default fallback
+    console.log('[PERMISSIONS] Using fallback permissions for role:', role, permissions);
+    return permissions;
+  }
+
+  console.warn('[PERMISSIONS] No server permissions found for user:', user.email, 'role:', user.role);
+  return [];
 }
 
 // Async function to fetch user permissions from User Service API
@@ -240,7 +333,7 @@ export async function fetchUserPermissions(userId: string): Promise<string[]> {
   try {
     // Dynamic import to avoid circular dependencies
     const { UserServiceAPI } = await import('./user-service-api');
-    
+
     // Try to get permissions via current user endpoint first
     try {
       const permissions = await UserServiceAPI.getCurrentUserPermissions();
@@ -251,7 +344,7 @@ export async function fetchUserPermissions(userId: string): Promise<string[]> {
     } catch (error) {
       console.warn('[PERMISSIONS] Current user permissions endpoint failed:', error);
     }
-    
+
     // Fallback: Get user role and extract permissions
     const { permissions } = await UserServiceAPI.getUserRoleWithPermissions(userId);
     console.log('[PERMISSIONS] Fetched user role permissions for userId:', userId, permissions);
@@ -276,7 +369,7 @@ export const CRITICAL_PERMISSIONS = [
 // Permission module icons for UI
 export const PERMISSION_MODULE_ICONS = {
   users: 'Users',
-  admin_users: 'UserCog', 
+  admin_users: 'UserCog',
   roles: 'Shield',
   permissions: 'Key',
   content: 'FileText',

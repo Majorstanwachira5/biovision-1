@@ -244,8 +244,8 @@ export default function RoleBasedSidebar() {
     console.log(
       "[SIDEBAR] Current user:",
       currentUser.email,
-      "role_id:",
-      currentUser.role_id
+      "role:",
+      currentUser.role?.id
     );
 
     // If user is authenticated and in admin area, they should see all admin navigation
@@ -278,9 +278,19 @@ export default function RoleBasedSidebar() {
       });
     });
 
-    // TEMPORARY: Show all items to test structure
-    console.log("[SIDEBAR TEST] Showing all navigation items temporarily");
-    return navigationGroups;
+    // Filter groups and items based on permissions
+    const filteredGroups = navigationGroups
+      .map((group) => {
+        const filteredItems = group.items.filter((item) => {
+          const hasPermission = authService.hasPermission(item.permission);
+          return hasPermission;
+        });
+        return { ...group, items: filteredItems };
+      })
+      .filter((group) => group.items.length > 0);
+
+    console.log("[SIDEBAR] Filtered groups:", filteredGroups.length);
+    return filteredGroups;
   };
 
   const handleNavigation = (href: string) => {
@@ -336,8 +346,8 @@ export default function RoleBasedSidebar() {
               </p>
               <div className="mt-0.5">
                 <RoleDisplay
-                  roleId={currentUser.role_id}
-                  roleName={getRoleInfo(currentUser.role_id)?.title}
+                  roleId={currentUser.role?.id}
+                  roleName={currentUser.role?.title || getRoleInfo(currentUser.role?.id)?.title}
                   compact={true}
                 />
               </div>

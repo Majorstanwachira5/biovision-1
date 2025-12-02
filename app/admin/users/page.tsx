@@ -892,7 +892,7 @@ function EnrichedUserManagement() {
 
       {/* Role Management Section - Super Admin Only */}
       {currentUser &&
-        (currentUser.role_id?.toLowerCase() === "super_admin" || currentUser.role?.toLowerCase() === "super_admin") && (
+        (currentUser.role_id?.toLowerCase() === "super_admin" || currentUser.role?.id?.toLowerCase() === "super_admin") && (
           <div className="w-full mb-6">
             <div className="bg-[#b8efbb] rounded-xl border border-green-200 p-6">
               <div className="flex items-center justify-between">

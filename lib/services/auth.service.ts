@@ -132,17 +132,21 @@ export const authService = {
    * Check if user has a specific permission
    * For now, allow all authenticated users (simplified)
    */
+  /**
+   * Check if user has a specific permission
+   */
   hasPermission(permission: string): boolean {
     const user = this.getCurrentUser();
     if (!user) return false;
 
-    // If user has role field, check it
-    const role = (user.role || '').toUpperCase();
-    if (role === 'ADMIN' || role === 'SUPER_ADMIN') {
+    const userPermissions = this.getUserPermissions();
+
+    // Check for wildcard permission (grants all access)
+    if (userPermissions.includes('*')) {
       return true;
     }
 
-    return true; // Allow all authenticated users for now
+    return userPermissions.includes(permission);
   },
 
   /**
@@ -153,9 +157,7 @@ export const authService = {
     if (!user) return false;
 
     const userPermissions = this.getUserPermissions();
-    return permissions.some(permission =>
-      userPermissions.includes(permission) || this.hasPermission(permission)
-    );
+    return permissions.some(permission => userPermissions.includes(permission));
   },
 
   /**
@@ -166,9 +168,7 @@ export const authService = {
     if (!user) return false;
 
     const userPermissions = this.getUserPermissions();
-    return permissions.every(permission =>
-      userPermissions.includes(permission) || this.hasPermission(permission)
-    );
+    return permissions.every(permission => userPermissions.includes(permission));
   },
 
   /**
@@ -176,14 +176,67 @@ export const authService = {
    */
   getUserPermissions(): string[] {
     const user = this.getCurrentUser();
-    if (!user) return [];
-
-    // Return basic permissions based on role
-    const role = (user.role || '').toUpperCase();
-    if (role === 'ADMIN' || role === 'SUPER_ADMIN') {
-      return ['analytics:dashboard', 'users:view', 'content:view', 'all:access'];
+    if (!user) {
+      console.warn('[AUTH] getUserPermissions: No user found');
+      return [];
     }
 
-    return ['basic:access'];
+    console.log('[AUTH] getUserPermissions - Checking user structure:', {
+      hasRole: !!user.role,
+      roleType: typeof user.role,
+      roleId: user.role?.id,
+      hasPermissions: user.role && Array.isArray(user.role.permissions),
+      permissionsLength: user.role?.permissions?.length,
+      hasRolePermissions: user.role && Array.isArray(user.role.role_permissions),
+      rolePermissionsLength: user.role?.role_permissions?.length,
+      hasDirectPermissions: Array.isArray(user.permissions),
+      directPermissionsLength: user.permissions?.length,
+    });
+
+    // 1. NEW CLEAN STRUCTURE: user.role.permissions (Priority)
+    if (user.role && Array.isArray(user.role.permissions)) {
+      console.log('[AUTH] ✓ Using NEW structure user.role.permissions:', user.role.permissions.length, 'permissions');
+      return user.role.permissions;
+    }
+
+    // 2. OLD STRUCTURE: user.role.role_permissions (Fallback for cached data)
+    if (user.role && Array.isArray(user.role.role_permissions)) {
+      console.log('[AUTH] ⚠️  Using LEGACY structure user.role.role_permissions:', user.role.role_permissions.length, 'permissions');
+      console.log('[AUTH] ⚠️  Please log out and log back in to use the new structure');
+      return user.role.role_permissions;
+    }
+
+    // 3. OLD ALTERNATIVE: user.permissions (Another fallback)
+    if (Array.isArray(user.permissions)) {
+      console.log('[AUTH] ⚠️  Using LEGACY structure user.permissions:', user.permissions.length, 'permissions');
+      console.log('[AUTH] ⚠️  Please log out and log back in to use the new structure');
+      return user.permissions;
+    }
+
+    // 4. LEGACY STRING ROLE: Map role string to permissions
+    if (typeof user.role === 'string') {
+      console.warn('[AUTH] ⚠️  LEGACY string role detected:', user.role);
+      const role = user.role.toUpperCase();
+
+      // For ADMIN and SUPER_ADMIN, grant common permissions
+      if (role === 'ADMIN' || role === 'SUPER_ADMIN') {
+        const adminPermissions = [
+          'system:manage', 'users:view', 'users:create', 'users:update', 'users:delete',
+          'content:view', 'content:create', 'content:update', 'content:delete', 'content:publish',
+          'products:view', 'products:create', 'products:update', 'products:delete',
+          'outlets:view', 'outlets:create', 'outlets:update', 'outlets:delete',
+          'events:view', 'events:create', 'events:update', 'events:delete',
+          'newsletters:view', 'newsletters:create', 'newsletters:update', 'newsletters:delete',
+          'surveys:view', 'surveys:create', 'surveys:update', 'surveys:delete',
+          'media:view', 'media:upload', 'media:delete',
+          'analytics:view', 'analytics:dashboard'
+        ];
+        console.log('[AUTH] ⚠️  Using fallback admin permissions. Please log out and log back in.');
+        return adminPermissions;
+      }
+    }
+
+    console.error('[AUTH] ✗ No permissions found! User needs to log out and log back in.');
+    return [];
   },
 };

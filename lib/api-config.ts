@@ -94,6 +94,12 @@ export const API_CONFIG = {
 
     // Site Content
     SITE_CONTENT: "/site-content",
+
+    // Projects
+    PROJECTS: "/projects",
+
+    // Indicators
+    INDICATORS: "/indicators",
   },
 } as const;
 
@@ -208,15 +214,20 @@ export const authService = {
         hasTokens: !!data.tokens,
       });
 
-      if (data.tokens && data.tokens.access_token) {
+      const accessToken = data.tokens?.access_token || data.access_token;
+      const refreshToken = data.tokens?.refresh_token || data.refresh_token;
+
+      if (accessToken) {
         // Store tokens and user info
         if (typeof window !== "undefined") {
-          localStorage.setItem("token", data.tokens.access_token);
-          localStorage.setItem("refresh_token", data.tokens.refresh_token);
+          localStorage.setItem("token", accessToken);
+          if (refreshToken) {
+            localStorage.setItem("refresh_token", refreshToken);
+          }
           localStorage.setItem("user_info", JSON.stringify(data.user));
 
           // Decode token to get additional info
-          const tokenInfo = decodeJWTPayload(data.tokens.access_token);
+          const tokenInfo = decodeJWTPayload(accessToken);
           if (tokenInfo) {
             localStorage.setItem("token_info", JSON.stringify(tokenInfo));
             console.log("[AUTH] Token decoded, role_id:", tokenInfo.role_id);
@@ -227,12 +238,15 @@ export const authService = {
           "[AUTH] Login successful:",
           data.user.email,
           "Role ID:",
-          data.user.role_id
+          data.user.role_id || data.user.role
         );
         return {
           success: true,
           user: data.user,
-          tokens: data.tokens,
+          tokens: {
+            access_token: accessToken,
+            refresh_token: refreshToken
+          },
         };
       } else {
         throw new Error("No access token received");
@@ -344,10 +358,19 @@ export const authService = {
 
     // Extract real permissions from User Service role data
     const userPermissions = extractUserPermissions(user);
+
+    // Check for wildcard permission (grants all access)
+    if (userPermissions.includes('*')) {
+      console.log(
+        `[AUTH] Permission check: ${permission} for user ${user.email} = true (wildcard)`
+      );
+      return true;
+    }
+
     const hasPermission = userPermissions.includes(permission);
 
     console.log(
-      `[AUTH] Permission check: ${permission} for user ${user.email} (role_id: ${user.role_id}) = ${hasPermission}`
+      `[AUTH] Permission check: ${permission} for user ${user.email} (role: ${user.role}) = ${hasPermission}`
     );
 
     return hasPermission;
@@ -798,6 +821,77 @@ export const biovisionApi = {
     return apiRequest<any>(`${API_CONFIG.ENDPOINTS.SURVEYS}/${id}`, {
       method: "PATCH",
       body: JSON.stringify(surveyData),
+    });
+  },
+
+  // Projects
+  async getProjects(params?: { limit?: number; page?: number; status?: string; managerId?: string }) {
+    const queryParams = new URLSearchParams();
+    if (params?.limit) queryParams.append("take", params.limit.toString());
+    if (params?.page) queryParams.append("skip", ((params.page - 1) * (params.limit || 10)).toString());
+    if (params?.status) queryParams.append("status", params.status);
+    if (params?.managerId) queryParams.append("managerId", params.managerId);
+
+    return apiRequest<any[]>(`${API_CONFIG.ENDPOINTS.PROJECTS}?${queryParams.toString()}`);
+  },
+
+  async createProject(data: any) {
+    return apiRequest<any>(API_CONFIG.ENDPOINTS.PROJECTS, {
+      method: "POST",
+      body: JSON.stringify(data),
+    });
+  },
+
+  async getProject(id: string) {
+    return apiRequest<any>(`${API_CONFIG.ENDPOINTS.PROJECTS}/${id}`);
+  },
+
+  async updateProject(id: string, data: any) {
+    return apiRequest<any>(`${API_CONFIG.ENDPOINTS.PROJECTS}/${id}`, {
+      method: "PATCH",
+      body: JSON.stringify(data),
+    });
+  },
+
+  async deleteProject(id: string) {
+    return apiRequest<any>(`${API_CONFIG.ENDPOINTS.PROJECTS}/${id}`, {
+      method: "DELETE",
+    });
+  },
+
+  // Indicators
+  async getIndicators(params?: { limit?: number; page?: number; projectId?: string; type?: string }) {
+    const queryParams = new URLSearchParams();
+    if (params?.limit) queryParams.append("take", params.limit.toString());
+    if (params?.page) queryParams.append("skip", ((params.page - 1) * (params.limit || 10)).toString());
+    if (params?.projectId) queryParams.append("projectId", params.projectId);
+    if (params?.type) queryParams.append("type", params.type);
+
+    return apiRequest<any[]>(`${API_CONFIG.ENDPOINTS.INDICATORS}?${queryParams.toString()}`);
+  },
+
+  async createIndicator(data: any) {
+    return apiRequest<any>(API_CONFIG.ENDPOINTS.INDICATORS, {
+      method: "POST",
+      body: JSON.stringify(data),
+    });
+  },
+
+  async getIndicator(id: string) {
+    return apiRequest<any>(`${API_CONFIG.ENDPOINTS.INDICATORS}/${id}`);
+  },
+
+  async addIndicatorData(id: string, data: any) {
+    return apiRequest<any>(`${API_CONFIG.ENDPOINTS.INDICATORS}/${id}/data`, {
+      method: "POST",
+      body: JSON.stringify(data)
+    });
+  },
+
+  async approveIndicatorData(id: string, data: any) {
+    return apiRequest<any>(`${API_CONFIG.ENDPOINTS.INDICATORS}/data/${id}/approve`, {
+      method: "POST",
+      body: JSON.stringify(data)
     });
   },
 

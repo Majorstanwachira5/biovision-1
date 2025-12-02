@@ -1,37 +1,36 @@
 "use client";
 
-import { useState } from "react";
-import { usePathname } from "next/navigation";
 import { useAdminUser } from '@/components/admin/AdminUserContext';
 import { useAuth } from '@/hooks/useAuth';
-import { getFilteredNavigation, NAVIGATION_CONFIG } from '@/lib/navigation-permissions';
 import { components } from '@/lib/biovision5-design';
+import { getFilteredNavigation } from '@/lib/navigation-permissions';
+import { usePathname } from "next/navigation";
 
 import {
-  LogOut,
+  Activity,
+  BarChart3,
+  Calendar,
   ChevronLeft,
   ChevronRight,
-  Home,
-  BarChart3,
-  Users,
-  Package,
-  FileText,
-  Calendar,
   ClipboardList,
-  Mail,
-  Store,
-  Image,
   FileBarChart,
-  Activity,
+  FileText,
+  Folder,
+  GraduationCap,
+  Home,
+  Image,
+  LogOut,
+  Mail,
+  MessageSquare,
+  Newspaper,
+  Package,
+  PenTool,
+  Server,
   Settings,
   ShoppingCart,
-  Server,
   Star,
-  MessageSquare,
-  Folder,
-  Newspaper,
-  PenTool,
-  GraduationCap,
+  Store,
+  Users,
 } from "lucide-react";
 import Link from "next/link";
 
@@ -81,7 +80,7 @@ export function Sidebar({
 
   // Get filtered navigation based on user permissions
   const allowedNavigation = getFilteredNavigation(
-    user?.role_id || null,
+    user?.role?.id || null,
     isAdmin(),
     hasPermission,
     hasAnyPermission,
@@ -89,9 +88,29 @@ export function Sidebar({
   );
 
   // Debug logging - Enhanced
-  // Debug logging - Enhanced
-  // console.log('[SIDEBAR DEBUG] Permission functions test:', { ... });
-  // console.log('[SIDEBAR DEBUG] Navigation filtering:', { ... });
+  console.log('[SIDEBAR DEBUG] User structure:', {
+    user: user,
+    roleId: user?.role?.id,
+    hasRoleObject: !!user?.role,
+    hasPermissionsArray: Array.isArray(user?.role?.permissions),
+    permissionCount: user?.role?.permissions?.length || 0,
+    permissions: user?.role?.permissions,
+    isAdminResult: isAdmin(),
+  });
+
+  console.log('[SIDEBAR DEBUG] Permission tests:', {
+    hasUsersView: hasPermission('users:view'),
+    hasContentView: hasPermission('content:view'),
+    hasProductsView: hasPermission('products:view'),
+    hasSystemManage: hasPermission('system:manage'),
+    hasAnalyticsView: hasPermission('analytics:view'),
+  });
+
+  console.log('[SIDEBAR DEBUG] Navigation:', {
+    totalNavItems: getFilteredNavigation.length,
+    allowedCount: allowedNavigation.length,
+    allowedItems: allowedNavigation.map(n => n.id),
+  });
 
   return (
     <div className={`bg-white border-r border-gray-200 flex flex-col ${isCollapsed ? 'w-16' : 'w-64'} transition-all duration-300 min-h-full`}>
