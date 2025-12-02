@@ -157,6 +157,7 @@ export const ROLE_DEFINITIONS: Record<string, RoleInfo> = {
 interface RoleDisplayProps {
   roleId?: string;
   roleName?: string;
+  role?: any; // Accept full role object from API
   showPermissions?: boolean;
   compact?: boolean;
   className?: string;
@@ -165,10 +166,73 @@ interface RoleDisplayProps {
 export default function RoleDisplay({
   roleId,
   roleName,
+  role,
   showPermissions = false,
   compact = false,
   className = ''
 }: RoleDisplayProps) {
+  // If a full role object is provided, use it directly
+  if (role && typeof role === 'object') {
+    const displayRole = {
+      title: role.title || roleName || 'Unknown Role',
+      description: role.description || 'Role from system',
+      color: 'bg-purple-100 text-purple-800 border-purple-200',
+      icon: <Shield className="w-4 h-4 text-purple-600" />,
+      permissions: role.permissions || role.role_permissions || []
+    };
+
+    if (compact) {
+      return (
+        <div className={`inline-flex items-center gap-2 px-3 py-1 rounded-full border text-sm font-medium ${displayRole.color} ${className}`}>
+          {displayRole.icon}
+          <span>{displayRole.title}</span>
+        </div>
+      );
+    }
+
+    return (
+      <div className={`bg-white border rounded-lg p-4 ${className}`}>
+        <div className="flex items-start justify-between mb-3">
+          <div className="flex items-center gap-3">
+            <div className={`p-2 rounded-lg ${displayRole.color} border`}>
+              {displayRole.icon}
+            </div>
+            <div>
+              <h3 className="font-semibold text-gray-900">{displayRole.title}</h3>
+              <p className="text-sm text-gray-600">{displayRole.description}</p>
+            </div>
+          </div>
+        </div>
+
+        {showPermissions && (
+          <div className="mt-4 pt-3 border-t border-gray-100">
+            <h4 className="text-sm font-semibold text-gray-800 mb-2 flex items-center gap-2">
+              <Key className="w-4 h-4" />
+              Permissions ({displayRole.permissions.length})
+            </h4>
+            {displayRole.permissions.length > 0 ? (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-1">
+                {displayRole.permissions.slice(0, 8).map((permission: string, index: number) => (
+                  <div key={index} className="flex items-center gap-2 text-xs text-gray-600">
+                    <CheckCircle className="w-3 h-3 text-green-500" />
+                    <span>{permission === '*' ? 'All Permissions' : permission}</span>
+                  </div>
+                ))}
+                {displayRole.permissions.length > 8 && (
+                  <div className="text-xs text-gray-500 col-span-2">
+                    +{displayRole.permissions.length - 8} more permissions
+                  </div>
+                )}
+              </div>
+            ) : (
+              <p className="text-xs text-gray-500">No specific permissions defined</p>
+            )}
+          </div>
+        )}
+      </div>
+    );
+  }
+
   // Get role info from definitions or create a fallback
   const roleKey = roleId ? Object.keys(ROLE_DEFINITIONS).find(k => k.toLowerCase() === roleId.toLowerCase()) : null;
   const roleInfo = roleKey ? ROLE_DEFINITIONS[roleKey] : null;
@@ -272,8 +336,9 @@ export function CurrentUserRole({ user, showPermissions = false }: CurrentUserRo
       </div>
 
       <RoleDisplay
-        roleId={user.role_id}
-        roleName={user.role?.title}
+        roleId={typeof user.role === 'string' ? user.role : user.role_id}
+        roleName={typeof user.role === 'object' ? user.role?.title : undefined}
+        role={typeof user.role === 'object' ? user.role : undefined}
         showPermissions={showPermissions}
         className="mt-3 bg-white"
       />

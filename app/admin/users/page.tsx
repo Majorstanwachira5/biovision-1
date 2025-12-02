@@ -40,7 +40,8 @@ interface UserItem {
   firstName: string;
   lastName: string;
   email: string;
-  role: string;
+  role: string; // Role ID string for filtering and display
+  roleObject?: any; // Full role object from API if available
   status: "active" | "inactive" | "suspended" | "pending";
   countryCode?: string;
   phone?: string;
@@ -209,18 +210,33 @@ function EnrichedUserManagement() {
       }
 
       // Transform users data to match our interface
-      const transformedUsers: UserItem[] = users.map((user: any) => ({
-        id: user.id,
-        firstName: user.firstName || user.first_name || "Unknown",
-        lastName: user.lastName || user.last_name || "User",
-        email: user.email,
-        role: user.role || user.role_id || "consumer",
-        status: user.accountStatus || user.account_status || "pending",
-        countryCode: user.countryCode || user.country_code || "+254",
-        createdAt: user.createdAt || user.created_at || new Date().toISOString(),
-        updatedAt: user.updatedAt || user.updated_at || new Date().toISOString(),
-        phone: user.phoneNumber || user.phone_number,
-      }));
+      const transformedUsers: UserItem[] = users.map((user: any) => {
+        // Extract role ID - handle both string and object formats
+        let roleId: string;
+        let roleObject: any;
+
+        if (typeof user.role === 'object' && user.role !== null) {
+          roleId = user.role.id || user.role_id || "consumer";
+          roleObject = user.role;
+        } else {
+          roleId = user.role || user.role_id || "consumer";
+          roleObject = undefined;
+        }
+
+        return {
+          id: user.id,
+          firstName: user.firstName || user.first_name || "Unknown",
+          lastName: user.lastName || user.last_name || "User",
+          email: user.email,
+          role: roleId,
+          roleObject: roleObject,
+          status: user.accountStatus || user.account_status || "pending",
+          countryCode: user.countryCode || user.country_code || "+254",
+          createdAt: user.createdAt || user.created_at || new Date().toISOString(),
+          updatedAt: user.updatedAt || user.updated_at || new Date().toISOString(),
+          phone: user.phoneNumber || user.phone_number,
+        };
+      });
 
       // Use real roles from User Service or fallback to local ones
       const availableRoles =
@@ -941,6 +957,7 @@ function EnrichedUserManagement() {
                         <RoleDisplay
                           roleId={role.id}
                           roleName={role.title}
+                          role={role}
                           compact={true}
                         />
                       </div>
@@ -1105,7 +1122,11 @@ function EnrichedUserManagement() {
 
                     {/* Role */}
                     <div className="col-span-2">
-                      <RoleDisplay roleId={user.role} compact={true} />
+                      <RoleDisplay
+                        roleId={user.role}
+                        role={user.roleObject}
+                        compact={true}
+                      />
                     </div>
 
                     {/* Status */}

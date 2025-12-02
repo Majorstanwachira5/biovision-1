@@ -45,7 +45,7 @@ export interface User {
   first_name?: string;
   last_name?: string;
   phone?: string;
-  role?: string;
+  role?: string | Role; // Can be either a role ID string or a full Role object
   role_id?: string;
   account_status?: string;
   is_verified?: boolean;
@@ -530,9 +530,10 @@ export interface Role {
   id: string;
   title: string;
   description?: string;
-  role_permissions: string[];
-  created_at: string;
-  updated_at: string;
+  permissions: string[]; // Array of permission strings from the API
+  role_permissions?: string[]; // Legacy field for backward compatibility
+  created_at?: string;
+  updated_at?: string;
 }
 
 export interface CreateRoleRequest {
