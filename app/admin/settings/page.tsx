@@ -1,32 +1,16 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
 import { useAdminUser } from '@/components/admin/AdminUserContext';
-import { useSuccessToast, useErrorToast, useWarningToast, useInfoToast } from '@/components/admin/shared/Toast';
-import { UserRole, hasPermission, PERMISSIONS } from '@/types/userService';
-import { userService } from '@/lib/api/externalApiService';
+import { useErrorToast, useInfoToast, useSuccessToast, useWarningToast } from '@/components/admin/shared/Toast';
 import { biovisionApi } from '@/lib/api-config';
 import {
-  User,
-  Shield,
-  Bell,
-  Users,
-  Trash2,
-  Settings as SettingsIcon,
-  Eye,
-  EyeOff,
-  Mail,
-  Globe,
-  Lock,
-  Search,
-  Save,
-  Database,
-  Key,
-  Palette,
-  Zap,
-  Monitor,
-  AlertCircle
+    Bell,
+    Eye,
+    Save,
+    User,
+    Users
 } from 'lucide-react';
+import { useEffect, useState } from 'react';
 
 interface BlockedUser {
   id: string;
@@ -39,7 +23,7 @@ export default function AdminSettings() {
   const errorToast = useErrorToast();
   const warningToast = useWarningToast();
   const infoToast = useInfoToast();
-  
+
   const [activeTab, setActiveTab] = useState('account');
   const [loading, setLoading] = useState(false);
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
@@ -145,47 +129,43 @@ export default function AdminSettings() {
   ];
 
   return (
-    <div className="min-h-screen bg-admin-primary p-6">
+    <div className="min-h-screen bg-[#F5F5F5]">
       {loading && !Object.keys(settings).length ? (
         <div className="flex justify-center items-center min-h-screen">
           <div className="w-16 h-16 border-4 border-green-600 border-t-transparent rounded-full animate-spin"></div>
         </div>
       ) : (
-        <div className="max-w-4xl mx-auto">
+        <>
           {/* Header */}
-          <div className="flex items-center justify-between mb-6">
-            <div>
-              <h1 className="text-2xl font-semibold text-gray-900 mb-1">Settings</h1>
-              <p className="text-gray-600">Manage your account settings here</p>
-              {hasUnsavedChanges && (
-                <p className="text-sm text-amber-600 mt-1">⚠️ You have unsaved changes</p>
-              )}
-            </div>
-            <div className="flex items-center gap-4">
+          <div className="bg-white border-b border-gray-200 px-6 py-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <h1 className="text-2xl font-semibold text-gray-900">Settings</h1>
+                <p className="text-sm text-gray-600 mt-1">
+                  Manage your account settings here
+                  {hasUnsavedChanges && <span className="text-amber-600 ml-2">⚠️ Unsaved changes</span>}
+                </p>
+              </div>
               {hasUnsavedChanges && (
                 <button
                   onClick={saveAllSettings}
                   disabled={loading}
-                  className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:opacity-50 transition-colors"
+                  className="flex items-center gap-2 px-4 py-2 bg-[#2E7D32] text-white rounded-lg hover:bg-[#1B5E20] disabled:opacity-50 transition-colors"
                 >
                   {loading ? (
                     <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
                   ) : (
                     <Save className="w-4 h-4" />
                   )}
-                  {loading ? 'Saving...' : 'Save All Changes'}
+                  {loading ? 'Saving...' : 'Save Changes'}
                 </button>
               )}
-              <div className="w-8 h-8 bg-green-600 rounded-full flex items-center justify-center">
-                <span className="text-white text-sm font-semibold">
-                  {user?.first_name?.charAt(0) || 'A'}
-                </span>
-              </div>
             </div>
           </div>
 
-          {/* Single Column Layout */}
-          <div className="bg-white rounded-xl shadow-sm">
+          {/* Content */}
+          <div className="px-6 py-6">
+            <div className="bg-white rounded-lg border border-gray-100">
             {/* Tab Navigation */}
             <div className="border-b border-gray-200 px-6 py-4">
               <nav className="flex space-x-8">
@@ -210,7 +190,7 @@ export default function AdminSettings() {
                 })}
               </nav>
             </div>
-            
+
             {/* Content */}
             <div className="p-6">
                 {/* Account Information */}
@@ -255,11 +235,11 @@ export default function AdminSettings() {
                         </label>
                       </div>
                       <div className="text-xs text-gray-500">
-                        <strong>Note:</strong> Your changes will not take effect until seven months. 
+                        <strong>Note:</strong> Your changes will not take effect until seven months.
                         <span className="text-blue-600 cursor-pointer hover:underline">Learn More</span>
                       </div>
                     </div>
-                    
+
                     {/* Save Button */}
                     <div className="flex items-center justify-between pt-4 border-t border-gray-200">
                       {hasUnsavedChanges && (
@@ -310,7 +290,7 @@ export default function AdminSettings() {
                           ))}
                         </div>
                       </div>
-                      
+
                       <div>
                         <label className="block text-sm font-medium text-gray-700 mb-2">
                           Users who can tag you in a comment
@@ -334,7 +314,7 @@ export default function AdminSettings() {
                         </div>
                       </div>
                     </div>
-                    
+
                     {/* Save Button */}
                     <div className="flex items-center justify-between pt-4 border-t border-gray-200">
                       {hasUnsavedChanges && (
@@ -472,7 +452,7 @@ export default function AdminSettings() {
                         </div>
                       </div>
                     </div>
-                    
+
                     {/* Save Button */}
                     <div className="flex items-center justify-between pt-4 border-t border-gray-200">
                       {hasUnsavedChanges && (
@@ -529,7 +509,7 @@ export default function AdminSettings() {
                           Block User
                         </button>
                       </div>
-                      
+
                       {/* Blocked Users List */}
                       {settings.blockedUsers && settings.blockedUsers.length > 0 ? (
                         <div className="space-y-2">
@@ -561,7 +541,8 @@ export default function AdminSettings() {
                 )}
             </div>
           </div>
-        </div>
+          </div>
+        </>
       )}
     </div>
   );

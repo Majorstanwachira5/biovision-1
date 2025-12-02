@@ -1,8 +1,8 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { Loader2, XCircle } from "lucide-react";
 import { authService } from "@/lib/api-config";
+import { Loader2, XCircle } from "lucide-react";
+import { useEffect, useState } from "react";
 
 interface AddUserModalProps {
   isOpen: boolean;
@@ -31,13 +31,11 @@ export default function AddUserModal({
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (roles.length > 0 && !formData.role) {
-      const defaultConsumerRole = roles.find(role => role.title === "Consumer");
-      if (defaultConsumerRole) {
-        setFormData(prev => ({ ...prev, role: defaultConsumerRole.id }));
-      }
+    // Set default role to CONSUMER if not already set
+    if (!formData.role) {
+      setFormData(prev => ({ ...prev, role: "CONSUMER" }));
     }
-  }, [roles, formData.role]);
+  }, [formData.role]);
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     const { name, value } = e.target;
@@ -55,15 +53,20 @@ export default function AddUserModal({
     setError(null);
 
     try {
-      const response = await authService.signup({
+      const payload = {
         first_name: formData.firstName,
         last_name: formData.lastName,
         email: formData.email,
-        role_id: formData.role,
+        role: formData.role, // Capital letters: SUPER_ADMIN, FARMER, etc.
         phone_number: formData.phone,
         country_code: formData.countryCode,
         password: formData.password,
-      });
+      };
+
+      console.log('[ADD-USER] Sending payload:', payload);
+      console.log('[ADD-USER] Role value (should be capital):', formData.role);
+
+      const response = await authService.signup(payload);
 
       if (response.success) {
         onUserCreated();
@@ -230,11 +233,16 @@ export default function AddUserModal({
                 className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#2E7D32] focus:border-[#2E7D32] outline-none"
               >
                 <option value="">Select Role</option>
-                {roles.map((role) => (
-                  <option key={role.id} value={role.id}>
-                    {role.title}
-                  </option>
-                ))}
+                <option value="SUPER_ADMIN">Super Admin</option>
+                <option value="ADMIN">Admin</option>
+                <option value="CONTENT_MANAGER">Content Manager</option>
+                <option value="PRODUCER">Producer</option>
+                <option value="ORGANIZER">Organizer</option>
+                <option value="ANALYST">Analyst</option>
+                <option value="RESEARCHER">Researcher</option>
+                <option value="FARMER">Farmer</option>
+                <option value="CONSUMER">Consumer</option>
+                <option value="OUTLET_MANAGER">Outlet Manager</option>
               </select>
             </div>
           </div>

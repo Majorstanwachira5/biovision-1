@@ -1,21 +1,19 @@
 'use client';
 
-import React from 'react';
 import {
-  Shield,
-  Crown,
-  Users,
-  Package,
-  FileText,
-  Calendar,
-  BarChart3,
-  Settings,
-  Key,
-  Eye,
-  Edit,
-  Trash2,
-  CheckCircle
+    BarChart3,
+    Calendar,
+    CheckCircle,
+    Crown,
+    Eye,
+    FileText,
+    Key,
+    Package,
+    Settings,
+    Shield,
+    Users
 } from 'lucide-react';
+import React from 'react';
 
 interface RoleInfo {
   id: string;
@@ -151,6 +149,88 @@ export const ROLE_DEFINITIONS: Record<string, RoleInfo> = {
       'dashboard:read', 'surveys:view', 'surveys:list', 'surveys:update', 'surveys:delete',
       'analytics:view', 'analytics:dashboard', 'content:view'
     ]
+  },
+
+  // Capital letter versions (API format)
+  'SUPER_ADMIN': {
+    id: 'SUPER_ADMIN',
+    title: 'Super Admin',
+    description: 'Full system access with role and permission management',
+    color: 'bg-yellow-100 text-yellow-800 border-yellow-200',
+    icon: <Crown className="w-4 h-4 text-yellow-600" />,
+    permissions: ['*']
+  },
+  'ADMIN': {
+    id: 'ADMIN',
+    title: 'Administrator',
+    description: 'General administrative access',
+    color: 'bg-purple-100 text-purple-800 border-purple-200',
+    icon: <Settings className="w-4 h-4 text-purple-600" />,
+    permissions: ['dashboard:read', 'users:view', 'products:view', 'system:manage']
+  },
+  'CONTENT_MANAGER': {
+    id: 'CONTENT_MANAGER',
+    title: 'Content Manager',
+    description: 'Manages content, events, and newsletters',
+    color: 'bg-green-100 text-green-800 border-green-200',
+    icon: <FileText className="w-4 h-4 text-green-600" />,
+    permissions: ['content:view', 'events:view', 'newsletters:view']
+  },
+  'PRODUCER': {
+    id: 'PRODUCER',
+    title: 'Producer',
+    description: 'Product and content management',
+    color: 'bg-teal-100 text-teal-800 border-teal-200',
+    icon: <Package className="w-4 h-4 text-teal-600" />,
+    permissions: ['products:view', 'content:view']
+  },
+  'ORGANIZER': {
+    id: 'ORGANIZER',
+    title: 'Event Organizer',
+    description: 'Manages events and newsletters',
+    color: 'bg-orange-100 text-orange-800 border-orange-200',
+    icon: <Calendar className="w-4 h-4 text-orange-600" />,
+    permissions: ['events:view', 'newsletters:view']
+  },
+  'ANALYST': {
+    id: 'ANALYST',
+    title: 'Data Analyst',
+    description: 'Analytics, surveys, and reporting access',
+    color: 'bg-indigo-100 text-indigo-800 border-indigo-200',
+    icon: <BarChart3 className="w-4 h-4 text-indigo-600" />,
+    permissions: ['analytics:view', 'surveys:view']
+  },
+  'RESEARCHER': {
+    id: 'RESEARCHER',
+    title: 'Researcher',
+    description: 'Surveys, analytics, and content research',
+    color: 'bg-pink-100 text-pink-800 border-pink-200',
+    icon: <BarChart3 className="w-4 h-4 text-pink-600" />,
+    permissions: ['surveys:view', 'analytics:view', 'content:view']
+  },
+  'FARMER': {
+    id: 'FARMER',
+    title: 'Farmer',
+    description: 'Farmer with product and outlet access',
+    color: 'bg-lime-100 text-lime-800 border-lime-200',
+    icon: <Package className="w-4 h-4 text-lime-600" />,
+    permissions: ['products:view', 'outlets:view']
+  },
+  'CONSUMER': {
+    id: 'CONSUMER',
+    title: 'Consumer',
+    description: 'Basic read access to products and content',
+    color: 'bg-gray-100 text-gray-800 border-gray-200',
+    icon: <Eye className="w-4 h-4 text-gray-600" />,
+    permissions: ['products:view', 'events:view', 'content:view']
+  },
+  'OUTLET_MANAGER': {
+    id: 'OUTLET_MANAGER',
+    title: 'Outlet Manager',
+    description: 'Outlet and inventory management',
+    color: 'bg-cyan-100 text-cyan-800 border-cyan-200',
+    icon: <Package className="w-4 h-4 text-cyan-600" />,
+    permissions: ['outlets:view', 'products:view', 'inventory:view']
   }
 };
 

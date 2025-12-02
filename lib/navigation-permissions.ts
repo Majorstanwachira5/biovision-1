@@ -117,11 +117,11 @@ export const NAVIGATION_CONFIG: NavigationItem[] = [
     requiredPermissions: ['products:view'],
   },
   {
-    id: 'questions',
+    id: 'qna',
     label: 'Q&A',
-    href: '/admin/questions',
+    href: '/admin/qna',
     icon: 'MessageSquare',
-    requiredPermissions: ['products:view'],
+    requiredPermissions: ['content:view'],
   },
   {
     id: 'directory',
@@ -164,6 +164,13 @@ export const NAVIGATION_CONFIG: NavigationItem[] = [
     href: '/admin/analytics',
     icon: 'BarChart3',
     requiredPermissions: ['analytics:view'],
+  },
+  {
+    id: 'indicators',
+    label: 'Indicators',
+    href: '/admin/indicators',
+    icon: 'Activity',
+    requiredPermissions: [], // Everyone can see indicators
   }
 ];
 
@@ -172,12 +179,12 @@ export const ROLE_NAVIGATION_MAP: Record<string, string[]> = {
   super_admin: [
     'dashboard', 'analytics', 'users', 'content', 'products', 'outlets',
     'surveys', 'events', 'newsletters', 'media', 'settings', 'audit',
-    'reviews', 'questions', 'directory', 'news', 'stories', 'learning', 'survey-builder'
+    'reviews', 'qna', 'directory', 'news', 'stories', 'learning', 'indicators'
   ],
   admin: [
     'dashboard', 'analytics', 'users', 'content', 'products', 'outlets',
     'surveys', 'events', 'newsletters', 'media', 'settings', 'audit',
-    'reviews', 'questions', 'directory', 'news', 'stories', 'learning', 'survey-builder'
+    'reviews', 'qna', 'directory', 'news', 'stories', 'learning', 'indicators'
   ],
   content_manager: [
     'dashboard', 'analytics', 'content', 'events', 'newsletters', 'media'

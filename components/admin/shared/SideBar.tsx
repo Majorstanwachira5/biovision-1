@@ -7,30 +7,30 @@ import { getFilteredNavigation } from '@/lib/navigation-permissions';
 import { usePathname } from "next/navigation";
 
 import {
-  Activity,
-  BarChart3,
-  Calendar,
-  ChevronLeft,
-  ChevronRight,
-  ClipboardList,
-  FileBarChart,
-  FileText,
-  Folder,
-  GraduationCap,
-  Home,
-  Image,
-  LogOut,
-  Mail,
-  MessageSquare,
-  Newspaper,
-  Package,
-  PenTool,
-  Server,
-  Settings,
-  ShoppingCart,
-  Star,
-  Store,
-  Users,
+    Activity,
+    BarChart3,
+    Calendar,
+    ChevronLeft,
+    ChevronRight,
+    ClipboardList,
+    FileBarChart,
+    FileText,
+    Folder,
+    GraduationCap,
+    Home,
+    Image,
+    LogOut,
+    Mail,
+    MessageSquare,
+    Newspaper,
+    Package,
+    PenTool,
+    Server,
+    Settings,
+    ShoppingCart,
+    Star,
+    Store,
+    Users,
 } from "lucide-react";
 import Link from "next/link";
 
@@ -113,9 +113,9 @@ export function Sidebar({
   });
 
   return (
-    <div className={`bg-white border-r border-gray-200 flex flex-col ${isCollapsed ? 'w-16' : 'w-64'} transition-all duration-300 min-h-full`}>
+    <div className={`bg-white border-r border-gray-200 flex flex-col ${isCollapsed ? 'w-16' : 'w-64'} transition-all duration-300 h-screen`}>
       {/* Logo */}
-      <div className={`pt-2 pb-2 px-2 flex justify-center ${isCollapsed ? "px-1" : ""}`}>
+      <div className={`pt-2 pb-2 px-2 flex justify-center flex-shrink-0 ${isCollapsed ? "px-1" : ""}`}>
         <img
           src="https://api.builder.io/api/v1/image/assets/TEMP/d2f677a766ed6af023da94e48e832c1d54358e5b?width=338"
           alt="Biovision Africa Trust"
@@ -123,8 +123,8 @@ export function Sidebar({
         />
       </div>
 
-      {/* Navigation Menu - Role-based filtering */}
-      <nav className={`flex-1 overflow-y-auto ${isCollapsed ? "px-1" : "px-2"}`}>
+      {/* Navigation Menu - Role-based filtering with smooth scrolling */}
+      <nav className={`flex-1 overflow-y-auto overflow-x-hidden ${isCollapsed ? "px-1" : "px-2"} scrollbar-thin scrollbar-thumb-gray-300 scrollbar-track-gray-100 hover:scrollbar-thumb-gray-400`}>
         <div className="flex flex-col space-y-0.5">
           {allowedNavigation.length > 0 ? (
             allowedNavigation.map((navItem) => {
@@ -182,7 +182,7 @@ export function Sidebar({
       </nav>
 
       {/* Collapse Menu */}
-      <div className={`${isCollapsed ? "px-2" : "px-4"} py-2`}>
+      <div className={`${isCollapsed ? "px-2" : "px-4"} py-2 flex-shrink-0 border-t border-gray-100`}>
         <button
           onClick={() => setIsCollapsed(!isCollapsed)}
           className={`flex items-center ${isCollapsed ? "justify-center px-3 py-2" : "gap-3"} text-text-primary text-sm font-helvetica hover:bg-surface-light rounded-xl transition-colors w-full`}
@@ -200,7 +200,7 @@ export function Sidebar({
       </div>
 
       {/* User Profile Section */}
-      <div className="px-2 pb-4 flex-shrink-0">
+      <div className="px-2 pb-4 flex-shrink-0 border-t border-gray-100">
         {isCollapsed ? (
           <div className="flex flex-col items-center gap-2 pt-2 mt-2 border-t border-gray-200">
             <div className="w-8 h-8 rounded-full overflow-hidden bg-green-100 flex items-center justify-center">

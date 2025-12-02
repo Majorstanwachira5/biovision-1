@@ -1,162 +1,282 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { useRouter } from "next/navigation";
-import { Plus, Search, Filter, Activity, BarChart2, FileText, Upload } from "lucide-react";
+import Card from "@/components/admin/shared/Card";
+import PageWrapper from "@/components/admin/shared/PageWrapper";
 import { biovisionApi } from "@/lib/api-config";
+import {
+    Activity,
+    Calendar,
+    Edit,
+    Eye,
+    FileText,
+    Mail,
+    Package,
+    Plus,
+    ShoppingCart,
+    Trash2,
+    TrendingDown,
+    TrendingUp,
+    Users,
+} from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
+
+interface Indicator {
+  id: string;
+  title: string;
+  value: number;
+  change: number;
+  trend: "up" | "down";
+  icon: string;
+  color: string;
+  category: string;
+}
 
 export default function IndicatorsPage() {
-    const router = useRouter();
-    const [indicators, setIndicators] = useState<any[]>([]);
-    const [loading, setLoading] = useState(true);
-    const [searchQuery, setSearchQuery] = useState("");
-    const [typeFilter, setTypeFilter] = useState("ALL");
+  const router = useRouter();
+  const [loading, setLoading] = useState(true);
+  const [indicators, setIndicators] = useState<Indicator[]>([]);
+  const [selectedCategory, setSelectedCategory] = useState("all");
 
-    useEffect(() => {
-        fetchIndicators();
-    }, [typeFilter]);
+  const iconMap: Record<string, any> = {
+    Users,
+    Package,
+    ShoppingCart,
+    FileText,
+    Calendar,
+    Mail,
+    Activity,
+  };
 
-    const fetchIndicators = async () => {
-        try {
-            setLoading(true);
-            const response = await biovisionApi.getIndicators({
-                type: typeFilter !== "ALL" ? typeFilter : undefined,
-            });
-            if (response.success) {
-                setIndicators(response.data);
-            }
-        } catch (error) {
-            console.error("Failed to fetch indicators:", error);
-        } finally {
-            setLoading(false);
-        }
-    };
+  useEffect(() => {
+    loadIndicators();
+  }, []);
 
-    const filteredIndicators = indicators.filter((indicator) =>
-        indicator.name.toLowerCase().includes(searchQuery.toLowerCase())
-    );
+  const loadIndicators = async () => {
+    try {
+      setLoading(true);
 
+      // Fetch real data from APIs
+      const [usersRes, productsRes, outletsRes, contentRes, eventsRes, newslettersRes] =
+        await Promise.allSettled([
+          biovisionApi.getUsers(),
+          biovisionApi.getProducts(),
+          biovisionApi.getOutlets(),
+          biovisionApi.getContent(),
+          biovisionApi.getEvents(),
+          biovisionApi.getNewsletters(),
+        ]);
+
+      const users = usersRes.status === "fulfilled" ? usersRes.value.data || [] : [];
+      const products = productsRes.status === "fulfilled" ? productsRes.value.data || [] : [];
+      const outlets = outletsRes.status === "fulfilled" ? outletsRes.value.data || [] : [];
+      const content = contentRes.status === "fulfilled" ? contentRes.value.data || [] : [];
+      const events = eventsRes.status === "fulfilled" ? eventsRes.value.data || [] : [];
+      const newsletters = newslettersRes.status === "fulfilled" ? newslettersRes.value.data?.data || newslettersRes.value.data || [] : [];
+
+      // Calculate growth rates
+      const calculateGrowth = (items: any[], dateField: string) => {
+        const now = new Date();
+        const lastMonth = new Date(now.getFullYear(), now.getMonth() - 1, now.getDate());
+        const thisMonthCount = items.filter((item) => new Date(item[dateField]) >= lastMonth).length;
+        const growth = items.length > 0 ? ((thisMonthCount / items.length) * 100).toFixed(1) : 0;
+        return Number(growth);
+      };
+
+      const indicatorsData: Indicator[] = [
+        {
+          id: "1",
+          title: "Total Users",
+          value: users.length,
+          change: calculateGrowth(users, "created_at"),
+          trend: "up",
+          icon: "Users",
+          color: "bg-blue-100 text-blue-600",
+          category: "users",
+        },
+        {
+          id: "2",
+          title: "Active Products",
+          value: products.length,
+          change: calculateGrowth(products, "created_at"),
+          trend: "up",
+          icon: "Package",
+          color: "bg-green-100 text-green-600",
+          category: "products",
+        },
+        {
+          id: "3",
+          title: "Total Outlets",
+          value: outlets.length,
+          change: calculateGrowth(outlets, "createdAt"),
+          trend: "up",
+          icon: "ShoppingCart",
+          color: "bg-purple-100 text-purple-600",
+          category: "outlets",
+        },
+        {
+          id: "4",
+          title: "Content Items",
+          value: content.length,
+          change: calculateGrowth(content, "createdAt"),
+          trend: "up",
+          icon: "FileText",
+          color: "bg-orange-100 text-orange-600",
+          category: "content",
+        },
+        {
+          id: "5",
+          title: "Upcoming Events",
+          value: events.length,
+          change: calculateGrowth(events, "createdAt"),
+          trend: "up",
+          icon: "Calendar",
+          color: "bg-pink-100 text-pink-600",
+          category: "events",
+        },
+        {
+          id: "6",
+          title: "Newsletters Sent",
+          value: newsletters.filter((n: any) => n.status === "sent").length,
+          change: calculateGrowth(newsletters, "createdAt"),
+          trend: "up",
+          icon: "Mail",
+          color: "bg-indigo-100 text-indigo-600",
+          category: "newsletters",
+        },
+      ];
+
+      setIndicators(indicatorsData);
+    } catch (error) {
+      console.error("[INDICATORS] Error loading data:", error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const categories = [
+    { id: "all", label: "All Indicators" },
+    { id: "users", label: "Users" },
+    { id: "products", label: "Products" },
+    { id: "outlets", label: "Outlets" },
+    { id: "content", label: "Content" },
+    { id: "events", label: "Events" },
+    { id: "newsletters", label: "Newsletters" },
+  ];
+
+  const filteredIndicators =
+    selectedCategory === "all"
+      ? indicators
+      : indicators.filter((ind) => ind.category === selectedCategory);
+
+  if (loading) {
     return (
-        <div className="p-6">
-            <div className="flex justify-between items-center mb-6">
-                <div>
-                    <h1 className="text-2xl font-bold text-gray-900">Indicators & M&E</h1>
-                    <p className="text-gray-500">Track key performance indicators and impact metrics</p>
-                </div>
-                <div className="flex gap-3">
-                    <button
-                        onClick={() => router.push("/admin/indicators/data-entry")}
-                        className="bg-white border border-gray-300 text-gray-700 px-4 py-2 rounded-lg flex items-center gap-2 hover:bg-gray-50 transition"
-                    >
-                        <FileText className="w-4 h-4" />
-                        Data Entry
-                    </button>
-                    <button
-                        onClick={() => router.push("/admin/indicators/create")}
-                        className="bg-green-600 text-white px-4 py-2 rounded-lg flex items-center gap-2 hover:bg-green-700 transition"
-                    >
-                        <Plus className="w-4 h-4" />
-                        New Indicator
-                    </button>
-                </div>
-            </div>
-
-            {/* Filters */}
-            <div className="bg-white p-4 rounded-lg shadow-sm mb-6 flex gap-4 items-center">
-                <div className="relative flex-1 max-w-md">
-                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
-                    <input
-                        type="text"
-                        placeholder="Search indicators..."
-                        value={searchQuery}
-                        onChange={(e) => setSearchQuery(e.target.value)}
-                        className="w-full pl-10 pr-4 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500"
-                    />
-                </div>
-                <div className="flex items-center gap-2">
-                    <Filter className="w-4 h-4 text-gray-500" />
-                    <select
-                        value={typeFilter}
-                        onChange={(e) => setTypeFilter(e.target.value)}
-                        className="border border-gray-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-green-500"
-                    >
-                        <option value="ALL">All Types</option>
-                        <option value="QUANTITATIVE">Quantitative</option>
-                        <option value="QUALITATIVE">Qualitative</option>
-                    </select>
-                </div>
-            </div>
-
-            {/* Indicators Table */}
-            <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
-                <table className="w-full text-left">
-                    <thead className="bg-gray-50 border-b border-gray-200">
-                        <tr>
-                            <th className="px-6 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider">Indicator Name</th>
-                            <th className="px-6 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider">Type</th>
-                            <th className="px-6 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider">Frequency</th>
-                            <th className="px-6 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider">Target</th>
-                            <th className="px-6 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider">Project</th>
-                            <th className="px-6 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider">Data Points</th>
-                            <th className="px-6 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider">Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody className="divide-y divide-gray-200">
-                        {loading ? (
-                            <tr>
-                                <td colSpan={7} className="px-6 py-12 text-center">
-                                    <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-green-600 mx-auto"></div>
-                                </td>
-                            </tr>
-                        ) : filteredIndicators.length === 0 ? (
-                            <tr>
-                                <td colSpan={7} className="px-6 py-12 text-center text-gray-500">
-                                    No indicators found. Create one to get started.
-                                </td>
-                            </tr>
-                        ) : (
-                            filteredIndicators.map((indicator) => (
-                                <tr key={indicator.id} className="hover:bg-gray-50 transition">
-                                    <td className="px-6 py-4">
-                                        <div className="flex items-center">
-                                            <div className="w-8 h-8 rounded-full bg-green-100 flex items-center justify-center mr-3 text-green-600">
-                                                <Activity className="w-4 h-4" />
-                                            </div>
-                                            <div>
-                                                <p className="font-medium text-gray-900">{indicator.name}</p>
-                                                <p className="text-xs text-gray-500 truncate max-w-xs">{indicator.description}</p>
-                                            </div>
-                                        </div>
-                                    </td>
-                                    <td className="px-6 py-4">
-                                        <span className={`px-2 py-1 rounded-full text-xs font-medium ${indicator.type === 'QUANTITATIVE' ? 'bg-blue-100 text-blue-800' : 'bg-purple-100 text-purple-800'
-                                            }`}>
-                                            {indicator.type}
-                                        </span>
-                                    </td>
-                                    <td className="px-6 py-4 text-sm text-gray-600">
-                                        {indicator.frequency}
-                                    </td>
-                                    <td className="px-6 py-4 text-sm text-gray-600">
-                                        {indicator.target ? `${indicator.target} ${indicator.unit || ''}` : '-'}
-                                    </td>
-                                    <td className="px-6 py-4 text-sm text-gray-600">
-                                        {indicator.project?.title || 'General'}
-                                    </td>
-                                    <td className="px-6 py-4 text-sm text-gray-600">
-                                        {indicator._count?.data || 0} entries
-                                    </td>
-                                    <td className="px-6 py-4">
-                                        <button className="text-green-600 hover:text-green-800 font-medium text-sm">
-                                            View Data
-                                        </button>
-                                    </td>
-                                </tr>
-                            ))
-                        )}
-                    </tbody>
-                </table>
-            </div>
+      <PageWrapper title="Indicators" description="Track key performance metrics">
+        <div className="flex items-center justify-center h-64">
+          <div className="text-center">
+            <Activity className="w-8 h-8 animate-spin text-green-600 mx-auto mb-2" />
+            <p className="text-gray-600">Loading indicators...</p>
+          </div>
         </div>
+      </PageWrapper>
     );
+  }
+
+  return (
+    <PageWrapper
+      title="Indicators"
+      description="Track key performance metrics across the platform"
+      actions={
+        <button className="px-4 py-2 bg-[#2E7D32] text-white rounded-lg hover:bg-[#1B5E20] transition-colors flex items-center gap-2">
+          <Plus className="w-4 h-4" />
+          Add Indicator
+        </button>
+      }
+    >
+      {/* Category Filter */}
+      <Card className="mb-6">
+        <div className="flex items-center gap-2 overflow-x-auto">
+          {categories.map((category) => (
+            <button
+              key={category.id}
+              onClick={() => setSelectedCategory(category.id)}
+              className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors whitespace-nowrap ${
+                selectedCategory === category.id
+                  ? "bg-[#2E7D32] text-white"
+                  : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+              }`}
+            >
+              {category.label}
+            </button>
+          ))}
+        </div>
+      </Card>
+
+      {/* Indicators Grid */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {filteredIndicators.map((indicator) => {
+          const Icon = iconMap[indicator.icon] || Activity;
+          return (
+            <Card key={indicator.id} hover>
+              <div className="flex items-start justify-between mb-4">
+                <div className={`p-3 rounded-lg ${indicator.color}`}>
+                  <Icon className="w-6 h-6" />
+                </div>
+                <div className="flex items-center gap-1">
+                  <button className="p-1 hover:bg-gray-100 rounded">
+                    <Eye className="w-4 h-4 text-gray-600" />
+                  </button>
+                  <button className="p-1 hover:bg-gray-100 rounded">
+                    <Edit className="w-4 h-4 text-gray-600" />
+                  </button>
+                  <button className="p-1 hover:bg-gray-100 rounded">
+                    <Trash2 className="w-4 h-4 text-red-600" />
+                  </button>
+                </div>
+              </div>
+
+              <h3 className="text-sm font-medium text-gray-600 mb-2">
+                {indicator.title}
+              </h3>
+              <div className="flex items-end justify-between">
+                <div className="text-3xl font-bold text-gray-900">
+                  {indicator.value.toLocaleString()}
+                </div>
+                <div
+                  className={`flex items-center gap-1 text-sm font-medium ${
+                    indicator.trend === "up" ? "text-green-600" : "text-red-600"
+                  }`}
+                >
+                  {indicator.trend === "up" ? (
+                    <TrendingUp className="w-4 h-4" />
+                  ) : (
+                    <TrendingDown className="w-4 h-4" />
+                  )}
+                  {indicator.change}%
+                </div>
+              </div>
+              <p className="text-xs text-gray-500 mt-2">vs last month</p>
+            </Card>
+          );
+        })}
+      </div>
+
+      {filteredIndicators.length === 0 && (
+        <Card>
+          <div className="text-center py-12">
+            <Activity className="w-12 h-12 text-gray-400 mx-auto mb-4" />
+            <h3 className="text-lg font-medium text-gray-900 mb-2">
+              No indicators found
+            </h3>
+            <p className="text-gray-600 mb-4">
+              Get started by adding your first indicator
+            </p>
+            <button className="px-4 py-2 bg-[#2E7D32] text-white rounded-lg hover:bg-[#1B5E20] transition-colors">
+              Add Indicator
+            </button>
+          </div>
+        </Card>
+      )}
+    </PageWrapper>
+  );
 }

@@ -1,8 +1,8 @@
 // BioVision API Configuration and Utilities
 import {
-  extractUserPermissions,
-  hasAllPermissions,
-  hasAnyPermission,
+    extractUserPermissions,
+    hasAllPermissions,
+    hasAnyPermission,
 } from "./real-permissions";
 
 // Unified API configuration
@@ -740,6 +740,10 @@ export const biovisionApi = {
     return apiRequest<any[]>(`${API_CONFIG.ENDPOINTS.CONTENT}?${queryParams.toString()}`);
   },
 
+  async getTopPerformingContent(limit: number = 4) {
+    return apiRequest<any[]>(`${API_CONFIG.ENDPOINTS.CONTENT}/top-performing?limit=${limit}`);
+  },
+
   async toggleFeatured(id: string) {
     return apiRequest<any>(`${API_CONFIG.ENDPOINTS.CONTENT}/${id}/toggle-featured`, {
       method: "PATCH",
@@ -764,10 +768,6 @@ export const biovisionApi = {
     return apiRequest<any>(`${API_CONFIG.ENDPOINTS.CONTENT}/${id}`, {
       method: "DELETE",
     });
-  },
-
-  async getTopPerformingContent() {
-    return apiRequest<any[]>(`${API_CONFIG.ENDPOINTS.CONTENT}/top-performing`);
   },
 
   async getFeaturedContent() {
@@ -1041,17 +1041,27 @@ export const biovisionApi = {
   // Media
   async uploadMedia(
     file: File,
-    category: string = "general",
+    category: string = "GENERAL",
     metadata?: Record<string, any>
   ) {
     const formData = new FormData();
     formData.append("file", file);
-    formData.append("category", category);
-    if (metadata) {
+    // Ensure category is uppercase as API expects
+    formData.append("category", category.toUpperCase());
+
+    // API expects metadata as JSON string
+    if (metadata && Object.keys(metadata).length > 0) {
       formData.append("metadata", JSON.stringify(metadata));
     }
 
-    return apiRequest<any>(
+    console.log('[API] Uploading media:', {
+      filename: file.name,
+      size: file.size,
+      type: file.type,
+      category: category.toUpperCase()
+    });
+
+    return await apiRequest<any>(
       API_CONFIG.ENDPOINTS.MEDIA_UPLOAD,
       {
         method: "POST",

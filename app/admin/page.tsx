@@ -6,13 +6,13 @@ import { AlertTriangle, Loader2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import {
-  Area,
-  AreaChart,
-  CartesianGrid,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
+    Area,
+    AreaChart,
+    CartesianGrid,
+    ResponsiveContainer,
+    Tooltip,
+    XAxis,
+    YAxis,
 } from "recharts";
 
 interface DashboardStats {
@@ -56,17 +56,48 @@ export default function AdminDashboard() {
   const [selectedDate, setSelectedDate] = useState(
     new Date().toISOString().split("T")[0]
   );
+  const [dateRange, setDateRange] = useState({
+    startDate: new Date(new Date().getFullYear(), 0, 1).toISOString().split("T")[0], // Jan 1st of current year
+    endDate: new Date().toISOString().split("T")[0], // Today
+  });
   const [activeTab, setActiveTab] = useState("Learning");
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [itemsPerPage, setItemsPerPage] = useState(10);
+  const [topStories, setTopStories] = useState<any[]>([]);
 
   // Calculate growth rates for real data
   const productsGrowth = useGrowthRate(products, "created_at");
   const outletsGrowth = useGrowthRate(outlets, "createdAt");
   const usersGrowth = useGrowthRate(users, "created_at");
   const contentGrowth = useGrowthRate(content, "createdAt");
+
+  // Calculate weekly percentage growth
+  const calculateWeeklyGrowth = (items: any[], dateField: string) => {
+    const now = new Date();
+    const oneWeekAgo = new Date();
+    oneWeekAgo.setDate(oneWeekAgo.getDate() - 7);
+    const twoWeeksAgo = new Date();
+    twoWeeksAgo.setDate(twoWeeksAgo.getDate() - 14);
+
+    const thisWeek = items.filter((item) => {
+      const date = new Date(item[dateField]);
+      return date >= oneWeekAgo && date <= now;
+    }).length;
+
+    const lastWeek = items.filter((item) => {
+      const date = new Date(item[dateField]);
+      return date >= twoWeeksAgo && date < oneWeekAgo;
+    }).length;
+
+    if (lastWeek === 0) {
+      return thisWeek > 0 ? 100 : 0;
+    }
+
+    const percentageChange = ((thisWeek - lastWeek) / lastWeek) * 100;
+    return Math.round(percentageChange);
+  };
 
   // Load comprehensive real dashboard data
   useEffect(() => {
@@ -85,6 +116,7 @@ export default function AdminDashboard() {
           contentRes,
           eventsRes,
           usersRes,
+          topStoriesRes,
         ] = await Promise.allSettled([
           biovisionApi.getProducts(),
           biovisionApi.getOutlets(),
@@ -93,6 +125,7 @@ export default function AdminDashboard() {
           biovisionApi.getContent(),
           biovisionApi.getEvents(),
           biovisionApi.getUsers(),
+          biovisionApi.getTopPerformingContent(4),
         ]);
 
         const productsData =
@@ -115,6 +148,8 @@ export default function AdminDashboard() {
           usersRes.status === "fulfilled"
             ? (Array.isArray(usersRes.value.data) ? usersRes.value.data : [])
             : [];
+        const topStoriesData =
+          topStoriesRes.status === "fulfilled" ? topStoriesRes.value.data || [] : [];
 
         console.log("[DASHBOARD] Loaded data:", {
           products: productsData.length,
@@ -142,6 +177,7 @@ export default function AdminDashboard() {
         setNewsletters(newslettersData);
         setSurveys(surveysData);
         setEvents(eventsData);
+        setTopStories(topStoriesData);
 
         // Calculate real stats
         const stats: DashboardStats = {
@@ -423,7 +459,7 @@ export default function AdminDashboard() {
     startIndex + itemsPerPage
   );
 
-  // Generate real analytics data based on database content
+  // Generate real analytics data based on database content with date filtering
   const generateAnalyticsData = () => {
     const months = [
       "Jan",
@@ -439,23 +475,66 @@ export default function AdminDashboard() {
       "Nov",
       "Dec",
     ];
-    const currentMonth = new Date().getMonth();
 
-    return months.slice(0, currentMonth + 1).map((month, index) => {
+    const startDate = new Date(dateRange.startDate);
+    const endDate = new Date(dateRange.endDate);
+    const currentMonth = new Date().getMonth();
+    const currentYear = new Date().getFullYear();
+
+    return months.map((month, index) => {
+      // Only show data up to current month
+      if (index > currentMonth) {
+        return {
+          month,
+          users: 0,
+          products: 0,
+          content: 0,
+          outlets: 0,
+          totalActivity: 0,
+        };
+      }
+
+      // Count items created in this month within the date range
       const monthData = {
-        users: users.filter((u) => new Date(u.created_at).getMonth() === index)
-          .length,
-        content: content.filter(
-          (c) => new Date(c.createdAt).getMonth() === index
-        ).length,
-        products: products.filter(
-          (p) => new Date(p.created_at).getMonth() === index
-        ).length,
-        outlets: outlets.filter(
-          (o) => new Date(o.createdAt).getMonth() === index
-        ).length,
+        users: users.filter((u) => {
+          const date = new Date(u.created_at);
+          return (
+            date.getMonth() === index &&
+            date.getFullYear() === currentYear &&
+            date >= startDate &&
+            date <= endDate
+          );
+        }).length,
+        content: content.filter((c) => {
+          const date = new Date(c.createdAt);
+          return (
+            date.getMonth() === index &&
+            date.getFullYear() === currentYear &&
+            date >= startDate &&
+            date <= endDate
+          );
+        }).length,
+        products: products.filter((p) => {
+          const date = new Date(p.created_at);
+          return (
+            date.getMonth() === index &&
+            date.getFullYear() === currentYear &&
+            date >= startDate &&
+            date <= endDate
+          );
+        }).length,
+        outlets: outlets.filter((o) => {
+          const date = new Date(o.createdAt);
+          return (
+            date.getMonth() === index &&
+            date.getFullYear() === currentYear &&
+            date >= startDate &&
+            date <= endDate
+          );
+        }).length,
       };
 
+      // Real total activity (no multiplication)
       const totalActivity =
         monthData.users +
         monthData.content +
@@ -464,43 +543,16 @@ export default function AdminDashboard() {
 
       return {
         month,
-        visits: totalActivity * 10 + index * 5,
+        users: monthData.users,
+        products: monthData.products,
+        content: monthData.content,
+        outlets: monthData.outlets,
+        totalActivity: totalActivity,
       };
     });
   };
 
   const siteVisitsData = generateAnalyticsData();
-
-  const topStories = [
-    {
-      rank: 1,
-      title: "[Q/yueIA] It Feels with No Chemicals",
-      author: "John Wisay",
-      time: "18 June 2020",
-      avatar: "🔵",
-    },
-    {
-      rank: 2,
-      title: "Scott Nealson Starting in Magnify",
-      author: "David Spade",
-      time: "18 June 2020",
-      avatar: "👤",
-    },
-    {
-      rank: 3,
-      title: "Hypertensive Chesapeh's Life",
-      author: "John Cade",
-      time: "18 June 2020",
-      avatar: "👤",
-    },
-    {
-      rank: 4,
-      title: "Beginer's Guide to Aquatology",
-      author: "",
-      time: "",
-      avatar: "👤",
-    },
-  ];
 
   if (loading) {
     return (
@@ -572,16 +624,16 @@ export default function AdminDashboard() {
                   {dashboardStats?.totalUsers || 0}
                 </div>
                 <div className="text-[#4CAF50] text-xs">
-                  +
-                  {
-                    users.filter((u) => {
+                  {(() => {
+                    const thisWeekCount = users.filter((u) => {
                       const createdDate = new Date(u.created_at);
                       const weekAgo = new Date();
                       weekAgo.setDate(weekAgo.getDate() - 7);
                       return createdDate >= weekAgo;
-                    }).length
-                  }{" "}
-                  past week
+                    }).length;
+                    const growthPercent = calculateWeeklyGrowth(users, "created_at");
+                    return `+${thisWeekCount} (${growthPercent >= 0 ? '+' : ''}${growthPercent}%) past week`;
+                  })()}
                 </div>
               </div>
 
@@ -597,16 +649,16 @@ export default function AdminDashboard() {
                   {dashboardStats?.totalOutlets || 0}
                 </div>
                 <div className="text-[#4CAF50] text-xs">
-                  +
-                  {
-                    outlets.filter((o) => {
+                  {(() => {
+                    const thisWeekCount = outlets.filter((o) => {
                       const createdDate = new Date(o.createdAt);
                       const weekAgo = new Date();
                       weekAgo.setDate(weekAgo.getDate() - 7);
                       return createdDate >= weekAgo;
-                    }).length
-                  }{" "}
-                  new this week
+                    }).length;
+                    const growthPercent = calculateWeeklyGrowth(outlets, "createdAt");
+                    return `+${thisWeekCount} (${growthPercent >= 0 ? '+' : ''}${growthPercent}%) new this week`;
+                  })()}
                 </div>
               </div>
 
@@ -622,16 +674,16 @@ export default function AdminDashboard() {
                   {dashboardStats?.totalProducts || 0}
                 </div>
                 <div className="text-[#4CAF50] text-xs">
-                  +
-                  {
-                    products.filter((p) => {
+                  {(() => {
+                    const thisWeekCount = products.filter((p) => {
                       const createdDate = new Date(p.created_at);
                       const weekAgo = new Date();
                       weekAgo.setDate(weekAgo.getDate() - 7);
                       return createdDate >= weekAgo;
-                    }).length
-                  }{" "}
-                  past week
+                    }).length;
+                    const growthPercent = calculateWeeklyGrowth(products, "created_at");
+                    return `+${thisWeekCount} (${growthPercent >= 0 ? '+' : ''}${growthPercent}%) past week`;
+                  })()}
                 </div>
               </div>
             </div>
@@ -671,13 +723,15 @@ export default function AdminDashboard() {
                   </div>
                 </div>
                 <div className="inline-block bg-[#E8F5E9] text-[#4CAF50] text-xs px-2 py-1 rounded">
-                  +
-                  {surveys.filter((s) => {
-                    const createdDate = new Date(s.createdAt);
-                    const today = new Date();
-                    return createdDate.toDateString() === today.toDateString();
-                  }).length * 12}
-                  % today
+                  {(() => {
+                    const todayCount = surveys.filter((s) => {
+                      const createdDate = new Date(s.createdAt);
+                      const today = new Date();
+                      return createdDate.toDateString() === today.toDateString();
+                    }).length;
+                    const growthPercent = calculateWeeklyGrowth(surveys, "createdAt");
+                    return `+${todayCount} (${growthPercent >= 0 ? '+' : ''}${growthPercent}%) today`;
+                  })()}
                 </div>
               </div>
 
@@ -709,26 +763,22 @@ export default function AdminDashboard() {
                       />
                     </svg>
                     <div className="absolute top-2 right-8 text-[#4CAF50] text-xs font-medium">
-                      +
-                      {newsletters.length > 0
-                        ? Math.round((newsletters.length / 20) * 100)
-                        : 0}
-                      %
+                      {(() => {
+                        const growthPercent = calculateWeeklyGrowth(newsletters, "createdAt");
+                        return `${growthPercent >= 0 ? '+' : ''}${growthPercent}%`;
+                      })()}
                     </div>
                   </div>
                 </div>
                 <div className="inline-block bg-[#E8F5E9] text-[#4CAF50] text-xs px-2 py-1 rounded">
-                  +
-                  {
-                    newsletters.filter((n) => {
+                  {(() => {
+                    const todayCount = newsletters.filter((n) => {
                       const createdDate = new Date(n.createdAt);
                       const today = new Date();
-                      return (
-                        createdDate.toDateString() === today.toDateString()
-                      );
-                    }).length
-                  }{" "}
-                  today
+                      return createdDate.toDateString() === today.toDateString();
+                    }).length;
+                    return `+${todayCount} today`;
+                  })()}
                 </div>
               </div>
             </div>
@@ -745,10 +795,25 @@ export default function AdminDashboard() {
 
             <div className="mb-4">
               <div className="text-gray-500 text-xs mb-2">
-                10.40 AM, Fri 10 June 2025
+                {content.length > 0
+                  ? new Date(
+                      content.sort(
+                        (a, b) =>
+                          new Date(b.createdAt).getTime() -
+                          new Date(a.createdAt).getTime()
+                      )[0]?.createdAt
+                    ).toLocaleString("en-US", {
+                      hour: "2-digit",
+                      minute: "2-digit",
+                      weekday: "short",
+                      day: "numeric",
+                      month: "short",
+                      year: "numeric",
+                    })
+                  : "No recent activity"}
               </div>
               <div className="text-gray-900 font-semibold mb-2 text-sm">
-                {users[0]?.first_name || users[0]?.firstName || "Mary"} N. submitted a new story
+                {users[0]?.first_name || users[0]?.firstName || "Admin"} N. submitted a new story
               </div>
               <div className="text-gray-600 text-xs">
                 Kindly check the requirements and terms of work and make sure
@@ -758,7 +823,15 @@ export default function AdminDashboard() {
 
             <div className="border-t border-gray-200 pt-4 flex items-center justify-between">
               <div className="text-gray-700 text-xs">
-                There have been 12 uploads today
+                There have been{" "}
+                {
+                  content.filter((c) => {
+                    const createdDate = new Date(c.createdAt);
+                    const today = new Date();
+                    return createdDate.toDateString() === today.toDateString();
+                  }).length
+                }{" "}
+                uploads today
               </div>
               <button
                 onClick={() => router.push("/admin/activities")}
@@ -780,16 +853,66 @@ export default function AdminDashboard() {
             {/* Site Visits Chart - 67% width */}
             <div className="w-2/3">
               <div className="bg-white rounded-lg p-6 border border-gray-100">
-                <div className="flex justify-between items-center mb-6">
-                  <h3 className="text-sm font-medium text-gray-700">
-                    Platform Activity
-                  </h3>
-                  <input
-                    type="date"
-                    value={selectedDate}
-                    onChange={(e) => setSelectedDate(e.target.value)}
-                    className="text-sm border border-gray-200 rounded px-3 py-1 cursor-pointer"
-                  />
+                <div className="flex justify-between items-start mb-6">
+                  <div>
+                    <h3 className="text-sm font-medium text-gray-700">
+                      Platform Activity (Real-time Data)
+                    </h3>
+                    <p className="text-xs text-gray-500 mt-1">
+                      Users, Products, Content & Outlets created per month
+                    </p>
+                  </div>
+                  <div className="flex flex-col items-end gap-3">
+                    {/* Date Range Picker */}
+                    <div className="flex items-end gap-2">
+                      <div className="flex flex-col">
+                        <label className="text-xs text-gray-500 mb-1">From</label>
+                        <input
+                          type="date"
+                          value={dateRange.startDate}
+                          onChange={(e) =>
+                            setDateRange((prev) => ({ ...prev, startDate: e.target.value }))
+                          }
+                          max={dateRange.endDate}
+                          className="text-xs border border-gray-300 rounded px-2 py-1 focus:ring-2 focus:ring-green-500 focus:border-transparent outline-none"
+                        />
+                      </div>
+                      <div className="flex flex-col">
+                        <label className="text-xs text-gray-500 mb-1">To</label>
+                        <input
+                          type="date"
+                          value={dateRange.endDate}
+                          onChange={(e) =>
+                            setDateRange((prev) => ({ ...prev, endDate: e.target.value }))
+                          }
+                          min={dateRange.startDate}
+                          max={new Date().toISOString().split("T")[0]}
+                          className="text-xs border border-gray-300 rounded px-2 py-1 focus:ring-2 focus:ring-green-500 focus:border-transparent outline-none"
+                        />
+                      </div>
+                      <button
+                        onClick={() =>
+                          setDateRange({
+                            startDate: new Date(new Date().getFullYear(), 0, 1)
+                              .toISOString()
+                              .split("T")[0],
+                            endDate: new Date().toISOString().split("T")[0],
+                          })
+                        }
+                        className="px-3 py-1 text-xs bg-gray-100 hover:bg-gray-200 text-gray-700 rounded transition-colors"
+                        title="Reset to current year"
+                      >
+                        Reset
+                      </button>
+                    </div>
+                    {/* Total Activity */}
+                    <div className="text-right">
+                      <div className="text-2xl font-bold text-gray-900">
+                        {siteVisitsData.reduce((sum, d) => sum + d.totalActivity, 0)}
+                      </div>
+                      <div className="text-xs text-gray-500">Total Activity</div>
+                    </div>
+                  </div>
                 </div>
                 <ResponsiveContainer width="100%" height={140}>
                   <AreaChart data={siteVisitsData}>
@@ -822,12 +945,34 @@ export default function AdminDashboard() {
                     <YAxis
                       tick={{ fontSize: 12 }}
                       stroke="#999"
-                      domain={[0, "dataMax"]}
+                      domain={[0, 60]}
+                      ticks={[0, 10, 20, 30, 40, 50, 60]}
                     />
-                    <Tooltip />
+                    <Tooltip
+                      content={({ active, payload }) => {
+                        if (active && payload && payload.length) {
+                          const data = payload[0].payload;
+                          return (
+                            <div className="bg-white p-3 border border-gray-200 rounded-lg shadow-lg">
+                              <p className="font-semibold text-gray-900 mb-2">{data.month}</p>
+                              <div className="space-y-1 text-xs">
+                                <p className="text-blue-600">Users: {data.users}</p>
+                                <p className="text-green-600">Products: {data.products}</p>
+                                <p className="text-purple-600">Content: {data.content}</p>
+                                <p className="text-orange-600">Outlets: {data.outlets}</p>
+                                <p className="font-semibold text-gray-900 mt-2 pt-2 border-t">
+                                  Total: {data.totalActivity}
+                                </p>
+                              </div>
+                            </div>
+                          );
+                        }
+                        return null;
+                      }}
+                    />
                     <Area
                       type="monotone"
-                      dataKey="visits"
+                      dataKey="totalActivity"
                       stroke="#4CAF50"
                       fillOpacity={1}
                       fill="url(#colorVisits)"
@@ -845,7 +990,7 @@ export default function AdminDashboard() {
                   <div className="text-lg font-bold text-gray-800">
                     {siteVisitsData.length > 0
                       ? siteVisitsData.reduce((max, curr) =>
-                          curr.visits > max.visits ? curr : max
+                          curr.totalActivity > max.totalActivity ? curr : max
                         ).month
                       : "No Data"}
                   </div>
@@ -897,7 +1042,7 @@ export default function AdminDashboard() {
             {/* Top Performing Stories - 33% width */}
             <div
               className="w-1/3 bg-[#FFFFFF] rounded-xl  overflow-hidden"
-              style={{ height: "380px" }}
+              style={{ height: "464px" }}
             >
               <div className="p-5 border-b border-gray-100">
                 <h3 className="text-lg font-bold text-[#1F2937]">
@@ -906,7 +1051,7 @@ export default function AdminDashboard() {
               </div>
               <div
                 className="overflow-y-auto"
-                style={{ height: "calc(380px - 120px)" }}
+                style={{ height: "calc(464px - 120px)" }}
               >
                 <table className="w-full">
                   <thead className="bg-gray-50 sticky top-0">
@@ -926,55 +1071,52 @@ export default function AdminDashboard() {
                     </tr>
                   </thead>
                   <tbody>
-                    {[
-                      {
-                        title: "I Doubled My Income with No Chemicals",
-                        author: "Mary Johnson",
-                        date: "12 June 2025",
-                        arrow: "▲",
-                      },
-                      {
-                        title: "Youth RooPoo Farming in Nairobi",
-                        author: "Mark Smith",
-                        date: "4 July 2025",
-                        arrow: "▼",
-                      },
-                      {
-                        title: "Beginner's Guide to Aquatology",
-                        author: "John Cade",
-                        date: "18 June 2025",
-                        arrow: "▲",
-                      },
-                    ].map((story, index) => (
-                      <tr
-                        key={index}
-                        className={index % 2 === 0 ? "bg-white" : "bg-gray-50"}
-                      >
-                        <td className="px-4 py-3 text-xs text-gray-500">
-                          {index + 1}
-                        </td>
-                        <td className="px-4 py-3">
-                          <div className="text-sm font-semibold text-[#1F2937]">
-                            {story.title}
-                          </div>
-                          <div className="text-xs text-[#9CA3AF] mt-1">
-                            {story.date}
-                          </div>
-                        </td>
-                        <td className="px-4 py-3 text-xs text-[#6B7280]">
-                          {story.author}
-                        </td>
-                        <td className="px-4 py-3 text-center">
-                          <span
-                            className={
-                              index === 1 ? "text-[#EF4444]" : "text-[#22C55E]"
-                            }
+                    {topStories.length > 0 ? (
+                      topStories.map((story, index) => {
+                        const authorName = story.author
+                          ? `${story.author.firstName || ''} ${story.author.lastName || ''}`.trim() || story.author.email
+                          : 'Unknown Author';
+                        const formattedDate = new Date(story.createdAt).toLocaleDateString('en-US', {
+                          day: 'numeric',
+                          month: 'short',
+                          year: 'numeric'
+                        });
+
+                        return (
+                          <tr
+                            key={story.id}
+                            onClick={() => router.push(`/admin/content/${story.id}`)}
+                            className={`${
+                              index % 2 === 0 ? "bg-white" : "bg-gray-50"
+                            } hover:bg-green-50 cursor-pointer transition-all duration-200 hover:shadow-sm group`}
                           >
-                            {story.arrow}
-                          </span>
+                            <td className="px-4 py-3 text-xs text-gray-500 group-hover:text-green-600 transition-colors">
+                              {index + 1}
+                            </td>
+                            <td className="px-4 py-3">
+                              <div className="text-sm font-semibold text-[#1F2937] line-clamp-1 group-hover:text-green-700 transition-colors">
+                                {story.title}
+                              </div>
+                              <div className="text-xs text-[#9CA3AF] mt-1 group-hover:text-green-600 transition-colors">
+                                {formattedDate} • {story.views || 0} views
+                              </div>
+                            </td>
+                            <td className="px-4 py-3 text-xs text-[#6B7280] group-hover:text-green-600 transition-colors">
+                              {authorName}
+                            </td>
+                            <td className="px-4 py-3 text-center">
+                              <span className="text-[#22C55E] group-hover:scale-125 inline-block transition-transform">▲</span>
+                            </td>
+                          </tr>
+                        );
+                      })
+                    ) : (
+                      <tr>
+                        <td colSpan={4} className="px-4 py-8 text-center text-sm text-gray-500">
+                          No top performing content yet
                         </td>
                       </tr>
-                    ))}
+                    )}
                   </tbody>
                 </table>
               </div>
@@ -1217,22 +1359,40 @@ export default function AdminDashboard() {
               >
                 <div className="mb-3">
                   <div className="text-gray-200 text-xs mb-1">
-                    09.15 AM, Thu 09 June 2025
+                    {topStories.length > 0
+                      ? new Date(topStories[0]?.createdAt).toLocaleString(
+                          "en-US",
+                          {
+                            hour: "2-digit",
+                            minute: "2-digit",
+                            weekday: "short",
+                            day: "numeric",
+                            month: "short",
+                            year: "numeric",
+                          }
+                        )
+                      : "No trending posts"}
                   </div>
                   <div className="text-white font-semibold mb-1 text-sm">
-                    This Post is trending on Facebook
+                    {topStories.length > 0
+                      ? topStories[0]?.title
+                      : "This Post is trending on Facebook"}
                   </div>
                   <div className="text-gray-200 text-xs">
-                    Molly check the documents and terms of work and make sure
-                    everything is right.
+                    {topStories.length > 0
+                      ? `${topStories[0]?.views || 0} views • Check the content and engagement metrics`
+                      : "Molly check the documents and terms of work and make sure everything is right."}
                   </div>
                 </div>
 
                 <div className="border-t border-gray-300 pt-3 flex items-center justify-between">
                   <div className="text-gray-200 text-xs">
-                    There have been 12 upvotes today
+                    There have been {topStories[0]?.views || 12} views today
                   </div>
-                  <button className="bg-white hover:bg-gray-100 text-gray-700 px-3 py-1 rounded text-xs font-medium">
+                  <button
+                    onClick={() => router.push("/admin/content?category=stories")}
+                    className="bg-white hover:bg-gray-100 text-gray-700 px-3 py-1 rounded text-xs font-medium"
+                  >
                     See All Activity
                   </button>
                 </div>
@@ -1245,22 +1405,64 @@ export default function AdminDashboard() {
               >
                 <div className="mb-3">
                   <div className="text-gray-200 text-xs mb-1">
-                    10.40 AM, Fri 10 June 2025
+                    {topStories.length > 1
+                      ? new Date(topStories[1]?.createdAt).toLocaleString(
+                          "en-US",
+                          {
+                            hour: "2-digit",
+                            minute: "2-digit",
+                            weekday: "short",
+                            day: "numeric",
+                            month: "short",
+                            year: "numeric",
+                          }
+                        )
+                      : content.length > 0
+                      ? new Date(content[0]?.createdAt).toLocaleString(
+                          "en-US",
+                          {
+                            hour: "2-digit",
+                            minute: "2-digit",
+                            weekday: "short",
+                            day: "numeric",
+                            month: "short",
+                            year: "numeric",
+                          }
+                        )
+                      : "No trending posts"}
                   </div>
                   <div className="text-white font-semibold mb-1 text-sm">
-                    This Post is trending on Facebook
+                    {topStories.length > 1
+                      ? topStories[1]?.title
+                      : content.length > 0
+                      ? content[0]?.title
+                      : "This Post is trending on Facebook"}
                   </div>
                   <div className="text-gray-200 text-xs">
-                    Kindly check the requirements and terms of work and make
-                    sure everything is right.
+                    {topStories.length > 1
+                      ? `${topStories[1]?.views || 0} views • Check engagement and performance`
+                      : "Kindly check the requirements and terms of work and make sure everything is right."}
                   </div>
                 </div>
 
                 <div className="border-t border-gray-300 pt-3 flex items-center justify-between">
                   <div className="text-gray-200 text-xs">
-                    There have been 12 uploads today
+                    There have been{" "}
+                    {
+                      content.filter((c) => {
+                        const createdDate = new Date(c.createdAt);
+                        const today = new Date();
+                        return (
+                          createdDate.toDateString() === today.toDateString()
+                        );
+                      }).length
+                    }{" "}
+                    uploads today
                   </div>
-                  <button className="bg-white hover:bg-gray-100 text-gray-700 px-3 py-1 rounded text-xs font-medium">
+                  <button
+                    onClick={() => router.push("/admin/content")}
+                    className="bg-white hover:bg-gray-100 text-gray-700 px-3 py-1 rounded text-xs font-medium"
+                  >
                     See All Activity
                   </button>
                 </div>

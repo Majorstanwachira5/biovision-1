@@ -2,17 +2,17 @@
 
 import { biovisionApi, dataUtils } from "@/lib/api-config";
 import {
-  AlertTriangle,
-  CheckCircle,
-  ChevronLeft,
-  ChevronRight,
-  Clock,
-  Database,
-  RefreshCw,
-  Search,
-  Shield,
-  User,
-  XCircle,
+    AlertTriangle,
+    CheckCircle,
+    ChevronLeft,
+    ChevronRight,
+    Clock,
+    Database,
+    RefreshCw,
+    Search,
+    Shield,
+    User,
+    XCircle,
 } from "lucide-react";
 import { useEffect, useState } from "react";
 
@@ -206,29 +206,31 @@ export default function AuditLogsPage() {
   }
 
   return (
-    <div className="min-h-screen bg-admin-primary p-6">
-      <div className="max-w-7xl mx-auto">
-        {/* Header */}
-        <div className="mb-6">
-          <div className="flex items-center justify-between mb-4">
-            <div>
-              <h1 className="text-3xl font-bold text-[#2c2a29] flex items-center gap-2">
-                <Shield className="h-8 w-8" />
-                Audit Trail
-              </h1>
-              <p className="text-gray-600 mt-1">
-                Monitor all system activities and user actions
-              </p>
-            </div>
-            <button
-              onClick={handleRefresh}
-              className="flex items-center gap-2 px-4 py-2 bg-[#2E7D32] text-white rounded-lg hover:bg-[#1B5E20] transition-colors"
-            >
-              <RefreshCw className="h-4 w-4" />
-              Refresh
-            </button>
+    <div className="min-h-screen bg-[#F5F5F5]">
+      {/* Header */}
+      <div className="bg-white border-b border-gray-200 px-6 py-4">
+        <div className="flex items-center justify-between">
+          <div>
+            <h1 className="text-2xl font-semibold text-gray-900 flex items-center gap-2">
+              <Shield className="h-6 w-6" />
+              Audit Trail & Security
+            </h1>
+            <p className="text-sm text-gray-600 mt-1">
+              Monitor all system activities and user actions
+            </p>
           </div>
+          <button
+            onClick={handleRefresh}
+            className="flex items-center gap-2 px-4 py-2 bg-[#2E7D32] text-white rounded-lg hover:bg-[#1B5E20] transition-colors"
+          >
+            <RefreshCw className="h-4 w-4" />
+            Refresh
+          </button>
         </div>
+      </div>
+
+      {/* Content */}
+      <div className="px-6 py-6">
 
         {/* Metrics Cards */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">

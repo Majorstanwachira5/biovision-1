@@ -1,8 +1,8 @@
 "use client"
 
-import { useRef, useEffect, useState } from "react";
 import MediaUploader, { MediaItem } from '@/components/admin/shared/MediaUploader';
 import { biovisionApi } from '@/lib/api-config';
+import { useEffect, useRef, useState } from "react";
 
 interface ModalProps {
   isOpen: boolean;
@@ -11,8 +11,8 @@ interface ModalProps {
 }
 
 const contentTags = [
-  "Article", "Tutorial", "Guide", "News", "Research", "Case Study", 
-  "Best Practices", "Innovation", "Technology", "Agriculture", "Sustainability", 
+  "Article", "Tutorial", "Guide", "News", "Research", "Case Study",
+  "Best Practices", "Innovation", "Technology", "Agriculture", "Sustainability",
   "Education", "Community", "Product Review", "Industry Update", "Resources"
 ];
 
@@ -30,11 +30,12 @@ function CreateContentModal ({
   onSuccess
 }: ModalProps) {
   const modalRef = useRef<HTMLDivElement>(null);
-  const [uploadedMediaIds, setUploadedMediaIds] = useState<string[]>([]);
+  const [uploadedMedia, setUploadedMedia] = useState<MediaItem[]>([]);
+  const [featuredImageUrl, setFeaturedImageUrl] = useState<string>('');
   const [contentId, setContentId] = useState<string | undefined>();
   const [isCreating, setIsCreating] = useState(false);
   const [showFileUpload, setShowFileUpload] = useState(false);
-  
+
   // Content-specific form fields
   const [titleModal, setTitleModal] = useState('');
   const [description, setDescription] = useState('');
@@ -55,8 +56,8 @@ function CreateContentModal ({
 
   // Tag handling
   const toggleTag = (tag: string) => {
-    setSelectedTags(prev => 
-      prev.includes(tag) 
+    setSelectedTags(prev =>
+      prev.includes(tag)
         ? prev.filter(t => t !== tag)
         : [...prev, tag]
     );
@@ -93,7 +94,12 @@ function CreateContentModal ({
 
   const handleMediaUploadComplete = (media: MediaItem) => {
     console.log('Content media uploaded successfully:', media);
-    setUploadedMediaIds(prev => [...prev, media.id.toString()]); // Assuming id is number, convert to string
+    setUploadedMedia(prev => [...prev, media]);
+
+    // Set first uploaded image as featured image if not already set
+    if (!featuredImageUrl && media.path) {
+      setFeaturedImageUrl(media.path);
+    }
   };
 
   const handleAddContent = async () => {
@@ -120,29 +126,34 @@ function CreateContentModal ({
       // Find the selected category ID
       const selectedCategoryObj = availableCategories.find(cat => cat.name === contentCategory);
       const selectedCategoryId = selectedCategoryObj ? selectedCategoryObj.id : availableCategories[0]?.id;
-      
+
+      // Extract image URLs from uploaded media
+      const imageUrls = uploadedMedia.map(media => media.path).filter(Boolean);
+
       // Map to BioVision API format for content (matching your JSON structure)
       const contentPayload = {
         title: titleModal.trim(),
         slug: titleModal.trim().toLowerCase().replace(/[^a-z0-9\s-]/g, '').replace(/\s+/g, '-').trim(),
+        type: contentType.toLowerCase().replace(/\s+/g, ''),
         body: description.trim(),
+        featuredImage: featuredImageUrl || (imageUrls.length > 0 ? imageUrls[0] : undefined),
+        images: imageUrls,
         excerpt: excerpt.trim() || description.substring(0, 200) + '...',
         status: status === 'published' ? 'published' : 'draft',
-        type: contentType.toLowerCase().replace(/\s+/g, ''),
-        categoryIds: [selectedCategoryId]
+        categoryIds: selectedCategoryId ? [selectedCategoryId] : undefined
       };
 
       console.log('Creating content with BioVision API:', contentPayload);
       const response = await biovisionApi.createContent(contentPayload);
-      
+
       const newContentId = response.data?.id || `content-${Date.now()}`;
       setContentId(newContentId);
       console.log('Content created successfully:', response);
-      
+
       if (onSuccess) {
         onSuccess();
       }
-      
+
       alert('Content created successfully!');
       onClose();
     } catch (error) {
@@ -157,7 +168,8 @@ function CreateContentModal ({
     setTitleModal('');
     setDescription('');
     setSelectedTags([]);
-    setUploadedMediaIds([]);
+    setUploadedMedia([]);
+    setFeaturedImageUrl('');
     setContentId(undefined);
     setShowFileUpload(false);
     setContentCategory('News');
@@ -183,7 +195,7 @@ function CreateContentModal ({
       resetForm();
     }
   }, [isOpen]);
-  
+
   const loadCategories = async () => {
     try {
       // Try to fetch categories from your BioVision API
@@ -208,7 +220,7 @@ function CreateContentModal ({
 
   return (
     <div className="fixed inset-0 z-50 overflow-y-hidden">
-      
+
       {/* Background overlay */}
       <div className="fixed inset-0 bg-black/50 transition-opacity duration-300 ease-in-out"></div>
 
@@ -225,7 +237,7 @@ function CreateContentModal ({
         >
           {/* Back Button */}
           <div className="flex items-start gap-12 mb-5">
-            <button 
+            <button
               onClick={onClose}
               className="flex w-12 h-12 items-center justify-center rounded-full border border-[#2C2A29]/40 hover:bg-gray-50 transition-colors"
             >
@@ -513,7 +525,7 @@ function CreateContentModal ({
                   </p>
                 </div>
               </div>
-              <button 
+              <button
                 type="button"
                 onClick={() => setShowFileUpload(!showFileUpload)}
                 className="flex w-12 h-12 items-center justify-center rounded-full border border-[#2C2A29]/40 flex-shrink-0 hover:bg-gray-50 transition-colors"
@@ -537,7 +549,7 @@ function CreateContentModal ({
                 </svg>
               </button>
             </div>
-            
+
             {/* Media Upload Section */}
             {showFileUpload && (
               <div className="mt-8">
@@ -549,12 +561,45 @@ function CreateContentModal ({
                   maxSize={50 * 1024 * 1024} // 50MB in bytes
                   className="border-2 border-dashed border-[#2E7D32]/30 rounded-[25px] p-6 bg-white/70"
                 />
-                
-                {uploadedMediaIds.length > 0 && (
-                  <div className="mt-4 p-4 bg-green-50 border border-green-200 rounded-[15px]">
-                    <p className="text-sm text-green-800 font-medium">
-                      ✓ {uploadedMediaIds.length} media file{uploadedMediaIds.length > 1 ? 's' : ''} uploaded successfully
-                    </p>
+
+                {uploadedMedia.length > 0 && (
+                  <div className="mt-4 space-y-3">
+                    <div className="p-4 bg-green-50 border border-green-200 rounded-[15px]">
+                      <p className="text-sm text-green-800 font-medium">
+                        ✓ {uploadedMedia.length} media file{uploadedMedia.length > 1 ? 's' : ''} uploaded successfully
+                      </p>
+                    </div>
+
+                    {/* Display uploaded images */}
+                    <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+                      {uploadedMedia.map((media, index) => (
+                        <div key={media.id} className="relative group">
+                          <img
+                            src={media.path}
+                            alt={media.originalName}
+                            className="w-full h-32 object-cover rounded-lg border-2 border-gray-200"
+                          />
+                          <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity rounded-lg flex items-center justify-center">
+                            <button
+                              type="button"
+                              onClick={() => setFeaturedImageUrl(media.path)}
+                              className={`px-3 py-1 text-xs rounded ${
+                                featuredImageUrl === media.path
+                                  ? 'bg-green-600 text-white'
+                                  : 'bg-white text-gray-800'
+                              }`}
+                            >
+                              {featuredImageUrl === media.path ? '★ Featured' : 'Set as Featured'}
+                            </button>
+                          </div>
+                          {featuredImageUrl === media.path && (
+                            <div className="absolute top-2 right-2 bg-green-600 text-white text-xs px-2 py-1 rounded">
+                              ★ Featured
+                            </div>
+                          )}
+                        </div>
+                      ))}
+                    </div>
                   </div>
                 )}
               </div>
@@ -563,14 +608,14 @@ function CreateContentModal ({
 
           {/* Action Buttons */}
           <div className="flex justify-center">
-            <button 
+            <button
               type="button"
               onClick={handleAddContent}
               disabled={isCreating}
               className="bg-[#2E7D32] text-[#FDFBF6] text-sm font-bold leading-normal px-[60px] py-5 rounded-full hover:bg-[#2E7D32]/90 transition-colors disabled:opacity-50"
             >
-              {isCreating ? 'Creating Content...' : 
-                status === 'scheduled' ? 'Schedule Content' : 
+              {isCreating ? 'Creating Content...' :
+                status === 'scheduled' ? 'Schedule Content' :
                 status === 'published' ? 'Publish Content' : 'Save Content'}
             </button>
           </div>

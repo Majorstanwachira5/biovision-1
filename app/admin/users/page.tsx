@@ -1,24 +1,24 @@
 "use client";
 
 import {
-  Activity,
-  AlertTriangle,
-  CheckCircle,
-  CheckSquare,
-  ChevronLeft,
-  ChevronRight,
-  Edit2,
-  Loader2,
-  Plus,
-  Search,
-  Shield,
-  Trash2,
-  UserCheck,
-  UserCircle,
-  UserCog,
-  UserX,
-  X,
-  XCircle,
+    Activity,
+    AlertTriangle,
+    CheckCircle,
+    CheckSquare,
+    ChevronLeft,
+    ChevronRight,
+    Edit2,
+    Loader2,
+    Plus,
+    Search,
+    Shield,
+    Trash2,
+    UserCheck,
+    UserCircle,
+    UserCog,
+    UserX,
+    X,
+    XCircle,
 } from "lucide-react";
 import { useEffect, useState } from "react";
 
@@ -26,13 +26,13 @@ import AddUserModal from "@/components/admin/modal/AddUsermodal";
 import RoleDisplay, { CurrentUserRole } from "@/components/admin/RoleDisplay";
 import RolePermissionManager from "@/components/admin/RolePermissionManager";
 import AdminPageGuard from "@/components/auth/AdminPageGuard";
-import { API_CONFIG, authService, biovisionApi } from "@/lib/api-config";
+import { authService, biovisionApi } from "@/lib/api-config";
 import { components, layout, typography } from "@/lib/biovision5-design";
 import { FEATURE_PERMISSIONS } from "@/lib/real-permissions";
 import {
-  USER_SERVICE_ROLES,
-  getAllPermissions,
-  getRoleById,
+    USER_SERVICE_ROLES,
+    getAllPermissions,
+    getRoleById,
 } from "@/lib/user-service-roles";
 
 interface UserItem {
@@ -608,64 +608,135 @@ function EnrichedUserManagement() {
       }
     > = {
       "550e8400-e29b-41d4-a716-446655440000": {
-        id: roleId,
+        id: "SUPER_ADMIN",
         title: "Super Admin",
         description: "Full system access",
         is_client_role: false,
         permissions: ["*"],
       },
       "A16eae8a-2faf-4d6d-bada-9f7a664cbdcb": {
-        id: roleId,
+        id: "ADMIN",
         title: "Administrator",
         description: "Administrative access",
         is_client_role: false,
         permissions: [],
       },
+      ADMIN: {
+        id: "ADMIN",
+        title: "Administrator",
+        description: "Administrative access",
+        is_client_role: false,
+        permissions: [],
+      },
+      SUPER_ADMIN: {
+        id: "SUPER_ADMIN",
+        title: "Super Admin",
+        description: "Full system access",
+        is_client_role: false,
+        permissions: ["*"],
+      },
+      CONTENT_MANAGER: {
+        id: "CONTENT_MANAGER",
+        title: "Content Manager",
+        description: "Content and event management",
+        is_client_role: true,
+        permissions: [],
+      },
+      RESEARCHER: {
+        id: "RESEARCHER",
+        title: "Researcher",
+        description: "Research and data analysis",
+        is_client_role: true,
+        permissions: [],
+      },
+      PRODUCER: {
+        id: "PRODUCER",
+        title: "Producer",
+        description: "Product and outlet management",
+        is_client_role: true,
+        permissions: [],
+      },
+      FARMER: {
+        id: "FARMER",
+        title: "Farmer",
+        description: "Farmer access",
+        is_client_role: true,
+        permissions: [],
+      },
+      CONSUMER: {
+        id: "CONSUMER",
+        title: "Consumer",
+        description: "Basic user access",
+        is_client_role: true,
+        permissions: [],
+      },
+      OUTLET_MANAGER: {
+        id: "OUTLET_MANAGER",
+        title: "Outlet Manager",
+        description: "Outlet management access",
+        is_client_role: true,
+        permissions: [],
+      },
+      ORGANIZER: {
+        id: "ORGANIZER",
+        title: "Organizer",
+        description: "Events and community management",
+        is_client_role: true,
+        permissions: [],
+      },
+      ANALYST: {
+        id: "ANALYST",
+        title: "Analyst",
+        description: "Data analysis and reporting",
+        is_client_role: true,
+        permissions: [],
+      },
+      // Legacy lowercase support
       admin: {
-        id: roleId,
+        id: "ADMIN",
         title: "Administrator",
         description: "Administrative access",
         is_client_role: false,
         permissions: [],
       },
       content_manager: {
-        id: roleId,
+        id: "CONTENT_MANAGER",
         title: "Content Manager",
         description: "Content and event management",
         is_client_role: true,
         permissions: [],
       },
       data_analyst: {
-        id: roleId,
-        title: "Data Analyst",
+        id: "RESEARCHER",
+        title: "Researcher",
         description: "Analytics and reporting access",
         is_client_role: true,
         permissions: [],
       },
       consumer: {
-        id: roleId,
+        id: "CONSUMER",
         title: "Consumer",
         description: "Basic user access",
         is_client_role: true,
         permissions: [],
       },
       client: {
-        id: roleId,
-        title: "Client",
+        id: "CONSUMER",
+        title: "Consumer",
         description: "Client user access",
         is_client_role: true,
         permissions: [],
       },
       manager: {
-        id: roleId,
-        title: "Manager",
+        id: "OUTLET_MANAGER",
+        title: "Outlet Manager",
         description: "Management access",
         is_client_role: true,
         permissions: [],
       },
       user: {
-        id: roleId,
-        title: "User",
+        id: "CONSUMER",
+        title: "Consumer",
         description: "Standard user access",
         is_client_role: true,
         permissions: [],
