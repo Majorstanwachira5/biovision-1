@@ -1,27 +1,26 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
 import {
-  Shield,
-  Users,
-  Key,
-  Plus,
-  Edit,
-  Trash2,
-  Search,
-  Check,
-  X,
-  Crown,
-  Settings,
-  AlertTriangle,
-  Loader2,
-  ChevronDown,
-  ChevronRight
+    AlertTriangle,
+    Check,
+    ChevronDown,
+    ChevronRight,
+    Crown,
+    Edit,
+    Key,
+    Loader2,
+    Plus,
+    Search,
+    Settings,
+    Shield,
+    Trash2,
+    X
 } from 'lucide-react';
+import { useEffect, useState } from 'react';
 
-import { authService, biovisionApi } from '@/lib/api-config';
-import { USER_SERVICE_ROLES } from '@/lib/user-service-roles';
 import AdminPageGuard from '@/components/auth/AdminPageGuard';
+import { biovisionApi } from '@/lib/api-config';
+import { USER_SERVICE_ROLES } from '@/lib/user-service-roles';
 
 interface Role {
   id: string;
@@ -185,6 +184,140 @@ function RoleManagement() {
       console.error('Create role error:', err);
     } finally {
       setIsProcessing(false);
+    }
+  };
+
+  const handleUpdateRole = async () => {
+    if (!selectedRole) return;
+
+    try {
+      setIsProcessing(true);
+
+      const response = await biovisionApi.updateRole(selectedRole.id, {
+        title: roleFormData.title,
+        description: roleFormData.description,
+        is_client_role: roleFormData.is_client_role,
+      });
+
+      if (response.success) {
+        setSuccessMessage('Role updated successfully!');
+        setShowEditRoleModal(false);
+        setSelectedRole(null);
+        resetForm();
+        loadData();
+      } else {
+        setError(response.message || 'Failed to update role');
+      }
+    } catch (err) {
+      setError('Failed to update role');
+      console.error('Update role error:', err);
+    } finally {
+      setIsProcessing(false);
+    }
+  };
+
+  const handleManagePermissions = async (roleId: string) => {
+    try {
+      setIsProcessing(true);
+      const response = await biovisionApi.getRolePermissions(roleId);
+
+      if (response.success) {
+        const role = roles.find(r => r.id === roleId);
+        if (role) {
+          setSelectedRole(role);
+          setRoleFormData({
+            ...roleFormData,
+            permissions: response.data.map((p: any) => p.id || p)
+          });
+          setShowPermissionModal(true);
+        }
+      }
+    } catch (err) {
+      console.error('Failed to load permissions:', err);
+      // If endpoint fails, use existing permissions
+      const role = roles.find(r => r.id === roleId);
+      if (role) {
+        setSelectedRole(role);
+        setRoleFormData({
+          ...roleFormData,
+          permissions: role.permissions.map(p => p.id)
+        });
+        setShowPermissionModal(true);
+      }
+    } finally {
+      setIsProcessing(false);
+    }
+  };
+
+  const handleSavePermissions = async () => {
+    if (!selectedRole) return;
+
+    try {
+      setIsProcessing(true);
+
+      const response = await biovisionApi.setRolePermissions(
+        selectedRole.id,
+        roleFormData.permissions
+      );
+
+      if (response.success) {
+        setSuccessMessage('Permissions updated successfully!');
+        setShowPermissionModal(false);
+        setSelectedRole(null);
+        resetForm();
+        loadData();
+      } else {
+        setError(response.message || 'Failed to update permissions');
+      }
+    } catch (err) {
+      setError('Failed to update permissions');
+      console.error('Update permissions error:', err);
+    } finally {
+      setIsProcessing(false);
+    }
+  };
+
+  const togglePermission = (permissionId: string) => {
+    const currentPermissions = roleFormData.permissions;
+    if (currentPermissions.includes(permissionId)) {
+      setRoleFormData({
+        ...roleFormData,
+        permissions: currentPermissions.filter(p => p !== permissionId)
+      });
+    } else {
+      setRoleFormData({
+        ...roleFormData,
+        permissions: [...currentPermissions, permissionId]
+      });
+    }
+  };
+
+  const toggleAllPermissionsInModule = (modulePermissions: Permission[]) => {
+    const modulePermissionIds = modulePermissions.map(p => p.id);
+    const allSelected = modulePermissionIds.every(id =>
+      roleFormData.permissions.includes(id)
+    );
+
+    if (allSelected) {
+      // Deselect all in module
+      setRoleFormData({
+        ...roleFormData,
+        permissions: roleFormData.permissions.filter(
+          p => !modulePermissionIds.includes(p)
+        )
+      });
+    } else {
+      // Select all in module
+      const newPermissions = [...roleFormData.permissions];
+      modulePermissionIds.forEach(id => {
+        if (!newPermissions.includes(id)) {
+          newPermissions.push(id);
+        }
+      });
+      setRoleFormData({
+        ...roleFormData,
+        permissions: newPermissions
+      });
     }
   };
 
@@ -399,6 +532,14 @@ function RoleManagement() {
                   </div>
                   <div className="flex items-center gap-2">
                     <button
+                      onClick={() => handleManagePermissions(role.id)}
+                      className="px-3 py-1.5 text-sm bg-purple-50 text-purple-700 hover:bg-purple-100 rounded-lg flex items-center gap-1.5 transition"
+                      title="Manage Permissions"
+                    >
+                      <Key className="w-3.5 h-3.5" />
+                      Permissions
+                    </button>
+                    <button
                       onClick={() => {
                         setSelectedRole(role);
                         setRoleFormData({
@@ -410,6 +551,7 @@ function RoleManagement() {
                         setShowEditRoleModal(true);
                       }}
                       className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg"
+                      title="Edit Role"
                     >
                       <Edit className="w-4 h-4" />
                     </button>
@@ -420,6 +562,7 @@ function RoleManagement() {
                           setShowDeleteModal(true);
                         }}
                         className="p-2 text-red-600 hover:bg-red-50 rounded-lg"
+                        title="Delete Role"
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>
@@ -553,6 +696,215 @@ function RoleManagement() {
                 {isProcessing && <Loader2 className="w-4 h-4 animate-spin" />}
                 {isProcessing ? 'Creating...' : 'Create Role'}
               </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Edit Role Modal */}
+      {showEditRoleModal && selectedRole && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+          <div className="bg-white rounded-lg max-w-md w-full p-6">
+            <h2 className="text-xl font-bold mb-4">Edit Role</h2>
+            <div className="space-y-4">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  Role Title
+                </label>
+                <input
+                  type="text"
+                  value={roleFormData.title}
+                  onChange={(e) => setRoleFormData({ ...roleFormData, title: e.target.value })}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                  placeholder="e.g., Content Editor"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  Description
+                </label>
+                <textarea
+                  value={roleFormData.description}
+                  onChange={(e) => setRoleFormData({ ...roleFormData, description: e.target.value })}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                  placeholder="Describe the role's purpose..."
+                  rows={3}
+                />
+              </div>
+              <div className="flex items-center gap-2">
+                <input
+                  type="checkbox"
+                  id="edit_is_client_role"
+                  checked={roleFormData.is_client_role}
+                  onChange={(e) => setRoleFormData({ ...roleFormData, is_client_role: e.target.checked })}
+                  className="h-4 w-4 text-green-600 border-gray-300 rounded focus:ring-green-500"
+                />
+                <label htmlFor="edit_is_client_role" className="text-sm text-gray-700">
+                  Client Role (for end users)
+                </label>
+              </div>
+            </div>
+            <div className="flex justify-end gap-3 mt-6">
+              <button
+                onClick={() => {
+                  setShowEditRoleModal(false);
+                  setSelectedRole(null);
+                  resetForm();
+                }}
+                className="px-4 py-2 text-gray-600 border border-gray-300 rounded-lg hover:bg-gray-50"
+                disabled={isProcessing}
+              >
+                Cancel
+              </button>
+              <button
+                onClick={handleUpdateRole}
+                className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:opacity-50 flex items-center gap-2"
+                disabled={isProcessing}
+              >
+                {isProcessing && <Loader2 className="w-4 h-4 animate-spin" />}
+                {isProcessing ? 'Updating...' : 'Update Role'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Permission Management Modal */}
+      {showPermissionModal && selectedRole && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4 overflow-y-auto">
+          <div className="bg-white rounded-lg max-w-4xl w-full p-6 my-8">
+            <div className="flex items-center justify-between mb-6">
+              <div>
+                <h2 className="text-xl font-bold">Manage Permissions</h2>
+                <p className="text-sm text-gray-600 mt-1">
+                  Role: <span className="font-semibold">{selectedRole.title}</span>
+                </p>
+              </div>
+              <div className="text-sm text-gray-600">
+                <span className="font-semibold text-green-600">
+                  {roleFormData.permissions.length}
+                </span> / {permissions.length} selected
+              </div>
+            </div>
+
+            {/* Search Permissions */}
+            <div className="mb-4">
+              <div className="relative">
+                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
+                <input
+                  type="text"
+                  placeholder="Search permissions..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                />
+              </div>
+            </div>
+
+            {/* Permissions by Module */}
+            <div className="max-h-[60vh] overflow-y-auto space-y-4 mb-6">
+              {Object.entries(groupPermissionsByModule(permissions)).map(([module, modulePermissions]) => {
+                const filteredModulePerms = searchQuery
+                  ? modulePermissions.filter(p =>
+                      p.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                      p.description?.toLowerCase().includes(searchQuery.toLowerCase())
+                    )
+                  : modulePermissions;
+
+                if (filteredModulePerms.length === 0) return null;
+
+                const allSelected = filteredModulePerms.every(p =>
+                  roleFormData.permissions.includes(p.id)
+                );
+                const someSelected = filteredModulePerms.some(p =>
+                  roleFormData.permissions.includes(p.id)
+                );
+
+                return (
+                  <div key={module} className="border border-gray-200 rounded-lg p-4">
+                    <div className="flex items-center justify-between mb-3">
+                      <div className="flex items-center gap-2">
+                        <Settings className="w-4 h-4 text-blue-500" />
+                        <h3 className="font-semibold text-gray-900">{module}</h3>
+                        <span className="text-xs text-gray-500">
+                          ({filteredModulePerms.filter(p => roleFormData.permissions.includes(p.id)).length}/{filteredModulePerms.length})
+                        </span>
+                      </div>
+                      <button
+                        onClick={() => toggleAllPermissionsInModule(filteredModulePerms)}
+                        className={`text-xs px-3 py-1 rounded-lg transition ${
+                          allSelected
+                            ? 'bg-red-50 text-red-700 hover:bg-red-100'
+                            : 'bg-green-50 text-green-700 hover:bg-green-100'
+                        }`}
+                      >
+                        {allSelected ? 'Deselect All' : 'Select All'}
+                      </button>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+                      {filteredModulePerms.map(permission => (
+                        <label
+                          key={permission.id}
+                          className={`flex items-start gap-3 p-3 rounded-lg border-2 cursor-pointer transition ${
+                            roleFormData.permissions.includes(permission.id)
+                              ? 'border-green-500 bg-green-50'
+                              : 'border-gray-200 hover:border-gray-300 bg-white'
+                          }`}
+                        >
+                          <input
+                            type="checkbox"
+                            checked={roleFormData.permissions.includes(permission.id)}
+                            onChange={() => togglePermission(permission.id)}
+                            className="mt-0.5 h-4 w-4 text-green-600 border-gray-300 rounded focus:ring-green-500"
+                          />
+                          <div className="flex-1 min-w-0">
+                            <div className="font-medium text-sm text-gray-900">
+                              {permission.title}
+                            </div>
+                            {permission.description && (
+                              <div className="text-xs text-gray-500 mt-0.5">
+                                {permission.description}
+                              </div>
+                            )}
+                          </div>
+                        </label>
+                      ))}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Actions */}
+            <div className="flex justify-between items-center pt-4 border-t border-gray-200">
+              <button
+                onClick={() => setRoleFormData({ ...roleFormData, permissions: [] })}
+                className="text-sm text-red-600 hover:text-red-700"
+              >
+                Clear All
+              </button>
+              <div className="flex gap-3">
+                <button
+                  onClick={() => {
+                    setShowPermissionModal(false);
+                    setSelectedRole(null);
+                    resetForm();
+                  }}
+                  className="px-4 py-2 text-gray-600 border border-gray-300 rounded-lg hover:bg-gray-50"
+                  disabled={isProcessing}
+                >
+                  Cancel
+                </button>
+                <button
+                  onClick={handleSavePermissions}
+                  className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:opacity-50 flex items-center gap-2"
+                  disabled={isProcessing}
+                >
+                  {isProcessing && <Loader2 className="w-4 h-4 animate-spin" />}
+                  {isProcessing ? 'Saving...' : 'Save Permissions'}
+                </button>
+              </div>
             </div>
           </div>
         </div>
