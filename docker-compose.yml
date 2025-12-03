@@ -1,14 +1,21 @@
 services:
   biovision-crm:
+    # Build from local Dockerfile
     build:
       context: .
       dockerfile: Dockerfile
+
+    # Or use pre-built image from GitHub Container Registry
+    # image: ghcr.io/web-masters-ke/biovision-crm-service:latest
+
     container_name: biovision-crm-service
     ports:
       - "${PORT:-3001}:3001"
     env_file:
       - .env
-
+    environment:
+      - NODE_ENV=production
+      - NEXT_TELEMETRY_DISABLED=1
     networks:
       - biovision-network
     restart: unless-stopped
@@ -18,6 +25,8 @@ services:
       timeout: 10s
       retries: 3
       start_period: 60s
+    volumes:
+      - biovision-crm-data:/app/data
 
 networks:
   biovision-network:

@@ -1,9 +1,9 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { useRouter } from "next/navigation";
-import { Plus, Search, Filter, MoreVertical, Calendar, Users, BarChart } from "lucide-react";
 import { biovisionApi } from "@/lib/api-config";
+import { BarChart, Calendar, Filter, MoreVertical, Plus, Search, Users } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
 
 export default function ProjectsPage() {
     const router = useRouter();
@@ -148,14 +148,29 @@ export default function ProjectsPage() {
                                 </div>
                             </div>
 
-                            <div className="bg-gray-50 px-6 py-3 border-t border-gray-100 flex justify-between items-center">
-                                <div className="flex -space-x-2">
-                                    {/* Placeholder for team avatars */}
-                                    <div className="w-8 h-8 rounded-full bg-blue-100 border-2 border-white flex items-center justify-center text-xs font-medium text-blue-600">
-                                        {project.manager?.firstName?.[0] || 'M'}
-                                    </div>
+                            <div className="bg-gray-50 px-6 py-3 border-t border-gray-100">
+                                <div className="flex items-center justify-between gap-2">
+                                    <button
+                                        onClick={(e) => {
+                                            e.stopPropagation();
+                                            router.push(`/admin/projects/${project.id}/milestones`);
+                                        }}
+                                        className="flex-1 px-3 py-1.5 text-xs bg-white border border-gray-200 rounded hover:bg-gray-50 transition flex items-center justify-center gap-1.5"
+                                    >
+                                        <BarChart className="w-3.5 h-3.5" />
+                                        Milestones
+                                    </button>
+                                    <button
+                                        onClick={(e) => {
+                                            e.stopPropagation();
+                                            router.push(`/admin/projects/${project.id}/team`);
+                                        }}
+                                        className="flex-1 px-3 py-1.5 text-xs bg-white border border-gray-200 rounded hover:bg-gray-50 transition flex items-center justify-center gap-1.5"
+                                    >
+                                        <Users className="w-3.5 h-3.5" />
+                                        Team
+                                    </button>
                                 </div>
-                                <span className="text-sm font-medium text-green-600">View Details →</span>
                             </div>
                         </div>
                     ))}

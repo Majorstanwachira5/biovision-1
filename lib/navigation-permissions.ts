@@ -152,11 +152,11 @@ export const NAVIGATION_CONFIG: NavigationItem[] = [
     requiredPermissions: ['content:view'],
   },
   {
-    id: 'survey-builder',
-    label: 'Survey Builder',
-    href: '/admin/survey-builder',
-    icon: 'ClipboardList',
-    requiredPermissions: ['surveys:view'],
+    id: 'projects',
+    label: 'Project Management',
+    href: '/admin/projects',
+    icon: 'Folder',
+    requiredPermissions: [], // Everyone can see projects
   },
   {
     id: 'analytics',
@@ -179,28 +179,28 @@ export const ROLE_NAVIGATION_MAP: Record<string, string[]> = {
   super_admin: [
     'dashboard', 'analytics', 'users', 'content', 'products', 'outlets',
     'surveys', 'events', 'newsletters', 'media', 'settings', 'audit',
-    'reviews', 'qna', 'directory', 'news', 'stories', 'learning', 'indicators'
+    'reviews', 'qna', 'directory', 'news', 'stories', 'learning', 'projects', 'indicators'
   ],
   admin: [
     'dashboard', 'analytics', 'users', 'content', 'products', 'outlets',
     'surveys', 'events', 'newsletters', 'media', 'settings', 'audit',
-    'reviews', 'qna', 'directory', 'news', 'stories', 'learning', 'indicators'
+    'reviews', 'qna', 'directory', 'news', 'stories', 'learning', 'projects', 'indicators'
   ],
   content_manager: [
-    'dashboard', 'analytics', 'content', 'events', 'newsletters', 'media'
+    'dashboard', 'analytics', 'content', 'events', 'newsletters', 'media', 'projects'
   ],
   producer: [
-    'dashboard', 'products', 'content', 'media', 'outlets', 'surveys'
+    'dashboard', 'products', 'content', 'media', 'outlets', 'surveys', 'projects'
   ],
   organizer: [
-    'dashboard', 'events', 'content', 'newsletters', 'media'
+    'dashboard', 'events', 'content', 'newsletters', 'media', 'projects'
   ],
   analyst: [
     'dashboard', 'analytics', 'surveys', 'users', 'products',
-    'events', 'content'
+    'events', 'content', 'projects', 'indicators'
   ],
   researcher: [
-    'dashboard', 'surveys', 'analytics', 'content', 'media'
+    'dashboard', 'surveys', 'analytics', 'content', 'media', 'projects', 'indicators'
   ],
   consumer: [
     'dashboard', 'products', 'content', 'events'

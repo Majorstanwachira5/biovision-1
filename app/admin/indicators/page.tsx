@@ -187,10 +187,22 @@ export default function IndicatorsPage() {
       title="Indicators"
       description="Track key performance metrics across the platform"
       actions={
-        <button className="px-4 py-2 bg-[#2E7D32] text-white rounded-lg hover:bg-[#1B5E20] transition-colors flex items-center gap-2">
-          <Plus className="w-4 h-4" />
-          Add Indicator
-        </button>
+        <div className="flex items-center gap-3">
+          <button
+            onClick={() => router.push("/admin/indicators/approval")}
+            className="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors flex items-center gap-2"
+          >
+            <Activity className="w-4 h-4" />
+            Approval Queue
+          </button>
+          <button
+            onClick={() => router.push("/admin/indicators/create")}
+            className="px-4 py-2 bg-[#2E7D32] text-white rounded-lg hover:bg-[#1B5E20] transition-colors flex items-center gap-2"
+          >
+            <Plus className="w-4 h-4" />
+            Create Indicator
+          </button>
+        </div>
       }
     >
       {/* Category Filter */}
