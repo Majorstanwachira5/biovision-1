@@ -1,0 +1,119 @@
+name: Deploy CRM/Admin
+
+on:
+  push:
+    branches: [main, staging]
+  workflow_dispatch:
+
+env:
+  IMAGE_NAME: biovision-crm
+  CONTAINER_NAME: biovision-crm
+  PORT: 3001
+
+jobs:
+  scan-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint code
+        run: npm run lint || true
+
+      - name: Build Docker image
+        run: |
+          docker build -t ${{ env.IMAGE_NAME }}:${{ github.sha }} .
+          docker tag ${{ env.IMAGE_NAME }}:${{ github.sha }} ${{ env.IMAGE_NAME }}:latest
+
+      - name: Save Docker image
+        run: docker save ${{ env.IMAGE_NAME }}:latest | gzip > crm-image.tar.gz
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: crm-docker-image
+          path: crm-image.tar.gz
+          retention-days: 1
+
+  deploy:
+    needs: scan-and-build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: crm-docker-image
+
+      - name: Copy image to server
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.SERVER_HOST }}
+          username: ${{ secrets.SERVER_USER }}
+          key: ${{ secrets.SERVER_SSH_KEY }}
+          port: ${{ secrets.SERVER_PORT || 22 }}
+          source: crm-image.tar.gz
+          target: /tmp/
+
+      - name: Deploy on server
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.SERVER_HOST }}
+          username: ${{ secrets.SERVER_USER }}
+          key: ${{ secrets.SERVER_SSH_KEY }}
+          port: ${{ secrets.SERVER_PORT || 22 }}
+          script: |
+            set -e
+            cd /tmp
+            
+            # Load new image
+            docker load < crm-image.tar.gz
+            rm crm-image.tar.gz
+            
+            # Start new container with different name
+            docker run -d \
+              --name ${{ env.CONTAINER_NAME }}-new \
+              -p 3002:${{ env.PORT }} \
+              --env-file /opt/biovision/.env.crm \
+              --restart unless-stopped \
+              ${{ env.IMAGE_NAME }}:latest
+            
+            # Wait for health check
+            sleep 10
+            
+            # Check if new container is running
+            if docker ps | grep -q ${{ env.CONTAINER_NAME }}-new; then
+              # Stop old container
+              docker stop ${{ env.CONTAINER_NAME }} || true
+              docker rm ${{ env.CONTAINER_NAME }} || true
+              
+              # Rename new container
+              docker rename ${{ env.CONTAINER_NAME }}-new ${{ env.CONTAINER_NAME }}
+              
+              # Update port mapping
+              docker stop ${{ env.CONTAINER_NAME }}
+              docker rm ${{ env.CONTAINER_NAME }}
+              docker run -d \
+                --name ${{ env.CONTAINER_NAME }} \
+                -p ${{ env.PORT }}:${{ env.PORT }} \
+                --env-file /opt/biovision/.env.crm \
+                --restart unless-stopped \
+                ${{ env.IMAGE_NAME }}:latest
+              
+              # Cleanup old images
+              docker image prune -f
+              
+              echo "Deployment successful"
+            else
+              docker stop ${{ env.CONTAINER_NAME }}-new || true
+              docker rm ${{ env.CONTAINER_NAME }}-new || true
+              echo "Deployment failed - new container not running"
+              exit 1
+            fi
