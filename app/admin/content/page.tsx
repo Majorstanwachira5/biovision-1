@@ -1,22 +1,22 @@
 "use client";
 
 import {
-  Activity,
-  AlertTriangle,
-  Calendar,
-  CheckCircle,
-  ChevronLeft,
-  ChevronRight,
-  Clock,
-  Edit2,
-  Eye,
-  FileText,
-  Package,
-  Plus,
-  Search,
-  Star,
-  Trash2,
-  XCircle,
+    Activity,
+    AlertTriangle,
+    Calendar,
+    CheckCircle,
+    ChevronLeft,
+    ChevronRight,
+    Clock,
+    Edit2,
+    Eye,
+    FileText,
+    Package,
+    Plus,
+    Search,
+    Star,
+    Trash2,
+    XCircle,
 } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -24,15 +24,14 @@ import { useEffect, useState } from "react";
 import { CreateContentModal } from "@/components/admin/modal/CreateContentModal";
 import EditContentModal from "@/components/admin/modal/EditContentModal";
 import ViewContentModal from "@/components/admin/modal/ViewContentModal";
-import { DraftTrashManager } from "@/components/admin/shared/DraftTrashManager";
 import { useDraftManager } from "@/hooks/useDraftManager";
 import { useGrowthRate } from "@/hooks/useGrowthRate";
 import { biovisionApi } from "@/lib/api-config";
 import {
-  components,
-  errorStates,
-  pagination,
-  typography,
+    components,
+    errorStates,
+    pagination,
+    typography,
 } from "@/lib/biovision5-design";
 
 interface ContentItem {
@@ -309,9 +308,9 @@ export default function ContentPage() {
   const filteredContent = content.filter((item) => {
     const matchesSearch =
       !searchQuery ||
-      item.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      item.excerpt.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      item.author.toLowerCase().includes(searchQuery.toLowerCase());
+      item.title?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      item.excerpt?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      item.author?.toLowerCase().includes(searchQuery.toLowerCase());
 
     const matchesStatus = !statusFilter || item.status === statusFilter;
 
@@ -619,9 +618,9 @@ export default function ContentPage() {
                       {item.title}
                     </div>
                     <div className="text-[#606060] text-xs leading-[1.25]">
-                      {item.excerpt.length > 80
+                      {item.excerpt && item.excerpt.length > 80
                         ? item.excerpt.substring(0, 80) + "..."
-                        : item.excerpt}
+                        : item.excerpt || "No excerpt available"}
                     </div>
                   </div>
 
@@ -733,9 +732,9 @@ export default function ContentPage() {
 
                 <div className="mb-3">
                   <div className="text-[#1e1e1e] text-sm leading-[1.2] mb-2">
-                    {item.excerpt.length > 100
+                    {item.excerpt && item.excerpt.length > 100
                       ? item.excerpt.substring(0, 100) + "..."
-                      : item.excerpt}
+                      : item.excerpt || "No excerpt available"}
                   </div>
                   <div className="text-[#606060] text-xs leading-[1.25]">
                     Type:{" "}

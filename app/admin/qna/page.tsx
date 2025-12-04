@@ -41,48 +41,41 @@ export default function QnAPage() {
 
   const loadQnAs = async () => {
     try {
-      // Mock data - replace with actual API call
-      const mockQnAs: QnA[] = [
-        {
-          id: "1",
-          question: "How do I register as a producer?",
-          answer:
-            "To register as a producer, go to the registration page, select 'Producer' as your role, and fill in the required information including your farm details and certifications.",
-          category: "Registration",
-          isPublished: true,
-          views: 145,
-          helpful: 23,
-          createdAt: "2024-11-15",
-          updatedAt: "2024-11-20",
+      setLoading(true);
+
+      // Fetch questions from backend API (GET /questions - Admin endpoint)
+      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://139.59.165.92:5000'}/questions`, {
+        headers: {
+          'Authorization': `Bearer ${localStorage.getItem('token')}`,
+          'Content-Type': 'application/json',
         },
-        {
-          id: "2",
-          question: "What are the certification requirements?",
-          answer:
-            "Products must meet organic certification standards. You'll need to provide documentation from recognized certification bodies.",
-          category: "Certification",
-          isPublished: true,
-          views: 98,
-          helpful: 15,
-          createdAt: "2024-11-10",
-          updatedAt: "2024-11-18",
-        },
-        {
-          id: "3",
-          question: "How do I list my products?",
-          answer:
-            "Once registered, navigate to the Products section in your dashboard, click 'Add Product', and fill in the product details including images, pricing, and availability.",
-          category: "Products",
-          isPublished: false,
-          views: 67,
-          helpful: 8,
-          createdAt: "2024-11-05",
-          updatedAt: "2024-11-12",
-        },
-      ];
-      setQnas(mockQnAs);
+      });
+
+      if (!response.ok) {
+        throw new Error(`Failed to fetch questions: ${response.status}`);
+      }
+
+      const data = await response.json();
+      const questionsData = data.data || data;
+
+      // Transform backend data to match our QnA interface
+      const transformedQnAs: QnA[] = questionsData.map((item: any) => ({
+        id: item.id,
+        question: item.content || item.question,
+        answer: item.answer || '',
+        category: item.category || 'General',
+        isPublished: item.status === 'answered' || item.isPublished || false,
+        views: item.views || 0,
+        helpful: item.helpful || 0,
+        createdAt: new Date(item.createdAt).toISOString().split('T')[0],
+        updatedAt: new Date(item.updatedAt || item.createdAt).toISOString().split('T')[0],
+      }));
+
+      setQnas(transformedQnAs);
     } catch (error) {
       console.error("[QNA] Error loading:", error);
+      // Set empty array on error instead of mock data
+      setQnas([]);
     } finally {
       setLoading(false);
     }

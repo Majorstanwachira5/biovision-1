@@ -74,46 +74,46 @@ export function AdminUserProvider({ children }: AdminUserProviderProps) {
   };
 
   const refreshNotifications = async () => {
-    // Enhanced mock notifications with system updates and various types
-    const now = new Date();
-    const notifications: Notification[] = [
-      {
-        id: '1',
-        title: 'System Update Available',
-        message: 'A new system update (v2.1.3) is available. This update includes security improvements and bug fixes.',
-        type: 'info',
-        read: false,
-        createdAt: new Date(now.getTime() - 5 * 60000).toISOString() // 5 minutes ago
-      },
-      {
-        id: '2',
-        title: 'Database Backup Completed',
-        message: 'Automated daily database backup completed successfully at 3:00 AM.',
-        type: 'success',
-        read: false,
-        createdAt: new Date(now.getTime() - 2 * 60 * 60000).toISOString() // 2 hours ago
-      },
-      {
-        id: '3',
-        title: 'High Memory Usage Alert',
-        message: 'Server memory usage is at 85%. Consider reviewing running processes.',
-        type: 'warning',
-        read: true,
-        createdAt: new Date(now.getTime() - 6 * 60 * 60000).toISOString() // 6 hours ago
-      },
-      {
-        id: '4',
-        title: 'Welcome to BioVision Admin',
-        message: 'Welcome to your admin dashboard. You now have access to all administrative features.',
-        type: 'info',
-        read: true,
-        createdAt: new Date(now.getTime() - 24 * 60 * 60000).toISOString() // 1 day ago
-      }
-    ];
+    try {
+      // Fetch notifications from backend
+      // Using stock notifications endpoint: POST /products/{productId}/notify
+      // For general notifications, we'll need a dedicated endpoint
+      // For now, fetch from a generic notifications endpoint if it exists
+      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://139.59.165.92:5000'}/notifications`, {
+        headers: {
+          'Authorization': `Bearer ${authService.getToken()}`,
+          'Content-Type': 'application/json',
+        },
+      });
 
-    setNotifications(notifications);
-    const unread = notifications.filter(n => !n.read).length;
-    setUnreadCount(unread);
+      if (response.ok) {
+        const data = await response.json();
+        const notificationsData = data.data || data;
+
+        // Transform backend data to match our Notification interface
+        const transformedNotifications: Notification[] = notificationsData.map((notif: any) => ({
+          id: notif.id,
+          title: notif.title || 'Notification',
+          message: notif.message || notif.content || '',
+          type: notif.type || 'info',
+          read: notif.read || false,
+          createdAt: notif.createdAt || new Date().toISOString()
+        }));
+
+        setNotifications(transformedNotifications);
+        const unread = transformedNotifications.filter(n => !n.read).length;
+        setUnreadCount(unread);
+      } else {
+        // If endpoint doesn't exist, set empty array
+        setNotifications([]);
+        setUnreadCount(0);
+      }
+    } catch (error) {
+      console.error('Error fetching notifications:', error);
+      // Set empty array on error
+      setNotifications([]);
+      setUnreadCount(0);
+    }
   };
 
   const markNotificationAsRead = async (notificationId: string) => {

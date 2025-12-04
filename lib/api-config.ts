@@ -1,14 +1,16 @@
 // BioVision API Configuration and Utilities
+import API_URLS from '@/lib/config/api-urls';
+import logger from '@/lib/utils/logger';
 import {
-    extractUserPermissions,
-    hasAllPermissions,
-    hasAnyPermission,
+  extractUserPermissions,
+  hasAllPermissions,
+  hasAnyPermission,
 } from "./real-permissions";
 
 // Unified API configuration
 export const API_CONFIG = {
   API_SERVICE: {
-    BASE_URL: process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001',
+    BASE_URL: API_URLS.BACKEND || process.env.NEXT_PUBLIC_API_URL || 'http://139.59.165.92:5000',
     API_KEY: "", // Unified app doesn't require API key
   },
 
@@ -155,7 +157,7 @@ function decodeJWTPayload(token: string): DecodedToken | null {
     );
     return decoded;
   } catch (error) {
-    console.error("Failed to decode JWT:", error);
+    logger.error("Failed to decode JWT", error);
     return null;
   }
 }
@@ -182,7 +184,7 @@ export const authService = {
     error?: string;
   }> {
     try {
-      console.log("[AUTH] Attempting login...");
+      logger.debug('Authentication attempt initiated');
 
       const response = await fetch(
         `${API_CONFIG.API_SERVICE.BASE_URL}${API_CONFIG.ENDPOINTS.AUTH_LOGIN}`,
@@ -209,10 +211,7 @@ export const authService = {
       }
 
       const data = await response.json();
-      console.log("[AUTH] Login response:", {
-        hasUser: !!data.user,
-        hasTokens: !!data.tokens,
-      });
+      logger.debug('Authentication response received');
 
       const accessToken = data.tokens?.access_token || data.access_token;
       const refreshToken = data.tokens?.refresh_token || data.refresh_token;
@@ -230,16 +229,11 @@ export const authService = {
           const tokenInfo = decodeJWTPayload(accessToken);
           if (tokenInfo) {
             localStorage.setItem("token_info", JSON.stringify(tokenInfo));
-            console.log("[AUTH] Token decoded, role_id:", tokenInfo.role_id);
+            logger.debug('Authentication successful', { userId: tokenInfo.user_id, role: tokenInfo.role_id });
           }
         }
 
-        console.log(
-          "[AUTH] Login successful:",
-          data.user.email,
-          "Role ID:",
-          data.user.role_id || data.user.role
-        );
+        logger.info('Login successful', { email: data.user.email, roleId: data.user.role_id || data.user.role });
         return {
           success: true,
           user: data.user,
@@ -252,7 +246,7 @@ export const authService = {
         throw new Error("No access token received");
       }
     } catch (error) {
-      console.error("[AUTH] Login error:", error);
+      logger.error("Login error", error);
       return {
         success: false,
         error: error instanceof Error ? error.message : "Login failed",
@@ -334,7 +328,7 @@ export const authService = {
 
       return { success: true, data };
     } catch (error) {
-      console.error("[AUTH] Signup error:", error);
+      logger.error("Signup error", error);
       return {
         success: false,
         error: error instanceof Error ? error.message : "Signup failed",
@@ -346,13 +340,13 @@ export const authService = {
   hasPermission(permission: string): boolean {
     // Prevent SSR issues by only running on client
     if (typeof window === "undefined") {
-      console.log("[AUTH] Server-side render, skipping permission check");
+      logger.debug('Server-side render, skipping permission check');
       return false;
     }
 
     const user = this.getCurrentUser();
     if (!user) {
-      console.log("[AUTH] No user found, permission denied");
+      logger.warn('Permission check failed - no user found');
       return false;
     }
 
@@ -361,17 +355,13 @@ export const authService = {
 
     // Check for wildcard permission (grants all access)
     if (userPermissions.includes('*')) {
-      console.log(
-        `[AUTH] Permission check: ${permission} for user ${user.email} = true (wildcard)`
-      );
+      logger.debug('Permission check passed (wildcard)', { permission, email: user.email });
       return true;
     }
 
     const hasPermission = userPermissions.includes(permission);
 
-    console.log(
-      `[AUTH] Permission check: ${permission} for user ${user.email} (role: ${user.role}) = ${hasPermission}`
-    );
+    logger.debug('Permission check', { permission, email: user.email, role: user.role, hasPermission });
 
     return hasPermission;
   },
@@ -384,9 +374,7 @@ export const authService = {
     const userPermissions = extractUserPermissions(user);
     const result = hasAnyPermission(userPermissions, permissions);
 
-    console.log(
-      `[AUTH] Any permission check: ${permissions.join(", ")} = ${result}`
-    );
+    logger.debug('Any permission check', { permissions, result });
     return result;
   },
 
@@ -398,9 +386,7 @@ export const authService = {
     const userPermissions = extractUserPermissions(user);
     const result = hasAllPermissions(userPermissions, permissions);
 
-    console.log(
-      `[AUTH] All permissions check: ${permissions.join(", ")} = ${result}`
-    );
+    logger.debug('All permissions check', { permissions, result });
     return result;
   },
 
@@ -474,7 +460,7 @@ async function apiRequest<T>(
 ): Promise<{ data: T; success: boolean; message?: string }> {
   try {
     const url = `${API_CONFIG.API_SERVICE.BASE_URL}${endpoint}`;
-    console.log(`[API] ${options.method || "GET"} ${url}`);
+    logger.debug('API request', { method: options.method || "GET", endpoint });
 
     const headers = {
       ...getApiHeaders(isFormData),
@@ -486,14 +472,9 @@ async function apiRequest<T>(
       delete (headers as any)['Content-Type'];
     }
 
-    console.log("[API] Request headers:", {
-      "x-api-key": (headers as Record<string, string>)["x-api-key"]
-        ? "present"
-        : "missing",
-      Authorization: (headers as Record<string, string>)["Authorization"]
-        ? "present"
-        : "missing",
-      "Content-Type": (headers as Record<string, string>)["Content-Type"],
+    logger.debug('API request headers', {
+      hasApiKey: !!(headers as Record<string, string>)["x-api-key"],
+      hasAuth: !!(headers as Record<string, string>)["Authorization"],
     });
 
     const response = await fetch(url, {
@@ -504,7 +485,7 @@ async function apiRequest<T>(
       signal: AbortSignal.timeout(isFormData ? 120000 : 30000), // Longer timeout for uploads
     });
 
-    console.log(`[API] Response status: ${response.status}`);
+    logger.debug('API response', { status: response.status });
 
     if (!response.ok) {
       let errorDetails;
@@ -519,12 +500,11 @@ async function apiRequest<T>(
         errorDetails = { message: "Failed to read error response" };
       }
 
-      console.error(`[API] Error response:`, {
+      logger.error('API error response', {
         status: response.status,
         statusText: response.statusText,
-        url: url,
+        endpoint,
         method: options.method || "GET",
-        errorDetails: errorDetails,
       });
 
       const errorMessage =
@@ -545,7 +525,7 @@ async function apiRequest<T>(
       message: result.message,
     };
   } catch (error) {
-    console.error(`[API] Error [${endpoint}]:`, error);
+    logger.error('API request failed', { endpoint, error });
     throw error;
   }
 }
@@ -1054,7 +1034,7 @@ export const biovisionApi = {
       formData.append("metadata", JSON.stringify(metadata));
     }
 
-    console.log('[API] Uploading media:', {
+    logger.debug('Uploading media', {
       filename: file.name,
       size: file.size,
       type: file.type,

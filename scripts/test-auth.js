@@ -3,8 +3,10 @@
 // Test the authentication API endpoint with real users
 async function testAuth() {
   const testUsers = [
-    { email: 'bekamdo@gmail.com', password: 'password' },
-    { email: 'rehemafunani@gmail.com', password: 'password' }
+    {
+      email: process.env.TEST_USER_EMAIL || 'test@example.com',
+      password: process.env.TEST_USER_PASSWORD || 'testpassword'
+    }
   ];
 
   for (const user of testUsers) {

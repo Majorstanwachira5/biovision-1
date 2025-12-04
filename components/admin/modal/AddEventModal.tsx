@@ -101,6 +101,7 @@ export default function AddEventModal ({
   };
 
   const handleAddEvent = async () => {
+    // Validation
     if (!titleModal.trim()) {
       alert('Please enter an event title');
       return;
@@ -118,55 +119,46 @@ export default function AddEventModal ({
 
     setIsCreating(true);
     try {
+      // Create ISO datetime strings
       const startDateTimeISO = new Date(`${startDate}T${startTime}`).toISOString();
+      const endDateTimeISO = endDate && endTime
+        ? new Date(`${endDate}T${endTime}`).toISOString()
+        : new Date(`${startDate}T${endTime || startTime}`).toISOString();
 
+      // Generate slug from title
       const slug = titleModal
         .trim()
         .toLowerCase()
         .replace(/[^a-z0-9\s-]/g, '')
         .replace(/\s+/g, '-')
+        .replace(/-+/g, '-')
         .trim();
 
-      // Build payload matching Swagger EXACTLY
+      // Build payload matching Swagger API spec EXACTLY
       const eventPayload: any = {
         title: titleModal.trim(),
         slug: slug,
-        category: eventCategory,
-        date: startDateTimeISO,
-        eventSummary: description.trim(),
-        location: {
-          type: locationType,
-          venue: location.trim() || "TBD",
-          address: location.trim() || "TBD"
-        },
-        time: {
-          start: startTime,
-          end: endTime || startTime,
-          timezone: "EAT"
-        },
-        registration: {
-          type: registrationUrl.trim() ? "external" : "internal",
-          ...(maxAttendees && {
-            maxParticipants: parseInt(maxAttendees),
-            isLimited: true
-          })
-        },
-        contact: {
-          email: contactEmail.trim() || "events@biovision.org"
-        },
-        status: status === "published" ? "upcoming" : "draft",
-        featured: "false"
+        description: description.trim(),
+        eventType: eventType,
+        startDatetime: startDateTimeISO,
+        endDatetime: endDateTimeISO,
+        locationType: locationType,
+        status: status
       };
 
-      // Add image if uploaded
-      if (mediaFiles.length > 0 && mediaFiles[0]?.data?.url) {
-        eventPayload.image = mediaFiles[0].data.url;
+      // Add address for physical/hybrid events
+      if (locationType === 'physical' || locationType === 'hybrid') {
+        eventPayload.address = location.trim() || 'TBD';
       }
 
-      // Add external registration URL if provided
-      if (registrationUrl.trim()) {
-        eventPayload.registration.externalUrl = registrationUrl.trim();
+      // Add virtual URL for virtual/hybrid events
+      if ((locationType === 'virtual' || locationType === 'hybrid') && virtualMeetingUrl.trim()) {
+        eventPayload.virtualUrl = virtualMeetingUrl.trim();
       }
+
+      // Add optional latitude/longitude if you have them (not in current UI but in Swagger)
+      // eventPayload.latitude = -1.2921;
+      // eventPayload.longitude = 36.8219;
 
       console.log('[EVENT] Creating with payload:', JSON.stringify(eventPayload, null, 2));
 
@@ -174,7 +166,7 @@ export default function AddEventModal ({
 
       const newEventId = response.data?.id || `event-${Date.now()}`;
       setEventId(newEventId);
-      console.log('[EVENT] ✅ Created successfully:', newEventId);
+      console.log('[EVENT] ✅ Created successfully:', response.data);
 
       if (onEventCreated) {
         onEventCreated(newEventId);
@@ -184,7 +176,7 @@ export default function AddEventModal ({
       onClose();
     } catch (error) {
       console.error('[EVENT] ❌ Error:', error);
-      alert('Error creating event. Please try again.');
+      alert(`Error creating event: ${error instanceof Error ? error.message : 'Please try again.'}`);
     } finally {
       setIsCreating(false);
     }

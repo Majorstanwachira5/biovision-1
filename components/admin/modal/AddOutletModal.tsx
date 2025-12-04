@@ -1,8 +1,8 @@
 "use client"
 
-import { useRef, useEffect, useState } from "react";
 import MediaUploader, { MediaItem } from '@/components/admin/shared/MediaUploader';
 import { biovisionApi } from '@/lib/api-config';
+import { useEffect, useRef, useState } from "react";
 
 interface ModalProps {
   isOpen: boolean;
@@ -17,7 +17,7 @@ interface ModalProps {
 }
 
 const tags = [
-  "Restaurant", "Cafe", "Fast Food", "Bakery", "Grocery Store", "Supermarket", 
+  "Restaurant", "Cafe", "Fast Food", "Bakery", "Grocery Store", "Supermarket",
   "Pharmacy", "Retail Shop", "Service Center", "Market", "Mall", "Plaza"
 ];
 
@@ -37,7 +37,7 @@ export default function AddOutletModal ({
   const [outletId, setOutletId] = useState<string | undefined>();
   const [isCreating, setIsCreating] = useState(false);
   const [showFileUpload, setShowFileUpload] = useState(false);
-  
+
   // Additional outlet-specific form fields
   const [address, setAddress] = useState('');
   const [phone, setPhone] = useState('');
@@ -171,70 +171,72 @@ export default function AddOutletModal ({
     }
   };
 
-interface OutletPayload {
-  name: string;
-  region: string;
-  contactPhone: string;
-  contactEmail: string;
-  address?: string;
-  description?: string;
-  latitude?: number;
-  longitude?: number;
-  type?: string;
-  status?: 'active' | 'archived';
-}
-
-// ... (rest of the component)
-
   const handleAddOutlet = async () => {
-    // ... (validation logic)
+    // Validation
+    if (!titleModal.trim()) {
+      alert('Please enter an outlet name');
+      return;
+    }
+
+    if (!address.trim()) {
+      alert('Please enter an address/location');
+      return;
+    }
+
+    if (phoneError || emailError) {
+      alert('Please fix validation errors before submitting');
+      return;
+    }
+
+    // Get current user ID from localStorage
+    const userInfo = localStorage.getItem('user_info');
+    let userId = '';
+
+    if (userInfo) {
+      try {
+        const user = JSON.parse(userInfo);
+        userId = user.id;
+      } catch (e) {
+        console.error('Failed to parse user info:', e);
+      }
+    }
+
+    if (!userId) {
+      alert('User not authenticated. Please log in again.');
+      return;
+    }
 
     setIsCreating(true);
     try {
-      // Map to BioVision API format - only send required and allowed fields
-      const outletPayload: OutletPayload = {
+      // Match Swagger API spec exactly
+      const outletPayload: any = {
         name: titleModal.trim(),
-        region: 'Kenya',
-        contactPhone: phone.trim(),
-        contactEmail: email.trim()
+        location: address.trim(), // Swagger uses "location" not "address"
+        userId: userId // Required by Swagger
       };
-      
+
       // Add optional fields only if they have values
-      if (address.trim()) {
-        outletPayload.address = address.trim();
-      }
-      if (description.trim()) {
-        outletPayload.description = description.trim();
-      }
-      if (latitude) {
+      if (latitude && longitude) {
         outletPayload.latitude = parseFloat(latitude);
-      }
-      if (longitude) {
         outletPayload.longitude = parseFloat(longitude);
       }
-      if (outletType) {
-        outletPayload.type = outletType;
-      }
-      if (status) {
-        outletPayload.status = status;
-      }
 
-      console.log('Creating outlet with BioVision API:', outletPayload);
+      console.log('Creating outlet with payload:', outletPayload);
       const response = await biovisionApi.createOutlet(outletPayload);
-      
+
       const newOutletId = response.data?.id || `outlet-${Date.now()}`;
       setOutletId(newOutletId);
       console.log('Outlet created successfully:', response);
-      
+
       if (onOutletCreated) {
         onOutletCreated(newOutletId);
       }
-      
+
       alert('Outlet created successfully!');
       onClose();
     } catch (error) {
       console.error('Error creating outlet:', error);
-      alert('Error creating outlet. Please try again.');
+      alert(`Error creating outlet: ${error instanceof Error ? error.message : 'Please try again.'}`);
     } finally {
       setIsCreating(false);
     }
@@ -276,16 +278,16 @@ interface OutletPayload {
   };
 
   return (
-    <div 
+    <div
       className="fixed inset-0 z-50 flex items-center justify-center p-4"
       onClick={handleBackgroundClick}
     >
-      
+
       {/* Background overlay */}
       <div className="fixed inset-0 bg-black/50 transition-opacity duration-300 ease-in-out"></div>
 
       {/* Modal container */}
-      <div 
+      <div
         className="relative z-10 w-full max-w-[1000px] max-h-[85vh]"
         onClick={handleModalContentClick}
       >
@@ -299,7 +301,7 @@ interface OutletPayload {
           }}
         >
           {/* Scrollable content area */}
-          <div 
+          <div
             className="max-h-[85vh] overflow-y-auto p-4 sm:p-6"
             style={{
               scrollbarWidth: 'thin',
@@ -308,7 +310,7 @@ interface OutletPayload {
           >
           {/* Back Button */}
           <div className="flex items-start gap-4 mb-3">
-            <button 
+            <button
               onClick={onClose}
               className="flex w-10 h-10 items-center justify-center rounded-full border border-[#2C2A29]/40 hover:bg-gray-50 transition-colors"
             >
@@ -452,13 +454,13 @@ interface OutletPayload {
                 )}
               </button>
             </div>
-            
+
             {locationError && (
               <div className="mb-2 p-2 bg-red-50 border border-red-200 rounded-lg">
                 <p className="text-red-600 text-sm">{locationError}</p>
               </div>
             )}
-            
+
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               <div>
                 <label className="block text-[#2C2A29]/70 text-sm mb-1">🌍 Latitude</label>
@@ -483,7 +485,7 @@ interface OutletPayload {
                 />
               </div>
             </div>
-            
+
             {latitude && longitude && (
               <div className="mt-2 p-2 bg-green-50 border border-green-200 rounded-lg">
                 <p className="text-green-700 text-sm">
@@ -657,7 +659,7 @@ interface OutletPayload {
                   </p>
                 </div>
               </div>
-              <button 
+              <button
                 onClick={() => setShowFileUpload(!showFileUpload)}
                 className="flex w-8 h-8 items-center justify-center rounded-full border border-[#2C2A29]/40 flex-shrink-0 hover:bg-gray-50 transition-colors"
               >
@@ -680,7 +682,7 @@ interface OutletPayload {
                 </svg>
               </button>
             </div>
-            
+
             {/* Media Upload Section */}
             {showFileUpload && (
               <div className="mt-4">
@@ -692,7 +694,7 @@ interface OutletPayload {
                   maxSize={10 * 1024 * 1024} // 10MB in bytes
                   className="border-2 border-dashed border-[#2E7D32]/30 rounded-[15px] p-4 bg-[#2E7D32]/5"
                 />
-                
+
                 {uploadedMediaIds.length > 0 && (
                   <div className="mt-3 p-3 bg-green-50 border border-green-200 rounded-[10px]">
                     <p className="text-sm text-green-800 font-medium">
@@ -706,7 +708,7 @@ interface OutletPayload {
 
           {/* Action Buttons */}
           <div className="flex justify-center pt-3 pb-2">
-            <button 
+            <button
               onClick={handleAddOutlet}
               disabled={isCreating}
               className="bg-[#2E7D32] text-[#FDFBF6] text-sm font-bold leading-normal px-8 py-3 rounded-full hover:bg-[#2E7D32]/90 transition-colors disabled:opacity-50"

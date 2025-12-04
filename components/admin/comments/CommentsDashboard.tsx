@@ -1,8 +1,8 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
-import { MessageCircle, TrendingUp, Clock, CheckCircle, XCircle, AlertTriangle } from 'lucide-react';
-import { commentsService, Comment } from '@/lib/api/commentsService';
+import { Comment } from '@/lib/api/commentsService';
+import { CheckCircle, Clock, MessageCircle, TrendingUp, XCircle } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
 
 interface CommentStats {
   total: number;
@@ -32,21 +32,51 @@ const CommentsDashboard: React.FC = () => {
   const loadCommentsData = async () => {
     setLoading(true);
     try {
-      // This would need to be implemented in the API
-      // For now, we'll simulate the data structure
-      const mockStats: CommentStats = {
+      // Fetch comments stats from backend
+      // Note: This endpoint may need to be created on backend if it doesn't exist
+      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://139.59.165.92:5000'}/comments/stats`, {
+        headers: {
+          'Authorization': `Bearer ${localStorage.getItem('token')}`,
+          'Content-Type': 'application/json',
+        },
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        const statsData = data.data || data;
+
+        setStats({
+          total: statsData.total || 0,
+          approved: statsData.approved || 0,
+          pending: statsData.pending || 0,
+          rejected: statsData.rejected || statsData.spam || 0,
+          todayCount: statsData.todayCount || 0,
+          growthRate: statsData.growthRate || 0
+        });
+      } else {
+        // If endpoint doesn't exist, set zeros
+        setStats({
+          total: 0,
+          approved: 0,
+          pending: 0,
+          rejected: 0,
+          todayCount: 0,
+          growthRate: 0
+        });
+      }
+
+      setRecentComments([]);
+    } catch (error) {
+      console.error('Error loading comments data:', error);
+      // Set zeros on error
+      setStats({
         total: 0,
         approved: 0,
         pending: 0,
         rejected: 0,
         todayCount: 0,
         growthRate: 0
-      };
-      
-      setStats(mockStats);
-      setRecentComments([]);
-    } catch (error) {
-      console.error('Error loading comments data:', error);
+      });
     } finally {
       setLoading(false);
     }

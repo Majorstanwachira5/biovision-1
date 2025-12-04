@@ -36,33 +36,40 @@ export default function ReviewsPage() {
 
   const loadReviews = async () => {
     try {
-      setLoading(false);
-      // Mock data for now - replace with actual API call
-      const mockReviews: Review[] = [
-        {
-          id: "1",
-          productName: "Organic Tomatoes",
-          userName: "John Doe",
-          rating: 5,
-          comment: "Excellent quality! Fresh and organic as promised.",
-          status: "approved",
-          date: "2024-12-01",
-          helpful: 12,
+      setLoading(true);
+
+      // Fetch reviews from backend API (GET /reviews - Admin endpoint)
+      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://139.59.165.92:5000'}/reviews`, {
+        headers: {
+          'Authorization': `Bearer ${localStorage.getItem('token')}`,
+          'Content-Type': 'application/json',
         },
-        {
-          id: "2",
-          productName: "Fresh Milk",
-          userName: "Jane Smith",
-          rating: 4,
-          comment: "Good product, but delivery was a bit slow.",
-          status: "pending",
-          date: "2024-12-02",
-          helpful: 5,
-        },
-      ];
-      setReviews(mockReviews);
+      });
+
+      if (!response.ok) {
+        throw new Error(`Failed to fetch reviews: ${response.status}`);
+      }
+
+      const data = await response.json();
+      const reviewsData = data.data || data;
+
+      // Transform backend data to match our Review interface
+      const transformedReviews: Review[] = reviewsData.map((review: any) => ({
+        id: review.id,
+        productName: review.product?.name || review.productName || 'Unknown Product',
+        userName: review.user?.name || review.userName || 'Anonymous',
+        rating: review.rating,
+        comment: review.comment,
+        status: review.status || 'pending',
+        date: new Date(review.createdAt || review.date).toISOString().split('T')[0],
+        helpful: review.helpful || 0,
+      }));
+
+      setReviews(transformedReviews);
     } catch (error) {
       console.error("[REVIEWS] Error loading:", error);
+      // Set empty array on error instead of mock data
+      setReviews([]);
     } finally {
       setLoading(false);
     }
