@@ -41,6 +41,7 @@ jobs:
       - name: Upload Trivy FS results
         uses: github/codeql-action/upload-sarif@v3
         if: always()
+        continue-on-error: true
         with:
           sarif_file: 'trivy-fs-results.sarif'
 
@@ -77,6 +78,7 @@ jobs:
       - name: Upload Trivy Image results
         uses: github/codeql-action/upload-sarif@v3
         if: always()
+        continue-on-error: true
         with:
           sarif_file: 'trivy-image-results.sarif'
 
