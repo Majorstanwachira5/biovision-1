@@ -1,9 +1,9 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
-import { MapPin, Calendar, ShoppingCart, FileText, Loader2, AlertCircle, ExternalLink } from 'lucide-react';
 import { biovisionApi } from '@/lib/api-config';
-import type { Product, ProductCategory, Outlet, Event, Content } from '@/types/biovisionApi';
+import type { Event, Outlet, Product, ProductCategory } from '@/types/biovisionApi';
+import { AlertCircle, Calendar, ExternalLink, Loader2, MapPin, ShoppingCart } from 'lucide-react';
+import { useEffect, useState } from 'react';
 
 interface ApiState<T> {
   data: T | null;
@@ -136,7 +136,7 @@ export default function LiveBioVisionPage() {
                 </div>
               </div>
             </div>
-            
+
             {/* API Status Indicator */}
             <div className="flex items-center space-x-2">
               {healthStatus.loading ? (
@@ -162,7 +162,7 @@ export default function LiveBioVisionPage() {
 
       {/* Main Content */}
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        
+
         {/* Welcome Section */}
         <div className="mb-8">
           <h2 className="text-3xl font-bold text-gray-900 mb-2">
@@ -256,7 +256,7 @@ export default function LiveBioVisionPage() {
             <h3 className="text-xl font-semibold text-gray-900">Product Categories</h3>
             <span className="text-sm text-gray-500">Real-time data from API</span>
           </div>
-          
+
           <div className="bg-white rounded-lg shadow-sm border p-6">
             {categories.loading && <LoadingSpinner />}
             {categories.error && <ErrorMessage message={categories.error} />}
@@ -287,7 +287,7 @@ export default function LiveBioVisionPage() {
             <h3 className="text-xl font-semibold text-gray-900">Products</h3>
             <span className="text-sm text-gray-500">Showing latest products</span>
           </div>
-          
+
           <div className="bg-white rounded-lg shadow-sm border p-6">
             {products.loading && <LoadingSpinner />}
             {products.error && <ErrorMessage message={products.error} />}
@@ -324,7 +324,7 @@ export default function LiveBioVisionPage() {
             <h3 className="text-xl font-semibold text-gray-900">Store Outlets</h3>
             <span className="text-sm text-gray-500">Live outlet locations</span>
           </div>
-          
+
           <div className="bg-white rounded-lg shadow-sm border p-6">
             {outlets.loading && <LoadingSpinner />}
             {outlets.error && <ErrorMessage message={outlets.error} />}
@@ -341,15 +341,15 @@ export default function LiveBioVisionPage() {
                       </div>
                       <MapPin className="h-5 w-5 text-gray-400" />
                     </div>
-                    
+
                     {outlet.address && (
                       <p className="text-sm text-gray-600 mb-2">📍 {outlet.address}</p>
                     )}
-                    
+
                     {outlet.region && (
                       <p className="text-sm text-gray-600 mb-2">🌍 {outlet.region}</p>
                     )}
-                    
+
                     <div className="mt-3 pt-3 border-t border-gray-100">
                       <div className="flex items-center justify-between text-xs text-gray-500">
                         <span>Lat: {outlet.latitude}, Lng: {outlet.longitude}</span>
@@ -372,7 +372,7 @@ export default function LiveBioVisionPage() {
             <h3 className="text-xl font-semibold text-gray-900">Events</h3>
             <span className="text-sm text-gray-500">Upcoming events</span>
           </div>
-          
+
           <div className="bg-white rounded-lg shadow-sm border p-6">
             {events.loading && <LoadingSpinner />}
             {events.error && <ErrorMessage message={events.error} />}
@@ -384,21 +384,21 @@ export default function LiveBioVisionPage() {
                       <h4 className="font-semibold text-gray-900">{event.title}</h4>
                       <Calendar className="h-5 w-5 text-gray-400" />
                     </div>
-                    
+
                     {event.description && (
                       <p className="text-sm text-gray-600 mb-3 line-clamp-2">{event.description}</p>
                     )}
-                    
+
                     {event.location && (
                       <p className="text-sm text-gray-600 mb-2">📍 {event.location}</p>
                     )}
-                    
+
                     {event.startDate && (
                       <p className="text-sm text-gray-600 mb-2">
                         📅 {new Date(event.startDate).toLocaleDateString()}
                       </p>
                     )}
-                    
+
                     <div className="mt-3 pt-3 border-t border-gray-100">
                       <div className="flex items-center justify-between text-xs text-gray-500">
                         <span>Category: {event.categoryId}</span>
@@ -424,7 +424,7 @@ export default function LiveBioVisionPage() {
           <h3 className="text-lg font-semibold text-gray-900 mb-4">API Information</h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
             <div>
-              <p className="text-gray-600"><strong>Base URL:</strong> {typeof window !== 'undefined' ? (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000') : 'Server-side'}</p>
+              <p className="text-gray-600"><strong>Base URL:</strong> {typeof window !== 'undefined' ? (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001') : 'Server-side'}</p>
               <p className="text-gray-600"><strong>API Type:</strong> Unified Backend API</p>
             </div>
             <div>
@@ -432,16 +432,16 @@ export default function LiveBioVisionPage() {
               <p className="text-gray-600"><strong>Last Updated:</strong> {new Date().toLocaleTimeString()}</p>
             </div>
           </div>
-          
+
           <div className="mt-4 flex items-center space-x-4">
-            <button 
+            <button
               onClick={loadAllData}
               className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors text-sm"
             >
               Refresh Data
             </button>
-            <a 
-              href="/api/biovision/health" 
+            <a
+              href="/api/biovision/health"
               target="_blank"
               className="px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition-colors text-sm inline-flex items-center"
             >

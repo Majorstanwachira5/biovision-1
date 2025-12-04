@@ -1,8 +1,8 @@
 "use client"
 
-import { useRef, useEffect, useState } from "react";
-import { FileUpload } from '../contentModalComp/FileUpload';
 import { biovisionApi } from '@/lib/api-config';
+import { useEffect, useRef, useState } from "react";
+import { FileUpload } from '../contentModalComp/FileUpload';
 
 interface ModalProps {
   isOpen: boolean;
@@ -17,8 +17,8 @@ interface ModalProps {
 }
 
 const eventTags = [
-  "Workshop", "Webinar", "Conference", "Training", "Seminar", 
-  "Agricultural Fair", "Product Launch", "Site Visit", "Community Event", 
+  "Workshop", "Webinar", "Conference", "Training", "Seminar",
+  "Agricultural Fair", "Product Launch", "Site Visit", "Community Event",
   "Research Presentation", "Networking", "Educational"
 ];
 
@@ -44,7 +44,7 @@ export default function AddEventModal ({
   const [eventId, setEventId] = useState<string | undefined>();
   const [isCreating, setIsCreating] = useState(false);
   const [showFileUpload, setShowFileUpload] = useState(false);
-  
+
   // Event-specific form fields
   const [startDate, setStartDate] = useState('');
   const [startTime, setStartTime] = useState('');
@@ -116,39 +116,24 @@ export default function AddEventModal ({
       return;
     }
 
-    // Validate that start date is not in the past
-    const startDateTime = new Date(`${startDate}T${startTime}`);
-    const now = new Date();
-    if (startDateTime < now) {
-      alert('Event start date and time cannot be in the past');
-      return;
-    }
-
     setIsCreating(true);
     try {
-      // Calculate datetime strings
       const startDateTimeISO = new Date(`${startDate}T${startTime}`).toISOString();
-      const endDateTimeISO = endDate && endTime ? new Date(`${endDate}T${endTime}`).toISOString() : null;
 
-      // Generate slug from title
-      const generateSlug = (title: string) => {
-        return title.toLowerCase()
-          .replace(/[^a-z0-9\s-]/g, '')
-          .replace(/\s+/g, '-')
-          .replace(/-+/g, '-')
-          .replace(/-\s*$/, '');
-      };
+      const slug = titleModal
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9\s-]/g, '')
+        .replace(/\s+/g, '-')
+        .trim();
 
-      // Map to BioVision API format matching existing structure
-      const eventPayload = {
+      // Build payload matching Swagger EXACTLY
+      const eventPayload: any = {
         title: titleModal.trim(),
-        slug: generateSlug(titleModal.trim()),
+        slug: slug,
         category: eventCategory,
         date: startDateTimeISO,
         eventSummary: description.trim(),
-        whatYouWillLearn: selectedTags.slice(0, 3),
-        whoShouldAttend: ["General audience"],
-        whyItMatters: "Important community event",
         location: {
           type: locationType,
           venue: location.trim() || "TBD",
@@ -161,33 +146,44 @@ export default function AddEventModal ({
         },
         registration: {
           type: registrationUrl.trim() ? "external" : "internal",
-          ...(registrationUrl.trim() && { externalUrl: registrationUrl.trim() }),
-          ...(maxAttendees && { maxParticipants: parseInt(maxAttendees) }),
-          isLimited: !!maxAttendees
+          ...(maxAttendees && {
+            maxParticipants: parseInt(maxAttendees),
+            isLimited: true
+          })
         },
         contact: {
           email: contactEmail.trim() || "events@biovision.org"
         },
         status: status === "published" ? "upcoming" : "draft",
-        featured: "false",
-        ...(mediaFiles.length > 0 && { image: mediaFiles[0]?.data?.path || mediaFiles[0]?.data?.url })
+        featured: "false"
       };
 
-      console.log('Creating event with BioVision API:', eventPayload);
+      // Add image if uploaded
+      if (mediaFiles.length > 0 && mediaFiles[0]?.data?.url) {
+        eventPayload.image = mediaFiles[0].data.url;
+      }
+
+      // Add external registration URL if provided
+      if (registrationUrl.trim()) {
+        eventPayload.registration.externalUrl = registrationUrl.trim();
+      }
+
+      console.log('[EVENT] Creating with payload:', JSON.stringify(eventPayload, null, 2));
+
       const response = await biovisionApi.createEvent(eventPayload);
-      
+
       const newEventId = response.data?.id || `event-${Date.now()}`;
       setEventId(newEventId);
-      console.log('Event created successfully:', response);
-      
+      console.log('[EVENT] ✅ Created successfully:', newEventId);
+
       if (onEventCreated) {
         onEventCreated(newEventId);
       }
-      
+
       alert('Event created successfully!');
       onClose();
     } catch (error) {
-      console.error('Error creating event:', error);
+      console.error('[EVENT] ❌ Error:', error);
       alert('Error creating event. Please try again.');
     } finally {
       setIsCreating(false);
@@ -227,7 +223,7 @@ export default function AddEventModal ({
 
   return (
     <div className="fixed inset-0 z-50 overflow-y-hidden">
-      
+
       {/* Background overlay */}
       <div className="fixed inset-0 bg-black/50 transition-opacity duration-300 ease-in-out"></div>
 
@@ -244,7 +240,7 @@ export default function AddEventModal ({
         >
           {/* Back Button */}
           <div className="flex items-start gap-12 mb-5">
-            <button 
+            <button
               onClick={onClose}
               className="flex w-12 h-12 items-center justify-center rounded-full border border-[#2C2A29]/40 hover:bg-gray-50 transition-colors"
             >
@@ -543,7 +539,7 @@ export default function AddEventModal ({
                   </p>
                 </div>
               </div>
-              <button 
+              <button
                 type="button"
                 onClick={() => setShowFileUpload(!showFileUpload)}
                 className="flex w-12 h-12 items-center justify-center rounded-full border border-[#2C2A29]/40 flex-shrink-0 hover:bg-gray-50 transition-colors"
@@ -567,7 +563,7 @@ export default function AddEventModal ({
                 </svg>
               </button>
             </div>
-            
+
             {/* File Upload Section */}
             {showFileUpload && (
               <div className="mt-8">
@@ -583,13 +579,13 @@ export default function AddEventModal ({
 
           {/* Action Buttons */}
           <div className="flex justify-center">
-            <button 
+            <button
               type="button"
               onClick={handleAddEvent}
               disabled={isCreating}
               className="bg-[#2E7D32] text-[#FDFBF6] text-sm font-bold leading-normal px-[60px] py-5 rounded-full hover:bg-[#2E7D32]/90 transition-colors disabled:opacity-50"
             >
-              {isCreating ? 'Creating Event...' : 
+              {isCreating ? 'Creating Event...' :
                 status === 'published' ? 'Publish Event' : 'Save Event'}
             </button>
           </div>

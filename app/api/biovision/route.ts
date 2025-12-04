@@ -5,7 +5,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 
 const UNIFIED_API_CONFIG = {
-  baseUrl: process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000',
+  baseUrl: process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001',
   apiKey: process.env.NEXT_PUBLIC_API_KEY || 'your_api_key_here',
   timeout: 30000,
 };
@@ -54,7 +54,7 @@ function getForwardedHeaders(request: NextRequest): Record<string, string> {
 // Helper function to build target URL
 function buildTargetUrl(request: NextRequest): string {
   const url = new URL(request.url);
-  
+
   // The path after /api/biovision should directly map to the unified API endpoint
   let apiPath = url.pathname.replace('/api/biovision', '');
 
@@ -62,14 +62,14 @@ function buildTargetUrl(request: NextRequest): string {
   if (!apiPath.startsWith('/')) {
     apiPath = '/' + apiPath;
   }
-  
+
   const targetUrl = `${UNIFIED_API_CONFIG.baseUrl}${apiPath}`;
-  
+
   // Add query parameters back
   if (url.searchParams.toString()) {
     return `${targetUrl}?${url.searchParams.toString()}`;
   }
-  
+
   return targetUrl;
 }
 
@@ -85,7 +85,7 @@ async function makeProxyRequest(
 
   try {
     console.log(`[Unified API Proxy] ${method} ${targetUrl}`);
-    
+
     const fetchOptions: RequestInit = {
       method,
       headers,
@@ -99,14 +99,14 @@ async function makeProxyRequest(
     const response = await fetch(targetUrl, fetchOptions);
 
     clearTimeout(timeoutId);
-    
+
     console.log(`[Unified API Proxy] Response: ${response.status} ${response.statusText}`);
-    
+
     return response;
   } catch (error) {
     clearTimeout(timeoutId);
     console.error(`[Unified API Proxy] Error:`, error);
-    
+
     if (error instanceof Error) {
       if (error.name === 'AbortError') {
         return new Response(
@@ -115,13 +115,13 @@ async function makeProxyRequest(
             error: 'Request timeout',
             timestamp: new Date().toISOString(),
           }),
-          { 
+          {
             status: 408,
             headers: { 'Content-Type': 'application/json' }
           }
         );
       }
-      
+
       if (error.message.includes('Failed to fetch')) {
         return new Response(
           JSON.stringify({
@@ -129,21 +129,21 @@ async function makeProxyRequest(
             error: `Network error: Unable to connect to Unified API at ${targetUrl}`,
             timestamp: new Date().toISOString(),
           }),
-          { 
+          {
             status: 503,
             headers: { 'Content-Type': 'application/json' }
           }
         );
       }
     }
-    
+
     return new Response(
       JSON.stringify({
         success: false,
         error: 'Internal server error',
         timestamp: new Date().toISOString(),
       }),
-      { 
+      {
         status: 500,
         headers: { 'Content-Type': 'application/json' }
       }
@@ -174,12 +174,12 @@ export async function GET(request: NextRequest) {
   try {
     const targetUrl = buildTargetUrl(request);
     const headers = getForwardedHeaders(request);
-    
+
     const response = await makeProxyRequest(targetUrl, 'GET', headers);
-    
+
     // Get response body
     const responseBody = await response.text();
-    
+
     // Create response with CORS headers
     return new NextResponse(responseBody, {
       status: response.status,
@@ -191,14 +191,14 @@ export async function GET(request: NextRequest) {
     });
   } catch (error) {
     console.error('[Unified API Proxy] GET error:', error);
-    
+
     return NextResponse.json(
       {
         success: false,
         error: 'Internal server error',
         timestamp: new Date().toISOString(),
       },
-      { 
+      {
         status: 500,
         headers: getCorsHeaders(),
       }
@@ -211,15 +211,15 @@ export async function POST(request: NextRequest) {
   try {
     const targetUrl = buildTargetUrl(request);
     const headers = getForwardedHeaders(request);
-    
+
     // Get request body
     const body = await request.text();
-    
+
     const response = await makeProxyRequest(targetUrl, 'POST', headers, body);
-    
+
     // Get response body
     const responseBody = await response.text();
-    
+
     // Create response with CORS headers
     return new NextResponse(responseBody, {
       status: response.status,
@@ -231,14 +231,14 @@ export async function POST(request: NextRequest) {
     });
   } catch (error) {
     console.error('[Unified API Proxy] POST error:', error);
-    
+
     return NextResponse.json(
       {
         success: false,
         error: 'Internal server error',
         timestamp: new Date().toISOString(),
       },
-      { 
+      {
         status: 500,
         headers: getCorsHeaders(),
       }
@@ -251,15 +251,15 @@ export async function PUT(request: NextRequest) {
   try {
     const targetUrl = buildTargetUrl(request);
     const headers = getForwardedHeaders(request);
-    
+
     // Get request body
     const body = await request.text();
-    
+
     const response = await makeProxyRequest(targetUrl, 'PUT', headers, body);
-    
+
     // Get response body
     const responseBody = await response.text();
-    
+
     // Create response with CORS headers
     return new NextResponse(responseBody, {
       status: response.status,
@@ -271,14 +271,14 @@ export async function PUT(request: NextRequest) {
     });
   } catch (error) {
     console.error('[Unified API Proxy] PUT error:', error);
-    
+
     return NextResponse.json(
       {
         success: false,
         error: 'Internal server error',
         timestamp: new Date().toISOString(),
       },
-      { 
+      {
         status: 500,
         headers: getCorsHeaders(),
       }
@@ -291,12 +291,12 @@ export async function DELETE(request: NextRequest) {
   try {
     const targetUrl = buildTargetUrl(request);
     const headers = getForwardedHeaders(request);
-    
+
     const response = await makeProxyRequest(targetUrl, 'DELETE', headers);
-    
+
     // Get response body
     const responseBody = await response.text();
-    
+
     // Create response with CORS headers
     return new NextResponse(responseBody, {
       status: response.status,
@@ -308,14 +308,14 @@ export async function DELETE(request: NextRequest) {
     });
   } catch (error) {
     console.error('[Unified API Proxy] DELETE error:', error);
-    
+
     return NextResponse.json(
       {
         success: false,
         error: 'Internal server error',
         timestamp: new Date().toISOString(),
       },
-      { 
+      {
         status: 500,
         headers: getCorsHeaders(),
       }
@@ -328,15 +328,15 @@ export async function PATCH(request: NextRequest) {
   try {
     const targetUrl = buildTargetUrl(request);
     const headers = getForwardedHeaders(request);
-    
+
     // Get request body
     const body = await request.text();
-    
+
     const response = await makeProxyRequest(targetUrl, 'PATCH', headers, body);
-    
+
     // Get response body
     const responseBody = await response.text();
-    
+
     // Create response with CORS headers
     return new NextResponse(responseBody, {
       status: response.status,
@@ -348,14 +348,14 @@ export async function PATCH(request: NextRequest) {
     });
   } catch (error) {
     console.error('[Unified API Proxy] PATCH error:', error);
-    
+
     return NextResponse.json(
       {
         success: false,
         error: 'Internal server error',
         timestamp: new Date().toISOString(),
       },
-      { 
+      {
         status: 500,
         headers: getCorsHeaders(),
       }

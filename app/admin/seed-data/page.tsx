@@ -1,25 +1,25 @@
 'use client';
 
-import { useState } from 'react';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { 
-  Database, 
-  Upload, 
-  CheckCircle, 
-  XCircle, 
-  Loader2,
-  Users,
-  Building2,
-  FileText,
-  Calendar,
-  Mail,
-  Package,
-  BarChart3
-} from 'lucide-react';
-import { seedDataService } from '@/lib/services/seedDataService';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { seedData } from '@/lib/data/seedData';
+import { seedDataService } from '@/lib/services/seedDataService';
+import {
+    BarChart3,
+    Building2,
+    Calendar,
+    CheckCircle,
+    Database,
+    FileText,
+    Loader2,
+    Mail,
+    Package,
+    Upload,
+    Users,
+    XCircle
+} from 'lucide-react';
+import { useState } from 'react';
 
 export default function SeedDataPage() {
   const [loading, setLoading] = useState(false);
@@ -44,7 +44,7 @@ export default function SeedDataPage() {
   const pushSpecificData = async (type: string) => {
     setLoading(true);
     let result;
-    
+
     switch (type) {
       case 'users':
         result = await seedDataService.pushUsers();
@@ -68,7 +68,7 @@ export default function SeedDataPage() {
         result = await seedDataService.pushProducts();
         break;
     }
-    
+
     setResults({ [type]: result });
     setLoading(false);
   };
@@ -88,18 +88,18 @@ export default function SeedDataPage() {
       <div className="flex justify-between items-center">
         <div>
           <h1 className="text-3xl font-bold text-gray-900">Seed Data Management</h1>
-          <p className="text-gray-600 mt-1">Push seed data to backend ({process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000'})</p>
+          <p className="text-gray-600 mt-1">Push seed data to backend ({process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001'})</p>
         </div>
         <div className="flex gap-3">
-          <Button 
-            variant="outline" 
+          <Button
+            variant="outline"
             onClick={checkHealth}
             disabled={loading}
           >
             {loading ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Database className="w-4 h-4 mr-2" />}
             Check Backend
           </Button>
-          <Button 
+          <Button
             onClick={pushAllData}
             disabled={loading}
             className="bg-green-600 hover:bg-green-700"
@@ -134,7 +134,7 @@ export default function SeedDataPage() {
         {dataTypes.map((dataType) => {
           const Icon = dataType.icon;
           const result = results?.[dataType.key];
-          
+
           return (
             <Card key={dataType.key} className="hover:shadow-lg transition-shadow">
               <CardHeader className="pb-3">
@@ -155,11 +155,11 @@ export default function SeedDataPage() {
                   )}
                 </div>
               </CardHeader>
-              
+
               <CardContent className="pt-0">
-                <Button 
-                  size="sm" 
-                  variant="outline" 
+                <Button
+                  size="sm"
+                  variant="outline"
                   className="w-full"
                   onClick={() => pushSpecificData(dataType.key)}
                   disabled={loading}
@@ -171,7 +171,7 @@ export default function SeedDataPage() {
                   )}
                   Push {dataType.label}
                 </Button>
-                
+
                 {result && (
                   <div className="mt-2 text-xs">
                     {result.success ? (

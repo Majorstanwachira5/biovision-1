@@ -9,10 +9,10 @@ async function testAuth() {
 
   for (const user of testUsers) {
     console.log(`\n🔐 Testing authentication for: ${user.email}`);
-    
+
     try {
       // Test your local auth API
-      const response = await fetch('http://localhost:3000/api/auth?operation=signin', {
+      const response = await fetch('http://localhost:3001/api/auth?operation=signin', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -24,7 +24,7 @@ async function testAuth() {
       });
 
       const result = await response.json();
-      
+
       if (response.ok && result.success) {
         console.log('✅ Authentication successful!');
         console.log(`   User: ${result.user.firstName} ${result.user.lastName}`);
@@ -43,6 +43,6 @@ async function testAuth() {
 }
 
 console.log('🚀 Testing BioVision Authentication API\n');
-console.log('Make sure your Next.js dev server is running on http://localhost:3000\n');
+console.log('Make sure your Next.js dev server is running on http://localhost:3001\n');
 
 testAuth().catch(console.error);

@@ -10,7 +10,7 @@ import { authService } from '../api-config';
 // CONFIGURATION
 // ============================================================================
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000';
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001';
 
 // ============================================================================
 // TYPES & INTERFACES
@@ -240,7 +240,7 @@ async function request<T>(
   isFormData: boolean = false
 ): Promise<ApiResponse<T>> {
   const url = `${API_BASE_URL}${endpoint}`;
-  
+
   const config: RequestInit = {
     ...options,
     headers: {
@@ -265,7 +265,7 @@ async function request<T>(
     }
 
     const data = await response.json();
-    
+
     return {
       data: data.data || data,
       success: true,
@@ -323,7 +323,7 @@ export const userApi = {
     if (params?.page) query.append('page', params.page.toString());
     if (params?.limit) query.append('limit', params.limit.toString());
     if (params?.role) query.append('role', params.role);
-    
+
     return request<User[]>(`/users?${query.toString()}`);
   },
 
@@ -407,7 +407,7 @@ export const productApi = {
     if (params?.page) query.append('page', params.page.toString());
     if (params?.limit) query.append('limit', params.limit.toString());
     if (params?.status) query.append('status', params.status);
-    
+
     return request<Product[]>(`/products?${query.toString()}`);
   },
 
@@ -463,7 +463,7 @@ export const outletApi = {
       longitude: longitude.toString(),
     });
     if (radius) query.append('radius', radius.toString());
-    
+
     return request<Outlet[]>(`/outlets/nearby?${query.toString()}`);
   },
 
@@ -502,7 +502,7 @@ export const availabilityApi = {
     const query = new URLSearchParams();
     if (params?.outletId) query.append('outletId', params.outletId);
     if (params?.productId) query.append('productId', params.productId);
-    
+
     return request<OutletProductAvailability[]>(`/outlet-product-availability?${query.toString()}`);
   },
 
@@ -547,7 +547,7 @@ export const contentApi = {
     if (params?.limit) query.append('limit', params.limit.toString());
     if (params?.status) query.append('status', params.status);
     if (params?.type) query.append('type', params.type);
-    
+
     return request<Content[]>(`/content?${query.toString()}`);
   },
 
@@ -623,7 +623,7 @@ export const eventApi = {
     const query = new URLSearchParams();
     if (params?.page) query.append('page', params.page.toString());
     if (params?.limit) query.append('limit', params.limit.toString());
-    
+
     return request<Event[]>(`/events?${query.toString()}`);
   },
 
@@ -669,7 +669,7 @@ export const surveyApi = {
     if (params?.page) query.append('page', params.page.toString());
     if (params?.limit) query.append('limit', params.limit.toString());
     if (params?.status) query.append('status', params.status);
-    
+
     return request<Survey[]>(`/surveys?${query.toString()}`);
   },
 
@@ -749,7 +749,7 @@ export const newsletterApi = {
     const query = new URLSearchParams();
     if (params?.page) query.append('page', params.page.toString());
     if (params?.limit) query.append('limit', params.limit.toString());
-    
+
     return request<Newsletter[]>(`/newsletters?${query.toString()}`);
   },
 
@@ -804,7 +804,7 @@ export const mediaApi = {
     if (params?.limit) query.append('limit', params.limit.toString());
     if (params?.userId) query.append('userId', params.userId);
     if (params?.type) query.append('type', params.type);
-    
+
     return request<Media[]>(`/media?${query.toString()}`);
   },
 
@@ -839,7 +839,7 @@ export const auditApi = {
     if (params?.resource) query.append('resource', params.resource);
     if (params?.dateFrom) query.append('dateFrom', params.dateFrom);
     if (params?.dateTo) query.append('dateTo', params.dateTo);
-    
+
     return request<AuditLog[]>(`/admin/audit-logs?${query.toString()}`);
   },
 };

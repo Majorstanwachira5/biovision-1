@@ -36,11 +36,11 @@ test:
     - docker:dind
   script:
     - echo "Testing Docker image..."
-    - docker run --rm -d --name test-crm-container -p 3000:3000 $DOCKER_IMAGE_NAME:$DOCKER_TAG
+    - docker run --rm -d --name test-crm-container -p 3001:3001 $DOCKER_IMAGE_NAME:$DOCKER_TAG
     - sleep 45
     - docker ps
     - echo "Testing container health..."
-    - docker exec test-crm-container wget --no-verbose --tries=1 --spider http://localhost:3000 || exit 1
+    - docker exec test-crm-container wget --no-verbose --tries=1 --spider http://localhost:3001 || exit 1
     - docker stop test-crm-container
     - echo "Docker image test completed successfully"
   dependencies:
