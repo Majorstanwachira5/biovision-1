@@ -5,6 +5,12 @@ on:
     branches: [main, staging]
   workflow_dispatch:
 
+permissions:
+  contents: read
+  security-events: write
+  actions: read
+  packages: write
+
 env:
   IMAGE_NAME: biovision-crm
   CONTAINER_NAME: biovision-crm
