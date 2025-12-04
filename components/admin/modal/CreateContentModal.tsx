@@ -2,6 +2,7 @@
 
 import MediaUploader, { MediaItem } from '@/components/admin/shared/MediaUploader';
 import { biovisionApi } from '@/lib/api-config';
+import { AlertTriangle, CheckCircle, XCircle } from 'lucide-react';
 import { useEffect, useRef, useState } from "react";
 
 interface ModalProps {
@@ -35,6 +36,8 @@ function CreateContentModal ({
   const [contentId, setContentId] = useState<string | undefined>();
   const [isCreating, setIsCreating] = useState(false);
   const [showFileUpload, setShowFileUpload] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [successMessage, setSuccessMessage] = useState<string | null>(null);
 
   // Content-specific form fields
   const [titleModal, setTitleModal] = useState('');
@@ -103,62 +106,131 @@ function CreateContentModal ({
   };
 
   const handleAddContent = async () => {
+    // Validation
     if (!titleModal.trim()) {
       alert('Please enter a content title');
       return;
     }
 
     if (!description.trim()) {
-      alert('Please enter content description');
+      alert('Please enter content description (body)');
       return;
     }
 
     setIsCreating(true);
-    try {
-      // Calculate publish datetime if scheduled
-      let publishedAt = null;
-      if (publishDate && publishTime && status === 'scheduled') {
-        publishedAt = new Date(`${publishDate}T${publishTime}`).toISOString();
-      } else if (status === 'published') {
-        publishedAt = new Date().toISOString();
-      }
+    setError(null);
 
-      // Find the selected category ID
-      const selectedCategoryObj = availableCategories.find(cat => cat.name === contentCategory);
-      const selectedCategoryId = selectedCategoryObj ? selectedCategoryObj.id : availableCategories[0]?.id;
+    try {
+      console.log('[CREATE-CONTENT] Starting content creation...');
+
+      // Generate slug from title
+      const slug = titleModal
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9\s-]/g, '')
+        .replace(/\s+/g, '-')
+        .replace(/-+/g, '-')
+        .trim();
 
       // Extract image URLs from uploaded media
-      const imageUrls = uploadedMedia.map(media => media.path).filter(Boolean);
+      const imageUrls = uploadedMedia
+        .filter(media => media.type === 'image' && media.path)
+        .map(media => media.path);
 
-      // Map to BioVision API format for content (matching your JSON structure)
-      const contentPayload = {
+      // Determine featured image
+      const finalFeaturedImage = featuredImageUrl || (imageUrls.length > 0 ? imageUrls[0] : null);
+
+      // Generate excerpt if not provided (make it optional like in Swagger)
+      const finalExcerpt = excerpt.trim() || (description.length > 200 ? description.substring(0, 200).trim() + '...' : description.trim());
+
+      // Map content type to API format (lowercase, no spaces)
+      const apiType = contentType.toLowerCase().replace(/\s+/g, '');
+
+      // Prepare payload matching your API structure exactly (like Swagger)
+      const contentPayload: any = {
         title: titleModal.trim(),
-        slug: titleModal.trim().toLowerCase().replace(/[^a-z0-9\s-]/g, '').replace(/\s+/g, '-').trim(),
-        type: contentType.toLowerCase().replace(/\s+/g, ''),
+        slug: slug,
+        type: apiType,
         body: description.trim(),
-        featuredImage: featuredImageUrl || (imageUrls.length > 0 ? imageUrls[0] : undefined),
-        images: imageUrls,
-        excerpt: excerpt.trim() || description.substring(0, 200) + '...',
-        status: status === 'published' ? 'published' : 'draft',
-        categoryIds: selectedCategoryId ? [selectedCategoryId] : undefined
+        status: status === 'published' ? 'published' : 'draft'
       };
 
-      console.log('Creating content with BioVision API:', contentPayload);
-      const response = await biovisionApi.createContent(contentPayload);
-
-      const newContentId = response.data?.id || `content-${Date.now()}`;
-      setContentId(newContentId);
-      console.log('Content created successfully:', response);
-
-      if (onSuccess) {
-        onSuccess();
+      // Add excerpt only if provided (Swagger shows it as optional/null)
+      if (excerpt.trim()) {
+        contentPayload.excerpt = excerpt.trim();
       }
 
-      alert('Content created successfully!');
-      onClose();
-    } catch (error) {
-      console.error('Error creating content:', error);
-      alert('Error creating content. Please try again.');
+      // Add featured image if available (exactly like Swagger)
+      if (finalFeaturedImage) {
+        contentPayload.featuredImage = finalFeaturedImage;
+        console.log('[CREATE-CONTENT] Featured image:', finalFeaturedImage);
+      }
+
+      // Add images array if available (exactly like Swagger)
+      if (imageUrls.length > 0) {
+        contentPayload.images = imageUrls;
+        console.log('[CREATE-CONTENT] Images:', imageUrls);
+      }
+
+      // Add category IDs if available (optional)
+      const selectedCategoryObj = availableCategories.find(cat => cat.name === contentCategory);
+      if (selectedCategoryObj?.id) {
+        contentPayload.categoryIds = [selectedCategoryObj.id];
+        console.log('[CREATE-CONTENT] Category ID:', selectedCategoryObj.id);
+      }
+
+      console.log('[CREATE-CONTENT] Payload:', JSON.stringify(contentPayload, null, 2));
+
+      // Call API
+      const response = await biovisionApi.createContent(contentPayload);
+
+      console.log('[CREATE-CONTENT] Response:', response);
+
+      if (response.success && response.data) {
+        const newContentId = response.data.id;
+        setContentId(newContentId);
+
+        console.log('[CREATE-CONTENT] ✅ Content created successfully!');
+        console.log('[CREATE-CONTENT] Content ID:', newContentId);
+        console.log('[CREATE-CONTENT] Title:', response.data.title);
+        console.log('[CREATE-CONTENT] Status:', response.data.status);
+
+        // Show success message
+        setSuccessMessage(`Content "${response.data.title}" created successfully!`);
+
+        // Call success callback
+        if (onSuccess) {
+          onSuccess();
+        }
+
+        // Close modal after short delay
+        setTimeout(() => {
+          resetForm();
+          onClose();
+        }, 1500);
+      } else {
+        throw new Error('Invalid response from server');
+      }
+    } catch (error: any) {
+      console.error('[CREATE-CONTENT] ❌ Error:', error);
+      console.error('[CREATE-CONTENT] Error details:', {
+        message: error.message,
+        stack: error.stack,
+        error: error
+      });
+
+      let errorMessage = 'Failed to create content. ';
+
+      if (error.message) {
+        errorMessage += error.message;
+      } else {
+        errorMessage += 'Please try again.';
+      }
+
+      setError(errorMessage);
+
+      // Show alert with error
+      alert(errorMessage);
     } finally {
       setIsCreating(false);
     }
@@ -184,6 +256,8 @@ function CreateContentModal ({
     setAllowComments(true);
     setSeoTitle('');
     setSeoDescription('');
+    setError(null);
+    setSuccessMessage(null);
   };
 
   // Load categories when modal opens and reset form when it closes
@@ -266,6 +340,30 @@ function CreateContentModal ({
               Create and publish engaging content for your audience.
             </p>
           </div>
+
+          {/* Success Message */}
+          {successMessage && (
+            <div className="mb-5 p-4 bg-green-50 border-2 border-green-500 rounded-[15px] flex items-center gap-3">
+              <CheckCircle className="w-6 h-6 text-green-600 flex-shrink-0" />
+              <p className="text-green-800 font-medium">{successMessage}</p>
+            </div>
+          )}
+
+          {/* Error Message */}
+          {error && (
+            <div className="mb-5 p-4 bg-red-50 border-2 border-red-500 rounded-[15px] flex items-center gap-3">
+              <AlertTriangle className="w-6 h-6 text-red-600 flex-shrink-0" />
+              <div className="flex-1">
+                <p className="text-red-800 font-medium">{error}</p>
+              </div>
+              <button
+                onClick={() => setError(null)}
+                className="text-red-600 hover:text-red-800"
+              >
+                <XCircle className="w-5 h-5" />
+              </button>
+            </div>
+          )}
 
           {/* Content Title Input */}
           <div className="w-full mb-5">
