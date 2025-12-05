@@ -23,6 +23,7 @@ import {
 import { useEffect, useState } from "react";
 
 import AddUserModal from "@/components/admin/modal/AddUsermodal";
+import AssignRolePermissionModal from "@/components/admin/modal/AssignRolePermissionModal";
 import RoleDisplay, { CurrentUserRole } from "@/components/admin/RoleDisplay";
 import RolePermissionManager from "@/components/admin/RolePermissionManager";
 import AdminPageGuard from "@/components/auth/AdminPageGuard";
@@ -90,6 +91,7 @@ function EnrichedUserManagement() {
   const [showRolePermissionManager, setShowRolePermissionManager] =
     useState(false);
   const [showCreateUserModal, setShowCreateUserModal] = useState(false);
+  const [showAssignRoleModal, setShowAssignRoleModal] = useState(false);
   const [showEditUserModal, setShowEditUserModal] = useState(false);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
 
@@ -859,6 +861,13 @@ function EnrichedUserManagement() {
                     )}
                     {isOpeningModal ? "Loading..." : "Add User"}
                   </button>
+                  <button
+                    onClick={() => setShowAssignRoleModal(true)}
+                    className="text-white text-center font-helvetica text-[14px] font-medium leading-normal flex h-[38px] px-4 py-[10px] justify-center items-center gap-[10px] rounded-[20px] bg-[#1565C0] whitespace-nowrap hover:bg-[#0D47A1] transition-colors"
+                  >
+                    <Shield className="h-4 w-4" />
+                    Assign Role
+                  </button>
                 </>
               ) : (
                 <button
@@ -1517,6 +1526,14 @@ function EnrichedUserManagement() {
         isOpen={showCreateUserModal}
         onClose={() => setShowCreateUserModal(false)}
         onUserCreated={loadAllData}
+        roles={roles}
+      />
+
+      <AssignRolePermissionModal
+        isOpen={showAssignRoleModal}
+        onClose={() => setShowAssignRoleModal(false)}
+        onSuccess={loadAllData}
+        users={users}
         roles={roles}
       />
 
