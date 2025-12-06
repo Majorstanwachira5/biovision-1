@@ -67,7 +67,10 @@ export const API_CONFIG = {
     MEDIA_UPLOAD: "/media/upload",
 
     // Audit
-    AUDIT_LOGS: "/admin/audit-logs",
+    AUDIT_LOGS: "/audit-logs",
+
+    // Access Logs
+    ACCESS_LOGS: "/admin/access-logs",
 
     // Outlet Product Availability
     OUTLET_PRODUCT_AVAILABILITY: "/outlet-product-availability",
@@ -799,6 +802,60 @@ export const biovisionApi = {
     });
   },
 
+  // Audit Logs
+  async getAuditLogs(params?: any) {
+    const queryParams = new URLSearchParams();
+    if (params) {
+      Object.keys(params).forEach(key => {
+        if (params[key] !== undefined && params[key] !== null) {
+          queryParams.append(key, params[key].toString());
+        }
+      });
+    }
+    return apiRequest<any>(`${API_CONFIG.ENDPOINTS.AUDIT_LOGS}?${queryParams.toString()}`);
+  },
+
+  async exportAuditLogs(params?: any) {
+    const queryParams = new URLSearchParams();
+    if (params) {
+      Object.keys(params).forEach(key => {
+        if (params[key] !== undefined && params[key] !== null) {
+          queryParams.append(key, params[key].toString());
+        }
+      });
+    }
+    return apiRequest<any>(`${API_CONFIG.ENDPOINTS.AUDIT_LOGS}/export?${queryParams.toString()}`);
+  },
+
+  async cleanupAuditLogs(daysOld: number = 90) {
+    return apiRequest<any>(`${API_CONFIG.ENDPOINTS.AUDIT_LOGS}/cleanup?daysOld=${daysOld}`, {
+      method: 'DELETE'
+    });
+  },
+
+  // Access Logs
+  async getAccessLogs(params?: any) {
+    const queryParams = new URLSearchParams();
+    if (params) {
+      Object.keys(params).forEach(key => {
+        if (params[key] !== undefined && params[key] !== null && params[key] !== '') {
+          queryParams.append(key, params[key].toString());
+        }
+      });
+    }
+    return apiRequest<any>(`${API_CONFIG.ENDPOINTS.ACCESS_LOGS}?${queryParams.toString()}`);
+  },
+
+  async getAccessLogStats(days: number = 7) {
+    return apiRequest<any>(`${API_CONFIG.ENDPOINTS.ACCESS_LOGS}/stats?days=${days}`);
+  },
+
+  async cleanupAccessLogs(days: number = 30) {
+    return apiRequest<any>(`${API_CONFIG.ENDPOINTS.ACCESS_LOGS}/cleanup?days=${days}`, {
+      method: 'DELETE'
+    });
+  },
+
   // Surveys
   async getSurveys(params?: { limit?: number; page?: number; status?: string }) {
     const queryParams = new URLSearchParams();
@@ -1078,22 +1135,6 @@ export const biovisionApi = {
         method: "DELETE",
       }
     );
-  },
-
-  // Audit Logs
-  async getAuditLogs(params?: { page?: number; limit?: number, userId?: string, action?: string, resource?: string, dateFrom?: string, dateTo?: string }) {
-    checkPermission("system:monitoring");
-    const queryParams = new URLSearchParams();
-    if (params?.page) queryParams.append('page', String(params.page));
-    if (params?.limit) queryParams.append('limit', String(params.limit));
-    if (params?.userId) queryParams.append('userId', params.userId);
-    if (params?.action) queryParams.append('action', params.action);
-    if (params?.resource) queryParams.append('resource', params.resource);
-    if (params?.dateFrom) queryParams.append('dateFrom', params.dateFrom);
-    if (params?.dateTo) queryParams.append('dateTo', params.dateTo);
-
-    const endpoint = `${API_CONFIG.ENDPOINTS.AUDIT_LOGS}?${queryParams.toString()}`;
-    return apiRequest<any[]>(endpoint);
   },
 
   // Submissions

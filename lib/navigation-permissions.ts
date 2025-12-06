@@ -103,10 +103,18 @@ export const NAVIGATION_CONFIG: NavigationItem[] = [
   },
   {
     id: 'audit',
-    label: 'Audit Logs & Security',
+    label: 'Audit Logs',
     href: '/admin/audit',
-    icon: 'Server',
+    icon: 'Shield',
     adminOnly: true, // Only admins can access audit logs
+    requiredPermissions: ['system:manage'],
+  },
+  {
+    id: 'access-logs',
+    label: 'Access Logs',
+    href: '/admin/access-logs',
+    icon: 'Activity',
+    adminOnly: true,
     requiredPermissions: ['system:manage'],
   },
   {
@@ -171,12 +179,12 @@ export const NAVIGATION_CONFIG: NavigationItem[] = [
 export const ROLE_NAVIGATION_MAP: Record<string, string[]> = {
   super_admin: [
     'dashboard', 'analytics', 'users', 'content', 'products', 'outlets',
-    'surveys', 'events', 'newsletters', 'media', 'settings', 'audit',
+    'surveys', 'events', 'newsletters', 'media', 'settings', 'audit', 'access-logs',
     'reviews', 'questions', 'directory', 'news', 'stories', 'learning', 'survey-builder'
   ],
   admin: [
     'dashboard', 'analytics', 'users', 'content', 'products', 'outlets',
-    'surveys', 'events', 'newsletters', 'media', 'settings', 'audit',
+    'surveys', 'events', 'newsletters', 'media', 'settings', 'audit', 'access-logs',
     'reviews', 'questions', 'directory', 'news', 'stories', 'learning', 'survey-builder'
   ],
   content_manager: [

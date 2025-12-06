@@ -17,8 +17,8 @@ interface ModalProps {
 }
 
 const eventTags = [
-  "Workshop", "Webinar", "Conference", "Training", "Seminar", 
-  "Agricultural Fair", "Product Launch", "Site Visit", "Community Event", 
+  "Workshop", "Webinar", "Conference", "Training", "Seminar",
+  "Agricultural Fair", "Product Launch", "Site Visit", "Community Event",
   "Research Presentation", "Networking", "Educational"
 ];
 
@@ -27,7 +27,7 @@ const eventCategories = [
   "Industry Conference", "Technical Workshop", "Certification Program", "Market Events"
 ];
 
-export default function AddEventModal ({
+export default function AddEventModal({
   isOpen,
   onClose,
   titleModal,
@@ -44,7 +44,7 @@ export default function AddEventModal ({
   const [eventId, setEventId] = useState<string | undefined>();
   const [isCreating, setIsCreating] = useState(false);
   const [showFileUpload, setShowFileUpload] = useState(false);
-  
+
   // Event-specific form fields
   const [startDate, setStartDate] = useState('');
   const [startTime, setStartTime] = useState('');
@@ -128,7 +128,9 @@ export default function AddEventModal ({
     try {
       // Calculate datetime strings
       const startDateTimeISO = new Date(`${startDate}T${startTime}`).toISOString();
-      const endDateTimeISO = endDate && endTime ? new Date(`${endDate}T${endTime}`).toISOString() : null;
+      const endDateTimeISO = endDate && endTime
+        ? new Date(`${endDate}T${endTime}`).toISOString()
+        : new Date(startDateTime.getTime() + 2 * 60 * 60 * 1000).toISOString(); // Default to 2 hours later
 
       // Generate slug from title
       const generateSlug = (title: string) => {
@@ -139,51 +141,31 @@ export default function AddEventModal ({
           .replace(/-\s*$/, '');
       };
 
-      // Map to BioVision API format matching existing structure
+      // Map to backend API format matching Prisma schema
       const eventPayload = {
         title: titleModal.trim(),
         slug: generateSlug(titleModal.trim()),
-        category: eventCategory,
-        date: startDateTimeISO,
-        eventSummary: description.trim(),
-        whatYouWillLearn: selectedTags.slice(0, 3),
-        whoShouldAttend: ["General audience"],
-        whyItMatters: "Important community event",
-        location: {
-          type: locationType,
-          venue: location.trim() || "TBD",
-          address: location.trim() || "TBD"
-        },
-        time: {
-          start: startTime,
-          end: endTime || startTime,
-          timezone: "EAT"
-        },
-        registration: {
-          type: registrationUrl.trim() ? "external" : "internal",
-          ...(registrationUrl.trim() && { externalUrl: registrationUrl.trim() }),
-          ...(maxAttendees && { maxParticipants: parseInt(maxAttendees) }),
-          isLimited: !!maxAttendees
-        },
-        contact: {
-          email: contactEmail.trim() || "events@biovision.org"
-        },
-        status: status === "published" ? "upcoming" : "draft",
-        featured: "false",
-        ...(mediaFiles.length > 0 && { image: mediaFiles[0]?.data?.path || mediaFiles[0]?.data?.url })
+        description: description.trim(),
+        eventType: eventType,
+        startDatetime: startDateTimeISO,
+        endDatetime: endDateTimeISO,
+        locationType: locationType,
+        address: location.trim() || undefined,
+        imageUrl: mediaFiles.length > 0 ? (mediaFiles[0]?.data?.path || mediaFiles[0]?.data?.url) : undefined,
+        status: status === "published" ? "published" : "draft"
       };
 
-      console.log('Creating event with BioVision API:', eventPayload);
+      console.log('Creating event with payload:', eventPayload);
       const response = await biovisionApi.createEvent(eventPayload);
-      
+
       const newEventId = response.data?.id || `event-${Date.now()}`;
       setEventId(newEventId);
       console.log('Event created successfully:', response);
-      
+
       if (onEventCreated) {
         onEventCreated(newEventId);
       }
-      
+
       alert('Event created successfully!');
       onClose();
     } catch (error) {
@@ -227,7 +209,7 @@ export default function AddEventModal ({
 
   return (
     <div className="fixed inset-0 z-50 overflow-y-hidden">
-      
+
       {/* Background overlay */}
       <div className="fixed inset-0 bg-black/50 transition-opacity duration-300 ease-in-out"></div>
 
@@ -244,7 +226,7 @@ export default function AddEventModal ({
         >
           {/* Back Button */}
           <div className="flex items-start gap-12 mb-5">
-            <button 
+            <button
               onClick={onClose}
               className="flex w-12 h-12 items-center justify-center rounded-full border border-[#2C2A29]/40 hover:bg-gray-50 transition-colors"
             >
@@ -460,11 +442,10 @@ export default function AddEventModal ({
                   key={tag}
                   type="button"
                   onClick={() => toggleTag(tag)}
-                  className={`text-sm font-normal leading-[150%] px-4 py-1.5 rounded-[30px] cursor-pointer transition-colors ${
-                    selectedTags.includes(tag)
+                  className={`text-sm font-normal leading-[150%] px-4 py-1.5 rounded-[30px] cursor-pointer transition-colors ${selectedTags.includes(tag)
                       ? "bg-[#2E7D32] text-[#FDFBF6]"
                       : "bg-[#2E7D32]/10 text-[#2C2A29] hover:bg-[#2E7D32]/20"
-                  }`}
+                    }`}
                 >
                   {tag}
                 </button>
@@ -543,7 +524,7 @@ export default function AddEventModal ({
                   </p>
                 </div>
               </div>
-              <button 
+              <button
                 type="button"
                 onClick={() => setShowFileUpload(!showFileUpload)}
                 className="flex w-12 h-12 items-center justify-center rounded-full border border-[#2C2A29]/40 flex-shrink-0 hover:bg-gray-50 transition-colors"
@@ -567,7 +548,7 @@ export default function AddEventModal ({
                 </svg>
               </button>
             </div>
-            
+
             {/* File Upload Section */}
             {showFileUpload && (
               <div className="mt-8">
@@ -583,13 +564,13 @@ export default function AddEventModal ({
 
           {/* Action Buttons */}
           <div className="flex justify-center">
-            <button 
+            <button
               type="button"
               onClick={handleAddEvent}
               disabled={isCreating}
               className="bg-[#2E7D32] text-[#FDFBF6] text-sm font-bold leading-normal px-[60px] py-5 rounded-full hover:bg-[#2E7D32]/90 transition-colors disabled:opacity-50"
             >
-              {isCreating ? 'Creating Event...' : 
+              {isCreating ? 'Creating Event...' :
                 status === 'published' ? 'Publish Event' : 'Save Event'}
             </button>
           </div>

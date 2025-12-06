@@ -199,37 +199,49 @@ export interface UpdateContentRequest {
 export interface Event {
   id: string;
   title: string;
-  description: string;
-  start_date: string;
-  end_date?: string;
-  location?: string;
-  image_url?: string;
+  slug: string;
+  description?: string;
+  eventType: string;
+  startDatetime: string;
+  endDatetime: string;
+  locationType: string;
+  address?: string;
+  latitude?: number;
+  longitude?: number;
+  imageUrl?: string;
   status: string;
-  max_attendees?: number;
-  organizer_id?: string;
-  created_at: string;
-  updated_at: string;
+  createdAt: string;
+  updatedAt: string;
 }
 
 export interface CreateEventRequest {
   title: string;
-  description: string;
-  start_date: string;
-  end_date?: string;
-  location?: string;
-  image_url?: string;
-  max_attendees?: number;
+  slug: string;
+  description?: string;
+  eventType: string;
+  startDatetime: string;
+  endDatetime: string;
+  locationType: string;
+  address?: string;
+  latitude?: number;
+  longitude?: number;
+  imageUrl?: string;
+  status?: string;
 }
 
 export interface UpdateEventRequest {
   title?: string;
+  slug?: string;
   description?: string;
-  start_date?: string;
-  end_date?: string;
-  location?: string;
-  image_url?: string;
+  eventType?: string;
+  startDatetime?: string;
+  endDatetime?: string;
+  locationType?: string;
+  address?: string;
+  latitude?: number;
+  longitude?: number;
+  imageUrl?: string;
   status?: string;
-  max_attendees?: number;
 }
 
 // ============================================================================
