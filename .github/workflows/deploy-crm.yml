@@ -2,7 +2,7 @@ name: Deploy CRM/Admin
 
 on:
   push:
-    branches: [main, staging]
+    branches: [main, staging, integration]
   workflow_dispatch:
 
 permissions:
