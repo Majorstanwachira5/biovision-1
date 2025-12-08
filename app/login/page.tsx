@@ -1,15 +1,15 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/hooks/use-auth';
+import { useRouter } from 'next/navigation';
+import { useEffect, useState } from 'react';
 
 export default function LoginPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
-  
+
   const { login, isAuthenticated } = useAuth();
   const router = useRouter();
 
@@ -26,21 +26,21 @@ export default function LoginPage() {
     setIsLoading(true);
 
     const result = await login(email, password);
-    
+
     if (result.success) {
       router.push('/admin');
     } else {
       setError(result.error || 'Login failed');
     }
-    
+
     setIsLoading(false);
   };
 
-  // Pre-fill with known credentials for testing
+  // Pre-fill with test credentials only in development
   useEffect(() => {
-    if (!email && !password) {
-      setEmail('rehemafunani@gmail.com');
-      setPassword('password');
+    if (process.env.NODE_ENV === 'development' && !email && !password) {
+      setEmail(process.env.NEXT_PUBLIC_TEST_USER_EMAIL || '');
+      setPassword(process.env.NEXT_PUBLIC_TEST_USER_PASSWORD || '');
     }
   }, [email, password]);
 
@@ -60,7 +60,7 @@ export default function LoginPage() {
             Sign in to access the admin dashboard
           </p>
         </div>
-        
+
         <form className="mt-8 space-y-6" onSubmit={handleSubmit}>
           <div className="rounded-md shadow-sm -space-y-px">
             <div>
@@ -129,16 +129,17 @@ export default function LoginPage() {
               {isLoading ? 'Signing in...' : 'Sign in'}
             </button>
           </div>
-          
-          <div className="text-center">
-            <div className="text-sm text-gray-600">
-              <strong>Test Credentials:</strong>
+
+          {process.env.NODE_ENV === 'development' && (
+            <div className="text-center">
+              <div className="text-sm text-gray-600">
+                <strong>Development Mode</strong>
+              </div>
+              <div className="text-xs text-gray-500 mt-1">
+                Use your test credentials to login
+              </div>
             </div>
-            <div className="text-xs text-gray-500 mt-1">
-              Email: rehemafunani@gmail.com<br />
-              Password: password
-            </div>
-          </div>
+          )}
         </form>
       </div>
     </div>

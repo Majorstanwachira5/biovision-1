@@ -7,18 +7,18 @@
   --admin-primary-light: #4CAF50; /* Growth indicators, buttons */
   --admin-secondary: #FBFAFA; /* Main dashboard background */
   --admin-background: #FBFAFA; /* Main dashboard background */
-  
+
   /* Text Colors */
   --admin-text-primary: #2C2C2C; /* Main headings - very dark gray */
   --admin-text-secondary: #666666; /* Secondary text - medium gray */
   --admin-text-muted: #999999; /* Muted text - light gray */
-  
+
   /* Surface Colors */
   --admin-surface: #FFFFFF; /* Card background - pure white */
   --admin-surface-hover: #F8F8F6; /* Slightly warm card background */
   --admin-border: #E8E8E4; /* Very light borders */
   --admin-border-light: #F0F0ED; /* Card borders - subtle */
-  
+
   /* Status Colors */
   --admin-success: #4CAF50; /* Growth indicators, buttons */
   --admin-success-light: #E8F4E8; /* Recent activity card - pale sage green */
@@ -28,7 +28,7 @@
   --admin-error-light: #FEF2F2;
   --admin-info: #3B82F6;
   --admin-info-light: #D9E8F5; /* Products card - soft powder blue */
-  
+
   /* Spacing */
   --admin-spacing-xs: 4px;
   --admin-spacing-sm: 8px;
@@ -36,13 +36,13 @@
   --admin-spacing-lg: 24px;
   --admin-spacing-xl: 32px;
   --admin-spacing-2xl: 48px;
-  
+
   /* Border Radius */
   --admin-radius-sm: 4px;
   --admin-radius-md: 8px;
   --admin-radius-lg: 12px;
   --admin-radius-xl: 16px;
-  
+
   /* Shadows */
   --admin-shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
   --admin-shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
@@ -148,7 +148,7 @@
 }
 
 .admin-textarea {
-  @apply w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:ring-2 focus:ring-[#2E7D32] focus:border-[#2E7D32] outline-none resize-vertical;
+  @apply w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:ring-2 focus:ring-[#2E7D32] focus:border-[#2E7D32] outline-none resize-y;
 }
 
 .admin-select {
@@ -498,15 +498,15 @@
   .admin-container {
     @apply p-4 gap-4;
   }
-  
+
   .admin-stats-grid {
     @apply grid-cols-1 gap-4;
   }
-  
+
   .admin-content-header {
     @apply flex-col items-start gap-3;
   }
-  
+
   .admin-search-container {
     @apply w-full;
   }
@@ -517,12 +517,12 @@
   .admin-page {
     @apply bg-white;
   }
-  
+
   .admin-action-btn,
   .admin-action-btn-fixed {
     @apply hidden;
   }
-  
+
   .admin-search-container {
     @apply hidden;
   }

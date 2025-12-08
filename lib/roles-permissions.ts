@@ -523,8 +523,8 @@ export const PERMISSION_MODULES: PermissionModule[] = [
 // 🧩 9 Distinct User Roles with hierarchy and permissions
 export const USER_ROLES: Role[] = [
   {
-    id: 'super_admin',
-    name: 'super_admin',
+    id: 'SUPER_ADMIN',
+    name: 'SUPER_ADMIN',
     displayName: 'Super Admin',
     priority: 1000,
     isAdmin: true,
@@ -532,8 +532,8 @@ export const USER_ROLES: Role[] = [
     permissions: ['*'] // All permissions
   },
   {
-    id: 'admin',
-    name: 'admin',
+    id: 'ADMIN',
+    name: 'ADMIN',
     displayName: 'Admin',
     priority: 900,
     isAdmin: true,
@@ -568,8 +568,8 @@ export const USER_ROLES: Role[] = [
     ]
   },
   {
-    id: 'content_manager',
-    name: 'content_manager',
+    id: 'CONTENT_MANAGER',
+    name: 'CONTENT_MANAGER',
     displayName: 'Content Manager',
     priority: 800,
     isAdmin: false,
@@ -596,8 +596,8 @@ export const USER_ROLES: Role[] = [
     ]
   },
   {
-    id: 'producer',
-    name: 'producer',
+    id: 'PRODUCER',
+    name: 'PRODUCER',
     displayName: 'Producer',
     priority: 700,
     isAdmin: false,
@@ -628,8 +628,8 @@ export const USER_ROLES: Role[] = [
     ]
   },
   {
-    id: 'organizer',
-    name: 'organizer',
+    id: 'ORGANIZER',
+    name: 'ORGANIZER',
     displayName: 'Organizer',
     priority: 600,
     isAdmin: false,
@@ -658,8 +658,8 @@ export const USER_ROLES: Role[] = [
     ]
   },
   {
-    id: 'analyst',
-    name: 'analyst',
+    id: 'ANALYST',
+    name: 'ANALYST',
     displayName: 'Analyst',
     priority: 500,
     isAdmin: false,
@@ -690,8 +690,8 @@ export const USER_ROLES: Role[] = [
     ]
   },
   {
-    id: 'researcher',
-    name: 'researcher',
+    id: 'RESEARCHER',
+    name: 'RESEARCHER',
     displayName: 'Researcher',
     priority: 400,
     isAdmin: false,
@@ -718,8 +718,8 @@ export const USER_ROLES: Role[] = [
     ]
   },
   {
-    id: 'consumer',
-    name: 'consumer',
+    id: 'CONSUMER',
+    name: 'CONSUMER',
     displayName: 'Consumer',
     priority: 300,
     isAdmin: false,
@@ -745,8 +745,8 @@ export const USER_ROLES: Role[] = [
     ]
   },
   {
-    id: 'outlet_manager',
-    name: 'outlet_manager',
+    id: 'OUTLET_MANAGER',
+    name: 'OUTLET_MANAGER',
     displayName: 'Outlet Manager',
     priority: 200,
     isAdmin: false,
@@ -776,6 +776,38 @@ export const USER_ROLES: Role[] = [
       // Newsletter (view)
       'newsletters:view'
     ]
+  },
+  {
+    id: 'FARMER',
+    name: 'FARMER',
+    displayName: 'Farmer',
+    priority: 250,
+    isAdmin: false,
+    description: 'Farmer with product and outlet access',
+    permissions: [
+      // Products (view and create)
+      'products:view', 'products:create', 'products:update',
+      // Outlets (view)
+      'outlets:view',
+      // Content (view)
+      'content:view',
+      // Events (view and register)
+      'events:view', 'events:register',
+      // Survey participation
+      'surveys:view', 'surveys:respond',
+      // Analytics (view)
+      'analytics:view',
+      // Search
+      'search:basic',
+      // Messaging
+      'messages:send', 'messages:receive',
+      // Media (upload)
+      'media:upload',
+      // Newsletter (view)
+      'newsletters:view',
+      // Orders (view and create)
+      'orders:view', 'orders:create', 'cart:manage'
+    ]
   }
 ];
 
@@ -796,11 +828,11 @@ export const getRoleById = (roleId: string): Role | undefined => {
 export const getRolePermissions = (roleId: string): Permission[] => {
   const role = getRoleById(roleId);
   if (!role) return [];
-  
+
   if (role.permissions.includes('*')) {
     return getAllPermissions();
   }
-  
+
   const allPermissions = getAllPermissions();
   return allPermissions.filter(permission => role.permissions.includes(permission.id));
 };
@@ -808,7 +840,7 @@ export const getRolePermissions = (roleId: string): Permission[] => {
 export const hasPermission = (roleId: string, permissionId: string): boolean => {
   const role = getRoleById(roleId);
   if (!role) return false;
-  
+
   if (role.permissions.includes('*')) return true;
   return role.permissions.includes(permissionId);
 };
@@ -816,16 +848,16 @@ export const hasPermission = (roleId: string, permissionId: string): boolean => 
 export const getPermissionCount = (roleId: string): number => {
   const role = getRoleById(roleId);
   if (!role) return 0;
-  
+
   if (role.permissions.includes('*')) {
     return getAllPermissions().length;
   }
-  
+
   return role.permissions.length;
 };
 
 export const getRolesByPermission = (permissionId: string): Role[] => {
-  return USER_ROLES.filter(role => 
+  return USER_ROLES.filter(role =>
     role.permissions.includes('*') || role.permissions.includes(permissionId)
   );
 };

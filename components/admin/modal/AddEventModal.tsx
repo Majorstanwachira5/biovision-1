@@ -1,8 +1,8 @@
 "use client"
 
-import { useRef, useEffect, useState } from "react";
-import { FileUpload } from '../contentModalComp/FileUpload';
 import { biovisionApi } from '@/lib/api-config';
+import { useEffect, useRef, useState } from "react";
+import { FileUpload } from '../contentModalComp/FileUpload';
 
 interface ModalProps {
   isOpen: boolean;
@@ -27,7 +27,7 @@ const eventCategories = [
   "Industry Conference", "Technical Workshop", "Certification Program", "Market Events"
 ];
 
-export default function AddEventModal({
+export default function AddEventModal ({
   isOpen,
   onClose,
   titleModal,
@@ -101,6 +101,7 @@ export default function AddEventModal({
   };
 
   const handleAddEvent = async () => {
+    // Validation
     if (!titleModal.trim()) {
       alert('Please enter an event title');
       return;
@@ -116,51 +117,56 @@ export default function AddEventModal({
       return;
     }
 
-    // Validate that start date is not in the past
-    const startDateTime = new Date(`${startDate}T${startTime}`);
-    const now = new Date();
-    if (startDateTime < now) {
-      alert('Event start date and time cannot be in the past');
-      return;
-    }
-
     setIsCreating(true);
     try {
-      // Calculate datetime strings
+      // Create ISO datetime strings
       const startDateTimeISO = new Date(`${startDate}T${startTime}`).toISOString();
       const endDateTimeISO = endDate && endTime
         ? new Date(`${endDate}T${endTime}`).toISOString()
-        : new Date(startDateTime.getTime() + 2 * 60 * 60 * 1000).toISOString(); // Default to 2 hours later
+        : new Date(`${startDate}T${endTime || startTime}`).toISOString();
 
       // Generate slug from title
-      const generateSlug = (title: string) => {
-        return title.toLowerCase()
-          .replace(/[^a-z0-9\s-]/g, '')
-          .replace(/\s+/g, '-')
-          .replace(/-+/g, '-')
-          .replace(/-\s*$/, '');
-      };
+      const slug = titleModal
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9\s-]/g, '')
+        .replace(/\s+/g, '-')
+        .replace(/-+/g, '-')
+        .trim();
 
-      // Map to backend API format matching Prisma schema
-      const eventPayload = {
+      // Build payload matching Swagger API spec EXACTLY
+      const eventPayload: any = {
         title: titleModal.trim(),
-        slug: generateSlug(titleModal.trim()),
+        slug: slug,
         description: description.trim(),
         eventType: eventType,
         startDatetime: startDateTimeISO,
         endDatetime: endDateTimeISO,
         locationType: locationType,
-        address: location.trim() || undefined,
-        imageUrl: mediaFiles.length > 0 ? (mediaFiles[0]?.data?.path || mediaFiles[0]?.data?.url) : undefined,
-        status: status === "published" ? "published" : "draft"
+        status: status
       };
 
-      console.log('Creating event with payload:', eventPayload);
+      // Add address for physical/hybrid events
+      if (locationType === 'physical' || locationType === 'hybrid') {
+        eventPayload.address = location.trim() || 'TBD';
+      }
+
+      // Add virtual URL for virtual/hybrid events
+      if ((locationType === 'virtual' || locationType === 'hybrid') && virtualMeetingUrl.trim()) {
+        eventPayload.virtualUrl = virtualMeetingUrl.trim();
+      }
+
+      // Add optional latitude/longitude if you have them (not in current UI but in Swagger)
+      // eventPayload.latitude = -1.2921;
+      // eventPayload.longitude = 36.8219;
+
+      console.log('[EVENT] Creating with payload:', JSON.stringify(eventPayload, null, 2));
+
       const response = await biovisionApi.createEvent(eventPayload);
 
       const newEventId = response.data?.id || `event-${Date.now()}`;
       setEventId(newEventId);
-      console.log('Event created successfully:', response);
+      console.log('[EVENT] ✅ Created successfully:', response.data);
 
       if (onEventCreated) {
         onEventCreated(newEventId);
@@ -169,8 +175,8 @@ export default function AddEventModal({
       alert('Event created successfully!');
       onClose();
     } catch (error) {
-      console.error('Error creating event:', error);
-      alert('Error creating event. Please try again.');
+      console.error('[EVENT] ❌ Error:', error);
+      alert(`Error creating event: ${error instanceof Error ? error.message : 'Please try again.'}`);
     } finally {
       setIsCreating(false);
     }
@@ -442,10 +448,11 @@ export default function AddEventModal({
                   key={tag}
                   type="button"
                   onClick={() => toggleTag(tag)}
-                  className={`text-sm font-normal leading-[150%] px-4 py-1.5 rounded-[30px] cursor-pointer transition-colors ${selectedTags.includes(tag)
+                  className={`text-sm font-normal leading-[150%] px-4 py-1.5 rounded-[30px] cursor-pointer transition-colors ${
+                    selectedTags.includes(tag)
                       ? "bg-[#2E7D32] text-[#FDFBF6]"
                       : "bg-[#2E7D32]/10 text-[#2C2A29] hover:bg-[#2E7D32]/20"
-                    }`}
+                  }`}
                 >
                   {tag}
                 </button>

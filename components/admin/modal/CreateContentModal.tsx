@@ -1,8 +1,9 @@
 "use client"
 
-import { useRef, useEffect, useState } from "react";
 import MediaUploader, { MediaItem } from '@/components/admin/shared/MediaUploader';
 import { biovisionApi } from '@/lib/api-config';
+import { AlertTriangle, CheckCircle, XCircle } from 'lucide-react';
+import { useEffect, useRef, useState } from "react";
 
 interface ModalProps {
   isOpen: boolean;
@@ -11,8 +12,8 @@ interface ModalProps {
 }
 
 const contentTags = [
-  "Article", "Tutorial", "Guide", "News", "Research", "Case Study", 
-  "Best Practices", "Innovation", "Technology", "Agriculture", "Sustainability", 
+  "Article", "Tutorial", "Guide", "News", "Research", "Case Study",
+  "Best Practices", "Innovation", "Technology", "Agriculture", "Sustainability",
   "Education", "Community", "Product Review", "Industry Update", "Resources"
 ];
 
@@ -30,11 +31,14 @@ function CreateContentModal ({
   onSuccess
 }: ModalProps) {
   const modalRef = useRef<HTMLDivElement>(null);
-  const [uploadedMediaIds, setUploadedMediaIds] = useState<string[]>([]);
+  const [uploadedMedia, setUploadedMedia] = useState<MediaItem[]>([]);
+  const [featuredImageUrl, setFeaturedImageUrl] = useState<string>('');
   const [contentId, setContentId] = useState<string | undefined>();
   const [isCreating, setIsCreating] = useState(false);
   const [showFileUpload, setShowFileUpload] = useState(false);
-  
+  const [error, setError] = useState<string | null>(null);
+  const [successMessage, setSuccessMessage] = useState<string | null>(null);
+
   // Content-specific form fields
   const [titleModal, setTitleModal] = useState('');
   const [description, setDescription] = useState('');
@@ -55,8 +59,8 @@ function CreateContentModal ({
 
   // Tag handling
   const toggleTag = (tag: string) => {
-    setSelectedTags(prev => 
-      prev.includes(tag) 
+    setSelectedTags(prev =>
+      prev.includes(tag)
         ? prev.filter(t => t !== tag)
         : [...prev, tag]
     );
@@ -93,61 +97,140 @@ function CreateContentModal ({
 
   const handleMediaUploadComplete = (media: MediaItem) => {
     console.log('Content media uploaded successfully:', media);
-    setUploadedMediaIds(prev => [...prev, media.id.toString()]); // Assuming id is number, convert to string
+    setUploadedMedia(prev => [...prev, media]);
+
+    // Set first uploaded image as featured image if not already set
+    if (!featuredImageUrl && media.path) {
+      setFeaturedImageUrl(media.path);
+    }
   };
 
   const handleAddContent = async () => {
+    // Validation
     if (!titleModal.trim()) {
       alert('Please enter a content title');
       return;
     }
 
     if (!description.trim()) {
-      alert('Please enter content description');
+      alert('Please enter content description (body)');
       return;
     }
 
     setIsCreating(true);
-    try {
-      // Calculate publish datetime if scheduled
-      let publishedAt = null;
-      if (publishDate && publishTime && status === 'scheduled') {
-        publishedAt = new Date(`${publishDate}T${publishTime}`).toISOString();
-      } else if (status === 'published') {
-        publishedAt = new Date().toISOString();
-      }
+    setError(null);
 
-      // Find the selected category ID
-      const selectedCategoryObj = availableCategories.find(cat => cat.name === contentCategory);
-      const selectedCategoryId = selectedCategoryObj ? selectedCategoryObj.id : availableCategories[0]?.id;
-      
-      // Map to BioVision API format for content (matching your JSON structure)
-      const contentPayload = {
+    try {
+      console.log('[CREATE-CONTENT] Starting content creation...');
+
+      // Generate slug from title
+      const slug = titleModal
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9\s-]/g, '')
+        .replace(/\s+/g, '-')
+        .replace(/-+/g, '-')
+        .trim();
+
+      // Extract image URLs from uploaded media
+      const imageUrls = uploadedMedia
+        .filter(media => media.type === 'image' && media.path)
+        .map(media => media.path);
+
+      // Determine featured image
+      const finalFeaturedImage = featuredImageUrl || (imageUrls.length > 0 ? imageUrls[0] : null);
+
+      // Generate excerpt if not provided (make it optional like in Swagger)
+      const finalExcerpt = excerpt.trim() || (description.length > 200 ? description.substring(0, 200).trim() + '...' : description.trim());
+
+      // Map content type to API format (lowercase, no spaces)
+      const apiType = contentType.toLowerCase().replace(/\s+/g, '');
+
+      // Prepare payload matching your API structure exactly (like Swagger)
+      const contentPayload: any = {
         title: titleModal.trim(),
-        slug: titleModal.trim().toLowerCase().replace(/[^a-z0-9\s-]/g, '').replace(/\s+/g, '-').trim(),
+        slug: slug,
+        type: apiType,
         body: description.trim(),
-        excerpt: excerpt.trim() || description.substring(0, 200) + '...',
-        status: status === 'published' ? 'published' : 'draft',
-        type: contentType.toLowerCase().replace(/\s+/g, ''),
-        categoryIds: [selectedCategoryId]
+        status: status === 'published' ? 'published' : 'draft'
       };
 
-      console.log('Creating content with BioVision API:', contentPayload);
-      const response = await biovisionApi.createContent(contentPayload);
-      
-      const newContentId = response.data?.id || `content-${Date.now()}`;
-      setContentId(newContentId);
-      console.log('Content created successfully:', response);
-      
-      if (onSuccess) {
-        onSuccess();
+      // Add excerpt only if provided (Swagger shows it as optional/null)
+      if (excerpt.trim()) {
+        contentPayload.excerpt = excerpt.trim();
       }
-      
-      alert('Content created successfully!');
-      onClose();
-    } catch (error) {
-      console.error('Error creating content:', error);
-      alert('Error creating content. Please try again.');
+
+      // Add featured image if available (exactly like Swagger)
+      if (finalFeaturedImage) {
+        contentPayload.featuredImage = finalFeaturedImage;
+        console.log('[CREATE-CONTENT] Featured image:', finalFeaturedImage);
+      }
+
+      // Add images array if available (exactly like Swagger)
+      if (imageUrls.length > 0) {
+        contentPayload.images = imageUrls;
+        console.log('[CREATE-CONTENT] Images:', imageUrls);
+      }
+
+      // Add category IDs if available (optional)
+      const selectedCategoryObj = availableCategories.find(cat => cat.name === contentCategory);
+      if (selectedCategoryObj?.id) {
+        contentPayload.categoryIds = [selectedCategoryObj.id];
+        console.log('[CREATE-CONTENT] Category ID:', selectedCategoryObj.id);
+      }
+
+      console.log('[CREATE-CONTENT] Payload:', JSON.stringify(contentPayload, null, 2));
+
+      // Call API
+      const response = await biovisionApi.createContent(contentPayload);
+
+      console.log('[CREATE-CONTENT] Response:', response);
+
+      if (response.success && response.data) {
+        const newContentId = response.data.id;
+        setContentId(newContentId);
+
+        console.log('[CREATE-CONTENT] ✅ Content created successfully!');
+        console.log('[CREATE-CONTENT] Content ID:', newContentId);
+        console.log('[CREATE-CONTENT] Title:', response.data.title);
+        console.log('[CREATE-CONTENT] Status:', response.data.status);
+
+        // Show success message
+        setSuccessMessage(`Content "${response.data.title}" created successfully!`);
+
+        // Call success callback
+        if (onSuccess) {
+          onSuccess();
+        }
+
+        // Close modal after short delay
+        setTimeout(() => {
+          resetForm();
+          onClose();
+        }, 1500);
+      } else {
+        throw new Error('Invalid response from server');
+      }
+    } catch (error: any) {
+      console.error('[CREATE-CONTENT] ❌ Error:', error);
+      console.error('[CREATE-CONTENT] Error details:', {
+        message: error.message,
+        stack: error.stack,
+        error: error
+      });
+
+      let errorMessage = 'Failed to create content. ';
+
+      if (error.message) {
+        errorMessage += error.message;
+      } else {
+        errorMessage += 'Please try again.';
+      }
+
+      setError(errorMessage);
+
+      // Show alert with error
+      alert(errorMessage);
     } finally {
       setIsCreating(false);
     }
@@ -157,7 +240,8 @@ function CreateContentModal ({
     setTitleModal('');
     setDescription('');
     setSelectedTags([]);
-    setUploadedMediaIds([]);
+    setUploadedMedia([]);
+    setFeaturedImageUrl('');
     setContentId(undefined);
     setShowFileUpload(false);
     setContentCategory('News');
@@ -172,6 +256,8 @@ function CreateContentModal ({
     setAllowComments(true);
     setSeoTitle('');
     setSeoDescription('');
+    setError(null);
+    setSuccessMessage(null);
   };
 
   // Load categories when modal opens and reset form when it closes
@@ -183,7 +269,7 @@ function CreateContentModal ({
       resetForm();
     }
   }, [isOpen]);
-  
+
   const loadCategories = async () => {
     try {
       // Try to fetch categories from your BioVision API
@@ -208,7 +294,7 @@ function CreateContentModal ({
 
   return (
     <div className="fixed inset-0 z-50 overflow-y-hidden">
-      
+
       {/* Background overlay */}
       <div className="fixed inset-0 bg-black/50 transition-opacity duration-300 ease-in-out"></div>
 
@@ -225,7 +311,7 @@ function CreateContentModal ({
         >
           {/* Back Button */}
           <div className="flex items-start gap-12 mb-5">
-            <button 
+            <button
               onClick={onClose}
               className="flex w-12 h-12 items-center justify-center rounded-full border border-[#2C2A29]/40 hover:bg-gray-50 transition-colors"
             >
@@ -254,6 +340,30 @@ function CreateContentModal ({
               Create and publish engaging content for your audience.
             </p>
           </div>
+
+          {/* Success Message */}
+          {successMessage && (
+            <div className="mb-5 p-4 bg-green-50 border-2 border-green-500 rounded-[15px] flex items-center gap-3">
+              <CheckCircle className="w-6 h-6 text-green-600 flex-shrink-0" />
+              <p className="text-green-800 font-medium">{successMessage}</p>
+            </div>
+          )}
+
+          {/* Error Message */}
+          {error && (
+            <div className="mb-5 p-4 bg-red-50 border-2 border-red-500 rounded-[15px] flex items-center gap-3">
+              <AlertTriangle className="w-6 h-6 text-red-600 flex-shrink-0" />
+              <div className="flex-1">
+                <p className="text-red-800 font-medium">{error}</p>
+              </div>
+              <button
+                onClick={() => setError(null)}
+                className="text-red-600 hover:text-red-800"
+              >
+                <XCircle className="w-5 h-5" />
+              </button>
+            </div>
+          )}
 
           {/* Content Title Input */}
           <div className="w-full mb-5">
@@ -513,7 +623,7 @@ function CreateContentModal ({
                   </p>
                 </div>
               </div>
-              <button 
+              <button
                 type="button"
                 onClick={() => setShowFileUpload(!showFileUpload)}
                 className="flex w-12 h-12 items-center justify-center rounded-full border border-[#2C2A29]/40 flex-shrink-0 hover:bg-gray-50 transition-colors"
@@ -537,7 +647,7 @@ function CreateContentModal ({
                 </svg>
               </button>
             </div>
-            
+
             {/* Media Upload Section */}
             {showFileUpload && (
               <div className="mt-8">
@@ -549,12 +659,45 @@ function CreateContentModal ({
                   maxSize={50 * 1024 * 1024} // 50MB in bytes
                   className="border-2 border-dashed border-[#2E7D32]/30 rounded-[25px] p-6 bg-white/70"
                 />
-                
-                {uploadedMediaIds.length > 0 && (
-                  <div className="mt-4 p-4 bg-green-50 border border-green-200 rounded-[15px]">
-                    <p className="text-sm text-green-800 font-medium">
-                      ✓ {uploadedMediaIds.length} media file{uploadedMediaIds.length > 1 ? 's' : ''} uploaded successfully
-                    </p>
+
+                {uploadedMedia.length > 0 && (
+                  <div className="mt-4 space-y-3">
+                    <div className="p-4 bg-green-50 border border-green-200 rounded-[15px]">
+                      <p className="text-sm text-green-800 font-medium">
+                        ✓ {uploadedMedia.length} media file{uploadedMedia.length > 1 ? 's' : ''} uploaded successfully
+                      </p>
+                    </div>
+
+                    {/* Display uploaded images */}
+                    <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+                      {uploadedMedia.map((media, index) => (
+                        <div key={media.id} className="relative group">
+                          <img
+                            src={media.path}
+                            alt={media.originalName}
+                            className="w-full h-32 object-cover rounded-lg border-2 border-gray-200"
+                          />
+                          <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity rounded-lg flex items-center justify-center">
+                            <button
+                              type="button"
+                              onClick={() => setFeaturedImageUrl(media.path)}
+                              className={`px-3 py-1 text-xs rounded ${
+                                featuredImageUrl === media.path
+                                  ? 'bg-green-600 text-white'
+                                  : 'bg-white text-gray-800'
+                              }`}
+                            >
+                              {featuredImageUrl === media.path ? '★ Featured' : 'Set as Featured'}
+                            </button>
+                          </div>
+                          {featuredImageUrl === media.path && (
+                            <div className="absolute top-2 right-2 bg-green-600 text-white text-xs px-2 py-1 rounded">
+                              ★ Featured
+                            </div>
+                          )}
+                        </div>
+                      ))}
+                    </div>
                   </div>
                 )}
               </div>
@@ -563,14 +706,14 @@ function CreateContentModal ({
 
           {/* Action Buttons */}
           <div className="flex justify-center">
-            <button 
+            <button
               type="button"
               onClick={handleAddContent}
               disabled={isCreating}
               className="bg-[#2E7D32] text-[#FDFBF6] text-sm font-bold leading-normal px-[60px] py-5 rounded-full hover:bg-[#2E7D32]/90 transition-colors disabled:opacity-50"
             >
-              {isCreating ? 'Creating Content...' : 
-                status === 'scheduled' ? 'Schedule Content' : 
+              {isCreating ? 'Creating Content...' :
+                status === 'scheduled' ? 'Schedule Content' :
                 status === 'published' ? 'Publish Content' : 'Save Content'}
             </button>
           </div>

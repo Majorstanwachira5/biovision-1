@@ -1,31 +1,63 @@
-# Pull Request
-
 ## Description
-<!-- Describe your changes -->
+
+<!-- Provide a brief description of the changes in this PR -->
 
 ## Type of Change
-- [ ] Bug fix
-- [ ] New feature
-- [ ] Configuration change
+
+- [ ] Bug fix (non-breaking change which fixes an issue)
+- [ ] New feature (non-breaking change which adds functionality)
+- [ ] Breaking change (fix or feature that would cause existing functionality to not work as expected)
 - [ ] Documentation update
+- [ ] Code refactoring
+- [ ] Performance improvement
+- [ ] Configuration change
 
-## Configuration Checklist
-**⚠️ IMPORTANT: If you modified any configuration files, verify:**
+## Related Issues
 
-- [ ] No hardcoded `localhost` URLs
-- [ ] No references to `139.59.165.92`
-- [ ] Production API URL is `68.183.45.149:5000`
-- [ ] `next.config.ts` has correct IP (if modified)
-- [ ] `lib/constants.ts` has correct fallback (if modified)
-- [ ] Environment variables use `process.env` with proper fallbacks
+<!-- Link to related issues using #issue_number -->
+
+Closes #
+
+## Changes Made
+
+<!-- List the main changes made in this PR -->
+
+-
+-
+-
 
 ## Testing
+
+<!-- Describe the tests you ran to verify your changes -->
+
 - [ ] Tested locally
-- [ ] Verified API connections work
-- [ ] Checked browser console for errors
+- [ ] All existing tests pass
+- [ ] Added new tests for new features
+- [ ] Manual testing completed
 
 ## Screenshots (if applicable)
-<!-- Add screenshots here -->
 
-## Additional Notes
-<!-- Any additional information -->
+<!-- Add screenshots to help explain your changes -->
+
+## Checklist
+
+- [ ] My code follows the project's style guidelines
+- [ ] I have performed a self-review of my code
+- [ ] I have commented my code, particularly in hard-to-understand areas
+- [ ] I have made corresponding changes to the documentation
+- [ ] My changes generate no new warnings
+- [ ] I have tested my changes locally
+- [ ] Any dependent changes have been merged and published
+
+## Environment Variables
+
+- [ ] No new environment variables added
+- [ ] New environment variables added (documented in .env.example)
+
+## Deployment Notes
+
+<!-- Any special deployment considerations? -->
+
+## Additional Context
+
+<!-- Add any other context about the PR here -->

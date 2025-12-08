@@ -2,7 +2,7 @@
  * Unified API Client
  * Complete integration with backend API
  * Production: http://139.59.165.92:5000
- * Development: http://localhost:3000
+ * Development: http://localhost:3001
  */
 
 // Base configuration

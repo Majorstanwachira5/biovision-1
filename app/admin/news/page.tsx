@@ -1,6 +1,6 @@
 'use client';
 
-import { ArrowLeft, Plus, Search, Filter, Eye, Edit, Trash2 } from 'lucide-react';
+import { Edit, Eye, Filter, Plus, Search, Trash2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 
 const NewsPage = () => {
@@ -63,28 +63,23 @@ const NewsPage = () => {
   };
 
   return (
-    <div className="p-6 bg-gray-50 min-h-screen">
-      <div className="max-w-7xl mx-auto">
-        
-        {/* Header */}
-        <div className="flex items-center justify-between mb-8">
-          <div className="flex items-center">
-            <button
-              onClick={() => router.back()}
-              className="mr-4 p-2 hover:bg-gray-100 rounded-lg transition-colors"
-            >
-              <ArrowLeft className="w-5 h-5 text-gray-600" />
-            </button>
-            <div>
-              <h1 className="text-3xl font-bold text-gray-900 mb-2">News Management</h1>
-              <p className="text-gray-600">Create, edit, and manage news articles</p>
-            </div>
+    <div className="min-h-screen bg-[#F5F5F5]">
+      {/* Header */}
+      <div className="bg-white border-b border-gray-200 px-6 py-4">
+        <div className="flex items-center justify-between">
+          <div>
+            <h1 className="text-2xl font-semibold text-gray-900">News Management</h1>
+            <p className="text-sm text-gray-600 mt-1">Create, edit, and manage news articles</p>
           </div>
-          <button className="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg flex items-center gap-2 transition-colors">
+          <button className="bg-[#2E7D32] hover:bg-[#1B5E20] text-white px-4 py-2 rounded-lg flex items-center gap-2 transition-colors">
             <Plus className="w-4 h-4" />
             Create Article
           </button>
         </div>
+      </div>
+
+      {/* Content */}
+      <div className="px-6 py-6">
 
         {/* Stats Cards */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
@@ -144,7 +139,7 @@ const NewsPage = () => {
           <div className="p-6 border-b border-gray-100">
             <h2 className="text-xl font-semibold text-gray-900">All Articles</h2>
           </div>
-          
+
           <div className="overflow-x-auto">
             <table className="w-full">
               <thead className="bg-gray-50 border-b border-gray-100">
@@ -198,7 +193,7 @@ const NewsPage = () => {
               </tbody>
             </table>
           </div>
-          
+
           <div className="p-6 border-t border-gray-100">
             <div className="flex items-center justify-between">
               <div className="text-sm text-gray-600">

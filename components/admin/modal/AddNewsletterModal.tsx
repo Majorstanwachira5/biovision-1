@@ -1,8 +1,8 @@
 "use client"
 
-import { useRef, useEffect, useState } from "react";
-import { MediaUploader, MediaItem } from '../shared/MediaUploader';
 import { biovisionApi } from '@/lib/api-config';
+import { useEffect, useRef, useState } from "react";
+import { MediaItem, MediaUploader } from '../shared/MediaUploader';
 
 interface ModalProps {
   isOpen: boolean;
@@ -115,39 +115,43 @@ export default function AddNewsletterModal({
 
     setIsCreating(true);
     try {
-      // Calculate scheduled datetime if provided
-      let scheduledAt = null;
+      // Calculate scheduled datetime
+      let scheduledAt = new Date().toISOString();
       if (scheduledDate && scheduledTime && status === 'scheduled') {
         scheduledAt = new Date(`${scheduledDate}T${scheduledTime}`).toISOString();
       }
 
-      // Map to exact BioVision API format for newsletters
-      const newsletterPayload = {
+      // Build payload matching Swagger EXACTLY
+      const newsletterPayload: any = {
         title: titleModal.trim(),
         subject: titleModal.trim(),
         body: description.trim(),
-        scheduledAt: scheduledAt || new Date().toISOString(),
-        createdBy: "3fa85f64-5717-4562-b3fc-2c963f66afa6",
-        imageUrl: uploadedImageUrls.length > 0 ? uploadedImageUrls[0] : null
+        scheduledAt: scheduledAt
       };
 
-      console.log('Creating newsletter with BioVision API:', newsletterPayload);
+      // Add image if uploaded
+      if (uploadedImageUrls.length > 0) {
+        newsletterPayload.imageUrl = uploadedImageUrls[0];
+      }
+
+      console.log('[NEWSLETTER] Creating with payload:', JSON.stringify(newsletterPayload, null, 2));
+
       const response = await biovisionApi.createNewsletter(newsletterPayload);
 
       const newNewsletterId = response.data?.id || `newsletter-${Date.now()}`;
       setNewsletterId(newNewsletterId);
-      console.log('Newsletter created successfully:', response);
+
+      console.log('[NEWSLETTER] ✅ Created successfully:', newNewsletterId);
 
       // Send to test emails if provided
       if (recipientEmail.trim()) {
         try {
           const emailList = recipientEmail.split(',').map(email => email.trim()).filter(Boolean);
-          console.log('Sending newsletter to test emails:', emailList);
           await biovisionApi.sendNewsletterToEmail(newNewsletterId, emailList);
-          alert(`Newsletter created and sent to ${emailList.length} email(s): ${emailList.join(', ')}!`);
+          alert(`Newsletter created and sent to ${emailList.length} email(s)!`);
         } catch (emailError) {
-          console.error('Error sending test emails:', emailError);
-          alert('Newsletter created successfully, but failed to send test emails. Please check the email addresses and try again.');
+          console.error('[NEWSLETTER] Email send error:', emailError);
+          alert('Newsletter created but failed to send test emails.');
         }
       } else {
         alert('Newsletter created successfully!');
@@ -159,7 +163,7 @@ export default function AddNewsletterModal({
 
       onClose();
     } catch (error) {
-      console.error('Error creating newsletter:', error);
+      console.error('[NEWSLETTER] ❌ Error:', error);
       alert('Error creating newsletter. Please try again.');
     } finally {
       setIsCreating(false);

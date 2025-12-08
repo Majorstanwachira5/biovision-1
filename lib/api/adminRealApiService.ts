@@ -4,7 +4,7 @@
 import { mediaService, MediaUploadResponse } from './mediaService';
 
 const API_URLS = {
-  API: process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000',
+  API: process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001',
 };
 
 const API_KEY = process.env.NEXT_PUBLIC_API_KEY || 'your_api_key_here';

@@ -1,12 +1,29 @@
-# Code Owners - Require review for critical files
+# Code Owners for BioVision CRM Service
+# These owners will be automatically requested for review when someone opens a pull request
 
-# Configuration files require review
-next.config.ts @web-masters-ke/admins
-lib/constants/ @web-masters-ke/admins
-lib/api-config.ts @web-masters-ke/admins
-.env* @web-masters-ke/admins
+# Default owners for everything in the repo
+* @web-masters-ke
 
-# Deployment files require review
-.github/workflows/ @web-masters-ke/admins
-Dockerfile @web-masters-ke/admins
-docker-compose.yml @web-masters-ke/admins
+# Environment and configuration files
+.env.example @web-masters-ke
+*.config.* @web-masters-ke
+Dockerfile @web-masters-ke
+docker-compose.yml @web-masters-ke
+
+# CI/CD workflows
+.github/workflows/* @web-masters-ke
+
+# Documentation
+*.md @web-masters-ke
+
+# Core application files
+/app/* @web-masters-ke
+/components/* @web-masters-ke
+/lib/* @web-masters-ke
+
+# API and services
+/lib/api/* @web-masters-ke
+/lib/services/* @web-masters-ke
+
+# Scripts
+/scripts/* @web-masters-ke

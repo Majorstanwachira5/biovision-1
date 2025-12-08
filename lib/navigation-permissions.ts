@@ -103,18 +103,10 @@ export const NAVIGATION_CONFIG: NavigationItem[] = [
   },
   {
     id: 'audit',
-    label: 'Audit Logs',
+    label: 'Audit Logs & Security',
     href: '/admin/audit',
-    icon: 'Shield',
+    icon: 'Server',
     adminOnly: true, // Only admins can access audit logs
-    requiredPermissions: ['system:manage'],
-  },
-  {
-    id: 'access-logs',
-    label: 'Access Logs',
-    href: '/admin/access-logs',
-    icon: 'Activity',
-    adminOnly: true,
     requiredPermissions: ['system:manage'],
   },
   {
@@ -125,11 +117,11 @@ export const NAVIGATION_CONFIG: NavigationItem[] = [
     requiredPermissions: ['products:view'],
   },
   {
-    id: 'questions',
+    id: 'qna',
     label: 'Q&A',
-    href: '/admin/questions',
+    href: '/admin/qna',
     icon: 'MessageSquare',
-    requiredPermissions: ['products:view'],
+    requiredPermissions: ['content:view'],
   },
   {
     id: 'directory',
@@ -160,11 +152,11 @@ export const NAVIGATION_CONFIG: NavigationItem[] = [
     requiredPermissions: ['content:view'],
   },
   {
-    id: 'survey-builder',
-    label: 'Survey Builder',
-    href: '/admin/survey-builder',
-    icon: 'ClipboardList',
-    requiredPermissions: ['surveys:view'],
+    id: 'projects',
+    label: 'Project Management',
+    href: '/admin/projects',
+    icon: 'Folder',
+    requiredPermissions: [], // Everyone can see projects
   },
   {
     id: 'analytics',
@@ -172,6 +164,13 @@ export const NAVIGATION_CONFIG: NavigationItem[] = [
     href: '/admin/analytics',
     icon: 'BarChart3',
     requiredPermissions: ['analytics:view'],
+  },
+  {
+    id: 'indicators',
+    label: 'Indicators',
+    href: '/admin/indicators',
+    icon: 'Activity',
+    requiredPermissions: [], // Everyone can see indicators
   }
 ];
 
@@ -179,29 +178,29 @@ export const NAVIGATION_CONFIG: NavigationItem[] = [
 export const ROLE_NAVIGATION_MAP: Record<string, string[]> = {
   super_admin: [
     'dashboard', 'analytics', 'users', 'content', 'products', 'outlets',
-    'surveys', 'events', 'newsletters', 'media', 'settings', 'audit', 'access-logs',
-    'reviews', 'questions', 'directory', 'news', 'stories', 'learning', 'survey-builder'
+    'surveys', 'events', 'newsletters', 'media', 'settings', 'audit',
+    'reviews', 'qna', 'directory', 'news', 'stories', 'learning', 'projects', 'indicators'
   ],
   admin: [
     'dashboard', 'analytics', 'users', 'content', 'products', 'outlets',
-    'surveys', 'events', 'newsletters', 'media', 'settings', 'audit', 'access-logs',
-    'reviews', 'questions', 'directory', 'news', 'stories', 'learning', 'survey-builder'
+    'surveys', 'events', 'newsletters', 'media', 'settings', 'audit',
+    'reviews', 'qna', 'directory', 'news', 'stories', 'learning', 'projects', 'indicators'
   ],
   content_manager: [
-    'dashboard', 'analytics', 'content', 'events', 'newsletters', 'media'
+    'dashboard', 'analytics', 'content', 'events', 'newsletters', 'media', 'projects'
   ],
   producer: [
-    'dashboard', 'products', 'content', 'media', 'outlets', 'surveys'
+    'dashboard', 'products', 'content', 'media', 'outlets', 'surveys', 'projects'
   ],
   organizer: [
-    'dashboard', 'events', 'content', 'newsletters', 'media'
+    'dashboard', 'events', 'content', 'newsletters', 'media', 'projects'
   ],
   analyst: [
     'dashboard', 'analytics', 'surveys', 'users', 'products',
-    'events', 'content'
+    'events', 'content', 'projects', 'indicators'
   ],
   researcher: [
-    'dashboard', 'surveys', 'analytics', 'content', 'media'
+    'dashboard', 'surveys', 'analytics', 'content', 'media', 'projects', 'indicators'
   ],
   consumer: [
     'dashboard', 'products', 'content', 'events'

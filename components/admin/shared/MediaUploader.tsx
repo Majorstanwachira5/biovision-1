@@ -1,9 +1,9 @@
 'use client';
 
-import React, { useState, useRef } from 'react';
-import { Upload, X, Eye, Trash2, Image, Video, File, CheckCircle, AlertCircle } from 'lucide-react';
 import { biovisionApi } from '@/lib/api-config';
 import { uploadUtils } from '@/lib/upload-utils';
+import { AlertCircle, Eye, File, Image, Trash2, Upload, Video, X } from 'lucide-react';
+import React, { useRef, useState } from 'react';
 
 export interface MediaItem {
   id: number;
@@ -52,7 +52,7 @@ export const MediaUploader: React.FC<MediaUploaderProps> = ({
     if (!files) return;
 
     const fileArray = Array.from(files);
-    
+
     if (!allowMultiple && fileArray.length > 1) {
       setError('Only one file is allowed');
       return;
@@ -77,19 +77,18 @@ export const MediaUploader: React.FC<MediaUploaderProps> = ({
 
     try {
       console.log('[MEDIA-UPLOADER] Uploading file:', file.name, 'to category:', category, 'size:', (file.size / 1024 / 1024).toFixed(2) + 'MB');
-      
+
       // Better progress simulation based on file size
       const fileSize = file.size;
       const isLargeFile = fileSize > 5 * 1024 * 1024; // 5MB
       const progressStep = isLargeFile ? 5 : 15;
       const progressDelay = isLargeFile ? 500 : 200;
-      
+
       const progressInterval = setInterval(() => {
         setUploadProgress(prev => Math.min(prev + progressStep, 85));
       }, progressDelay);
 
       const metadata = {
-        category,
         uploadedAt: new Date().toISOString(),
         originalSize: file.size,
         uploadedBy: 'admin'
@@ -103,34 +102,39 @@ export const MediaUploader: React.FC<MediaUploaderProps> = ({
         console.log('[MEDIA-UPLOADER] Compressed from', uploadUtils.formatFileSize(file.size), 'to', uploadUtils.formatFileSize(processedFile.size));
       }
 
-      const response = await biovisionApi.uploadMedia(processedFile, category, metadata);
-      
+      // Upload with uppercase category as API expects (GENERAL, PRODUCT, etc.)
+      const response = await biovisionApi.uploadMedia(processedFile, category.toUpperCase(), metadata);
+
       clearInterval(progressInterval);
       setUploadProgress(100);
 
-      console.log('[MEDIA-UPLOADER] Upload successful:', response);
+      console.log('[MEDIA-UPLOADER] Upload response:', JSON.stringify(response, null, 2));
 
-      if (response!.success && response!.data) {
-        // Extract URL from various possible response formats
-        const mediaUrl = response!.data.path || response!.data.url || response!.data.file_url || response!.data.publicUrl || '';
-        
-        console.log('[MEDIA-UPLOADER] Media URL extracted:', mediaUrl);
-        
+      if (response && response.success && response.data) {
+        const data = response.data;
+
+        console.log('[MEDIA-UPLOADER] Upload successful!');
+        console.log('[MEDIA-UPLOADER] File URL:', data.url);
+        console.log('[MEDIA-UPLOADER] File ID:', data.id);
+
+        // Map API response to MediaItem format
         const newMedia: MediaItem = {
-                    id: response!.data.id || Date.now(),
-                    uuid: response!.data.uuid || `temp-${Date.now()}`,
-                    filename: response!.data.filename || file.name,
-                    originalName: response!.data.originalName || file.name,
-                    mimeType: file.type,
-                    size: file.size,
-                    path: mediaUrl,
-                    type: file.type.startsWith('image/') ? 'image' :
-                          file.type.startsWith('video/') ? 'video' : 'other',
-                    category,
-                    sizeFormatted: formatFileSize(file.size),
-                    isActive: true,
-                    isPublic: true,
-                    createdAt: new Date().toISOString()        };
+          id: data.id || Date.now(),
+          uuid: data.id || `temp-${Date.now()}`, // API uses id as uuid
+          filename: data.filename || file.name,
+          originalName: data.originalName || file.name,
+          mimeType: data.mimeType || file.type,
+          size: data.size || file.size,
+          path: data.url || data.path || '', // API returns 'url' field
+          type: data.mediaType === 'IMAGE' ? 'image' :
+                data.mediaType === 'VIDEO' ? 'video' :
+                data.mediaType === 'DOCUMENT' ? 'document' : 'other',
+          category: data.category || category,
+          sizeFormatted: formatFileSize(data.size || file.size),
+          isActive: data.isActive !== undefined ? data.isActive : true,
+          isPublic: data.isPublic !== undefined ? data.isPublic : true,
+          createdAt: data.createdAt || new Date().toISOString()
+        };
 
         setMediaList(prev => [...prev, newMedia]);
         onMediaUploaded?.(newMedia);
@@ -138,7 +142,7 @@ export const MediaUploader: React.FC<MediaUploaderProps> = ({
 
     } catch (error) {
       console.error('[MEDIA-UPLOADER] Upload failed:', error);
-      
+
       let errorMessage = 'Upload failed';
       if (error instanceof Error) {
         if (error.message.includes('timeout') || error.message.includes('AbortError')) {
@@ -151,7 +155,7 @@ export const MediaUploader: React.FC<MediaUploaderProps> = ({
           errorMessage = error.message;
         }
       }
-      
+
       setError(errorMessage);
     } finally {
       setUploading(false);
@@ -184,7 +188,7 @@ export const MediaUploader: React.FC<MediaUploaderProps> = ({
   return (
     <div className={`media-uploader ${className}`}>
       {/* Upload Area */}
-      <div 
+      <div
         className="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center hover:border-green-400 transition-colors cursor-pointer"
         onClick={() => fileInputRef.current?.click()}
         onDrop={(e) => {
@@ -198,7 +202,7 @@ export const MediaUploader: React.FC<MediaUploaderProps> = ({
             <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-green-600 mx-auto"></div>
             <p className="text-sm text-gray-600">Uploading... {uploadProgress}%</p>
             <div className="w-full bg-gray-200 rounded-full h-2">
-              <div 
+              <div
                 className="bg-green-600 h-2 rounded-full transition-all duration-300"
                 style={{ width: `${uploadProgress}%` }}
               ></div>

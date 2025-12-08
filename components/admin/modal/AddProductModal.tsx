@@ -174,128 +174,76 @@ export default function AddProductModal({
     setError(null);
     // Validation
     if (!formData.name.trim()) {
-      setError("Please enter a product title");
+      setError("Please enter a product name");
       return;
     }
 
-    if (formData.name.trim().length < 3) {
-      setError("Product title must be at least 3 characters long");
+    if (!formData.categoryId) {
+      setError("Please select a category");
       return;
     }
 
     setIsCreating(true);
     try {
-      // Base payload with required fields
+      // Build payload matching Swagger EXACTLY
       const productPayload: any = {
-        ...formData,
         name: formData.name.trim(),
         description: formData.description.trim(),
-        short_description:
-          formData.short_description.trim() ||
-          formData.description.trim().substring(0, 100),
+        price: parseFloat(formData.price?.toString() || "0"),
+        stock: 0,
+        categoryId: formData.categoryId
       };
 
-      // Conditionally add certification fields to avoid validation errors
-      if (productPayload.certification_status !== "Pending") {
-        productPayload.certification_valid_until =
-          formData.certification_valid_until
-            ? new Date(formData.certification_valid_until).toISOString()
-            : undefined;
-      } else {
-        // Do not send certification fields if status is pending
-        delete productPayload.certification_body;
-        delete productPayload.certification_id;
-        delete productPayload.certification_valid_until;
+      // Add optional nutritional info
+      if (formData.short_description.trim()) {
+        productPayload.nutritionalInfo = formData.short_description.trim();
       }
 
+      // Add certification details if not pending (Swagger format)
+      if (formData.certification_status !== 'Pending' && formData.certification_body) {
+        productPayload.certificationDetails = {
+          certifier: formData.certification_body,
+          date: formData.certification_valid_until || new Date().toISOString()
+        };
+      }
+
+      // Add images in Swagger format (array of objects)
       if (formData.images && formData.images.length > 0) {
-        productPayload.images = formData.images;
+        productPayload.images = formData.images.map((url, index) => ({
+          url: url,
+          isDefault: index === 0,
+          order: index
+        }));
       }
 
-      // Remove fields not accepted by the API
-      delete productPayload.price;
+      // Add availability for selected outlets (Swagger format)
+      if (selectedOutletIds.length > 0) {
+        productPayload.availability = selectedOutletIds.map(outletId => ({
+          outletId: outletId,
+          price: parseFloat(formData.price?.toString() || "0"),
+          stock: 0
+        }));
+      }
 
-      console.log("Creating product with BioVision API:", productPayload);
+      console.log('[PRODUCT] Creating with payload:', JSON.stringify(productPayload, null, 2));
 
       const response = await biovisionApi.createProduct(productPayload);
 
       if (!response.success || !response.data?.id) {
-        throw new Error(response.message || "Failed to create product.");
+        throw new Error(response.message || "Failed to create product");
       }
 
       const newProductId = response.data.id;
-      console.log("Product created successfully:", response);
-
-      // Create outlet-product-availability entries for selected outlets (non-blocking)
-      if (selectedOutletIds.length > 0) {
-        console.log(
-          "Creating outlet-product availability for outlets:",
-          selectedOutletIds
-        );
-
-        // Don't wait for outlet availability - do it in background
-        Promise.all(
-          selectedOutletIds.map(async (outletId) => {
-            try {
-              await biovisionApi.outletProducts.createOutletProduct({
-                outletId,
-                productId: newProductId,
-                isAvailable: true,
-                stock: 0,
-                price: 0,
-              });
-              console.log(`Availability created for outlet ${outletId}`);
-            } catch (error) {
-              console.warn(
-                `Failed to create availability for outlet ${outletId}:`,
-                error
-              );
-            }
-          })
-        )
-          .then(() => {
-            console.log("All outlet-product availability entries processed");
-          })
-          .catch((error) => {
-            console.warn("Some outlet availability entries failed:", error);
-          });
-      }
+      console.log('[PRODUCT] ✅ Created successfully:', newProductId);
 
       if (onProductCreated) {
         onProductCreated(newProductId);
       }
 
-      // The parent component will show a success message
       onClose();
     } catch (error) {
-      console.error("Error creating product:", error);
-
-      // Show more specific error message
-      let errorMessage = "Error creating product. Please try again.";
-      if (error instanceof Error) {
-        if (
-          error.message.includes("timeout") ||
-          error.message.includes("AbortError")
-        ) {
-          errorMessage =
-            "Request timed out. Please check your connection and try again.";
-        } else if (error.message.includes("500")) {
-          errorMessage =
-            "Server error occurred. Please check your input and try again.";
-        } else if (error.message.includes("400")) {
-          errorMessage =
-            "Invalid product data. Please check all required fields.";
-        } else if (
-          error.message.includes("network") ||
-          error.message.includes("fetch")
-        ) {
-          errorMessage =
-            "Network error. Please check your connection and try again.";
-        } else {
-          errorMessage = `Error: ${error.message}`;
-        }
-      }
-
+      console.error('[PRODUCT] ❌ Error:', error);
+      const errorMessage = error instanceof Error ? error.message : "Failed to create product";
       setError(errorMessage);
     } finally {
       setIsCreating(false);
