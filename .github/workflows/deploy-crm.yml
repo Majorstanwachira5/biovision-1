@@ -65,7 +65,10 @@ jobs:
 
       - name: Build Docker image
         run: |
-          docker build -t ${{ env.IMAGE_NAME }}:${{ github.sha }} .
+          docker build \
+            --build-arg NEXT_PUBLIC_API_URL=http://68.183.45.149:5000 \
+            --build-arg NEXT_PUBLIC_AUDIT_SERVICE_URL=http://68.183.45.149:5000 \
+            -t ${{ env.IMAGE_NAME }}:${{ github.sha }} .
           docker tag ${{ env.IMAGE_NAME }}:${{ github.sha }} ${{ env.IMAGE_NAME }}:latest
 
       - name: Run Trivy Container Scan

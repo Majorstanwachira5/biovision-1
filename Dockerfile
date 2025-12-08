@@ -3,6 +3,10 @@
 # ===========================
 FROM node:20-alpine AS builder
 
+# Build arguments for Next.js public env vars
+ARG NEXT_PUBLIC_API_URL=http://68.183.45.149:5000
+ARG NEXT_PUBLIC_AUDIT_SERVICE_URL=http://68.183.45.149:5000
+
 # Install build tools
 RUN apk add --no-cache bash git python3 make g++
 
@@ -16,6 +20,10 @@ RUN npm ci
 
 # Copy source code
 COPY . .
+
+# Set env vars for build
+ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL
+ENV NEXT_PUBLIC_AUDIT_SERVICE_URL=$NEXT_PUBLIC_AUDIT_SERVICE_URL
 
 # Build the application
 RUN npm run build
