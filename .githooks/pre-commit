@@ -1,0 +1,53 @@
+#!/bin/bash
+# Pre-commit hook to prevent committing wrong server IPs
+
+echo "🔍 Checking for incorrect server IPs..."
+
+# Check for wrong IPs in staged files
+WRONG_IPS=("139.59.165.92" "localhost:3000" "localhost:5000")
+CORRECT_IP="68.183.45.149"
+
+FOUND_ISSUES=0
+
+for IP in "${WRONG_IPS[@]}"; do
+    # Check staged files
+    if git diff --cached --name-only | xargs grep -l "$IP" 2>/dev/null; then
+        echo "❌ ERROR: Found '$IP' in staged files!"
+        echo "   Please replace with '$CORRECT_IP:5000'"
+        git diff --cached --name-only | xargs grep -n "$IP" 2>/dev/null
+        FOUND_ISSUES=1
+    fi
+done
+
+# Check critical files specifically
+CRITICAL_FILES=(
+    "next.config.ts"
+    "lib/constants.ts"
+    "lib/constants/index.ts"
+    "lib/api-config.ts"
+    "lib/axios-client.ts"
+)
+
+for FILE in "${CRITICAL_FILES[@]}"; do
+    if git diff --cached --name-only | grep -q "$FILE"; then
+        echo "⚠️  Critical file modified: $FILE"
+        echo "   Verifying configuration..."
+        
+        # Check if file contains correct IP
+        if git show ":$FILE" 2>/dev/null | grep -q "$CORRECT_IP"; then
+            echo "   ✅ Contains correct IP"
+        else
+            echo "   ⚠️  Warning: May need to verify API URL configuration"
+        fi
+    fi
+done
+
+if [ $FOUND_ISSUES -eq 1 ]; then
+    echo ""
+    echo "❌ Commit blocked! Please fix the issues above."
+    echo "   Correct production IP: $CORRECT_IP:5000"
+    exit 1
+fi
+
+echo "✅ All checks passed!"
+exit 0

@@ -1,0 +1,69 @@
+name: Validate Configuration
+
+on:
+  pull_request:
+    branches: [integration, main]
+  push:
+    branches: [integration, main]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check for incorrect server IPs
+        run: |
+          echo "🔍 Checking for incorrect server IPs..."
+          
+          WRONG_IPS=("139.59.165.92" "localhost:3000")
+          FOUND_ISSUES=0
+          
+          for IP in "${WRONG_IPS[@]}"; do
+            if grep -r "$IP" next.config.ts lib/ 2>/dev/null; then
+              echo "❌ ERROR: Found '$IP' in configuration files!"
+              FOUND_ISSUES=1
+            fi
+          done
+          
+          if [ $FOUND_ISSUES -eq 1 ]; then
+            echo "❌ Configuration validation failed!"
+            exit 1
+          fi
+          
+          echo "✅ Configuration validation passed!"
+
+      - name: Verify critical files have correct API URL
+        run: |
+          echo "🔍 Verifying API URL configuration..."
+          
+          CORRECT_IP="68.183.45.149"
+          CRITICAL_FILES=(
+            "next.config.ts"
+            "lib/constants.ts"
+            "lib/constants/index.ts"
+            "lib/api-config.ts"
+          )
+          
+          for FILE in "${CRITICAL_FILES[@]}"; do
+            if [ -f "$FILE" ]; then
+              if grep -q "$CORRECT_IP" "$FILE"; then
+                echo "✅ $FILE: Contains correct IP"
+              else
+                echo "⚠️  $FILE: May need verification"
+              fi
+            fi
+          done
+
+      - name: Check Dockerfile has build args
+        run: |
+          echo "🔍 Checking Dockerfile configuration..."
+          
+          if [ -f "Dockerfile" ]; then
+            if grep -q "ARG NEXT_PUBLIC_API_URL" Dockerfile; then
+              echo "✅ Dockerfile: Has API URL build arg"
+            else
+              echo "❌ ERROR: Dockerfile missing NEXT_PUBLIC_API_URL build arg!"
+              exit 1
+            fi
+          fi

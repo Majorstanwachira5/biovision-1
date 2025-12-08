@@ -1,0 +1,12 @@
+# Code Owners - Require review for critical files
+
+# Configuration files require review
+next.config.ts @web-masters-ke/admins
+lib/constants/ @web-masters-ke/admins
+lib/api-config.ts @web-masters-ke/admins
+.env* @web-masters-ke/admins
+
+# Deployment files require review
+.github/workflows/ @web-masters-ke/admins
+Dockerfile @web-masters-ke/admins
+docker-compose.yml @web-masters-ke/admins
