@@ -247,7 +247,7 @@ export default function DebugLoginPage() {
             <li>
               <strong>Check Environment Variables:</strong>
               <pre className="bg-white p-2 rounded mt-1 text-xs">
-                NEXT_PUBLIC_API_URL=http://139.59.165.92:5000
+                NEXT_PUBLIC_API_URL=http://68.183.45.149:5000
               </pre>
             </li>
             <li>

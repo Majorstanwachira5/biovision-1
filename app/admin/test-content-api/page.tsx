@@ -22,7 +22,7 @@ export default function TestContentAPIPage() {
 
       console.log('=== DIRECT API TEST ===');
       console.log('Token (first 50 chars):', token.substring(0, 50) + '...');
-      console.log('API URL:', 'http://139.59.165.92:5000/content');
+      console.log('API URL:', 'http://68.183.45.149:5000/content');
 
       const payload = {
         title: "Test Article from Direct API",
@@ -35,7 +35,7 @@ export default function TestContentAPIPage() {
 
       console.log('Payload:', payload);
 
-      const response = await fetch('http://139.59.165.92:5000/content', {
+      const response = await fetch('http://68.183.45.149:5000/content', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -134,7 +134,7 @@ export default function TestContentAPIPage() {
       console.log('=== TEST WITH IMAGES ===');
       console.log('Payload:', payload);
 
-      const response = await fetch('http://139.59.165.92:5000/content', {
+      const response = await fetch('http://68.183.45.149:5000/content', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

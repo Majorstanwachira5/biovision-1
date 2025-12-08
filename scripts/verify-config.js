@@ -48,11 +48,11 @@ requiredVars.forEach(varName => {
 const apiUrlMatch = envContent.match(/^NEXT_PUBLIC_API_URL=(.+)$/m);
 if (apiUrlMatch && apiUrlMatch[1].includes('localhost')) {
   console.warn('\n⚠️  WARNING: API URL is set to localhost');
-  console.warn('   For production, use: http://139.59.165.92:5000');
+  console.warn('   For production, use: http://68.183.45.149:5000');
 }
 
 // Check for production backend
-if (apiUrlMatch && apiUrlMatch[1].includes('139.59.165.92:5000')) {
+if (apiUrlMatch && apiUrlMatch[1].includes('68.183.45.149:5000')) {
   console.log('\n✅ Production backend configured correctly!');
 }
 

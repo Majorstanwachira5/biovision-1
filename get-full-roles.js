@@ -2,8 +2,8 @@
 
 const API_CONFIG = {
   USER_SERVICE: {
-    BASE_URL: 'http://139.59.165.92:3010/api/userservice/v1',
-    API_KEY: 'GoIKIens0dvNZeO4BytW1yjBiX9Z9K5e4Jag8SYqtA9uTVrr4YR/U7o/+IlsttifMbqfeZcdqvKWmPaksdxwPQ==',
+    BASE_URL: 'http://68.183.45.149:5000',
+    API_KEY: '',
   }
 };
 
@@ -23,10 +23,10 @@ async function getFullRoles() {
         password: 'password'
       }),
     });
-    
+
     const loginData = await loginResponse.json();
     const token = loginData.tokens.access_token;
-    
+
     // Get roles
     const rolesResponse = await fetch(`${API_CONFIG.USER_SERVICE.BASE_URL}/roles`, {
       method: 'GET',
@@ -37,11 +37,11 @@ async function getFullRoles() {
         'Accept': 'application/json',
       },
     });
-    
+
     const roles = await rolesResponse.json();
     console.log('🎭 COMPLETE ROLES FROM USER SERVICE:');
     console.log(JSON.stringify(roles, null, 2));
-    
+
     // Get users to see role assignments
     const usersResponse = await fetch(`${API_CONFIG.USER_SERVICE.BASE_URL}/users`, {
       method: 'GET',
@@ -52,13 +52,13 @@ async function getFullRoles() {
         'Accept': 'application/json',
       },
     });
-    
+
     const usersData = await usersResponse.json();
     console.log('\n👥 USERS WITH ROLES:');
     usersData.users.forEach(user => {
       console.log(`${user.email}: Role ID ${user.role_id} - ${user.role ? user.role.title : 'Unknown Role'}`);
     });
-    
+
   } catch (error) {
     console.error('Error:', error);
   }

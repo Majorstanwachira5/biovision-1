@@ -5,7 +5,7 @@ const USER_SERVICE_CONFIG = {
   // Use local proxy to avoid CORS issues
   BASE_URL: '/api/user-service-proxy',
   // External API configuration (for server-side proxy)
-  EXTERNAL_BASE_URL: 'http://139.59.165.92:5000/api',
+  EXTERNAL_BASE_URL: `${process.env.NEXT_PUBLIC_API_URL}/api`,
 };
 
 // Interface definitions based on your User Service API
@@ -51,7 +51,7 @@ const getAuthToken = (): string | null => {
 // Create API client with JWT authentication
 const createApiClient = () => {
   const token = getAuthToken();
-  
+
   const baseHeaders: Record<string, string> = {
     'Content-Type': 'application/json',
   };
@@ -66,7 +66,7 @@ const createApiClient = () => {
 
   const apiCall = async (endpoint: string, options: RequestInit = {}) => {
     const url = `${USER_SERVICE_CONFIG.BASE_URL}${endpoint}`;
-    
+
     // Get fresh token for each request
     const currentToken = getAuthToken();
     const requestHeaders: Record<string, string> = {
@@ -77,7 +77,7 @@ const createApiClient = () => {
     if (currentToken) {
       requestHeaders['Authorization'] = `Bearer ${currentToken}`;
     }
-    
+
     console.log(`[USER-SERVICE] Proxy Call: ${options.method || 'GET'} ${url}`, {
       hasToken: !!currentToken,
       endpoint

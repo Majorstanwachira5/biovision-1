@@ -44,7 +44,7 @@ export default function QnAPage() {
       setLoading(true);
 
       // Fetch questions from backend API (GET /questions - Admin endpoint)
-      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://139.59.165.92:5000'}/questions`, {
+      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://68.183.45.149:5000'}/questions`, {
         headers: {
           'Authorization': `Bearer ${localStorage.getItem('token')}`,
           'Content-Type': 'application/json',

@@ -79,7 +79,7 @@ export function AdminUserProvider({ children }: AdminUserProviderProps) {
       // Using stock notifications endpoint: POST /products/{productId}/notify
       // For general notifications, we'll need a dedicated endpoint
       // For now, fetch from a generic notifications endpoint if it exists
-      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://139.59.165.92:5000'}/notifications`, {
+      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://68.183.45.149:5000'}/notifications`, {
         headers: {
           'Authorization': `Bearer ${authService.getToken()}`,
           'Content-Type': 'application/json',

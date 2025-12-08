@@ -1,12 +1,12 @@
 /**
  * Unified API Client
  * Complete integration with backend API
- * Production: http://139.59.165.92:5000
+ * Production: http://68.183.45.149:5000
  * Development: http://localhost:3001
  */
 
 // Base configuration
-export const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://139.59.165.92:5000';
+export const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://68.183.45.149:5000';
 
 // Token management
 export const tokenManager = {

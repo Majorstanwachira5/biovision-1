@@ -4,10 +4,10 @@
  */
 
 import type {
-  AuthResponse,
-  LoginRequest,
-  RegisterRequest,
-  VerifyOTPRequest,
+    AuthResponse,
+    LoginRequest,
+    RegisterRequest,
+    VerifyOTPRequest,
 } from '@/types/api';
 import { apiRequest, tokenManager } from './api-client';
 
@@ -77,7 +77,7 @@ export const authService = {
    * Initiate Google OAuth login
    */
   getGoogleLoginUrl(): string {
-    return `${process.env.NEXT_PUBLIC_API_URL || 'http://139.59.165.92:5000'}/auth/google`;
+    return `${process.env.NEXT_PUBLIC_API_URL || 'http://68.183.45.149:5000'}/auth/google`;
   },
 
   /**
@@ -85,7 +85,7 @@ export const authService = {
    * Initiate Facebook OAuth login
    */
   getFacebookLoginUrl(): string {
-    return `${process.env.NEXT_PUBLIC_API_URL || 'http://139.59.165.92:5000'}/auth/facebook`;
+    return `${process.env.NEXT_PUBLIC_API_URL || 'http://68.183.45.149:5000'}/auth/facebook`;
   },
 
   /**

@@ -1,7 +1,7 @@
 // Media Service API Wrapper
-// Integrates with the media service at http://139.59.165.92:5015/api-docs/
+// Integrates with the media service at http://68.183.45.149:5000/api-docs/
 
-const MEDIA_SERVICE_URL = process.env.NEXT_PUBLIC_MEDIA_SERVICE_URL || 'http://139.59.165.92:5015';
+const MEDIA_SERVICE_URL = process.env.NEXT_PUBLIC_MEDIA_SERVICE_URL || 'http://68.183.45.149:5000';
 
 export interface MediaFile {
   id: string;
@@ -42,7 +42,7 @@ export interface MediaListResponse {
 // Helper function for media service requests
 async function makeMediaRequest(endpoint: string, options: RequestInit = {}) {
   const token = typeof window !== 'undefined' ? localStorage.getItem('token') : null;
-  
+
   const defaultHeaders: Record<string, string> = {};
 
   // Media service doesn't require API key
@@ -89,10 +89,10 @@ async function makeMediaRequest(endpoint: string, options: RequestInit = {}) {
 
   try {
     const response = await fetch(url, config);
-    
+
     console.log('Media service response status:', response.status);
     console.log('Media service response headers:', Object.fromEntries(response.headers.entries()));
-    
+
     if (!response.ok) {
       let errorText = '';
       try {
@@ -100,30 +100,30 @@ async function makeMediaRequest(endpoint: string, options: RequestInit = {}) {
       } catch (e) {
         errorText = 'Failed to read error response';
       }
-      
+
       console.error(`Media Service Error ${response.status}:`, errorText);
       throw new Error(`HTTP ${response.status}: ${errorText}`);
     }
-    
+
     const contentType = response.headers.get('content-type');
     if (contentType && contentType.includes('application/json')) {
       const jsonData = await response.json();
       console.log('Media service response data:', jsonData);
       return jsonData;
     }
-    
+
     const textData = await response.text();
     console.log('Media service response text:', textData);
     return textData;
   } catch (error) {
     console.error('Media Service API Request failed for URL:', url);
     console.error('Error details:', error);
-    
+
     // If it's a network error, provide more helpful message
     if (error instanceof TypeError && error.message.includes('Failed to fetch')) {
       throw new Error(`Network error: Unable to connect to media service at ${url}. Check if the service is running and accessible.`);
     }
-    
+
     // Provide more user-friendly error messages
     if (error instanceof Error) {
       if (error.message.includes('500')) {
@@ -136,7 +136,7 @@ async function makeMediaRequest(endpoint: string, options: RequestInit = {}) {
         throw new Error('Authentication failed. Please check API configuration.');
       }
     }
-    
+
     throw error;
   }
 }
@@ -149,7 +149,7 @@ export const mediaService = {
   async uploadFile(file: File, category?: 'image' | 'video' | 'document'): Promise<MediaUploadResponse> {
     const formData = new FormData();
     formData.append('file', file);
-    
+
     if (category) {
       formData.append('category', category);
     }
@@ -168,14 +168,14 @@ export const mediaService = {
     results: MediaUploadResponse[];
   }> {
     const uploadPromises = files.map(file => this.uploadFile(file, category));
-    
+
     try {
       const results = await Promise.allSettled(uploadPromises);
       return {
         success: true,
-        results: results.map(result => 
-          result.status === 'fulfilled' 
-            ? result.value 
+        results: results.map(result =>
+          result.status === 'fulfilled'
+            ? result.value
             : { success: false, message: result.reason?.message || 'Upload failed', data: null as any }
         ),
       };
@@ -196,7 +196,7 @@ export const mediaService = {
     sortOrder?: 'asc' | 'desc';
   }): Promise<MediaListResponse> {
     const queryParams = new URLSearchParams();
-    
+
     if (params?.page) queryParams.append('page', params.page.toString());
     if (params?.limit) queryParams.append('limit', params.limit.toString());
     if (params?.category) queryParams.append('category', params.category);
@@ -295,7 +295,7 @@ export const mediaService = {
    * Upload image for specific entity (content, product, outlet, etc.)
    */
   async uploadEntityImage(
-    file: File, 
+    file: File,
     entityType: 'content' | 'product' | 'outlet' | 'event' | 'newsletter',
     entityId?: string
   ): Promise<MediaUploadResponse> {
@@ -303,7 +303,7 @@ export const mediaService = {
     const formData = new FormData();
     formData.append('file', file);
     formData.append('category', 'image');
-    
+
     // Add entity metadata as additional form fields (if the service supports it)
     formData.append('entityType', entityType);
     if (entityId) {
@@ -328,7 +328,7 @@ export const mediaService = {
     const formData = new FormData();
     formData.append('file', file);
     formData.append('category', 'video');
-    
+
     // Add entity metadata as additional form fields (if the service supports it)
     formData.append('entityType', entityType);
     if (entityId) {
@@ -352,7 +352,7 @@ export const mediaService = {
     const queryParams = new URLSearchParams();
     queryParams.append('entityType', entityType);
     queryParams.append('entityId', entityId);
-    
+
     if (category) {
       queryParams.append('category', category);
     }
@@ -369,7 +369,7 @@ export const mediaHelpers = {
   isFileTypeSupported(file: File): boolean {
     const supportedTypes = [
       'image/jpeg',
-      'image/jpg', 
+      'image/jpg',
       'image/png',
       'image/gif',
       'image/webp',
@@ -378,7 +378,7 @@ export const mediaHelpers = {
       'video/quicktime',
       'application/pdf',
     ];
-    
+
     return supportedTypes.includes(file.type);
   },
 
@@ -389,11 +389,11 @@ export const mediaHelpers = {
     if (file.type.startsWith('image/')) {
       return 'image';
     }
-    
+
     if (file.type.startsWith('video/')) {
       return 'video';
     }
-    
+
     return 'document';
   },
 
@@ -413,14 +413,14 @@ export const mediaHelpers = {
    */
   validateFileSize(file: File, maxSizeMB = 50): { valid: boolean; message?: string } {
     const maxSizeBytes = maxSizeMB * 1024 * 1024;
-    
+
     if (file.size > maxSizeBytes) {
       return {
         valid: false,
         message: `File size (${this.formatFileSize(file.size)}) exceeds maximum allowed size of ${maxSizeMB}MB`,
       };
     }
-    
+
     return { valid: true };
   },
 

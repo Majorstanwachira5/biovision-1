@@ -1,5 +1,5 @@
 // BioVision API Types and Interfaces
-// Based on http://139.59.165.92:5017/api-docs specifications
+// Based on http://68.183.45.149:5000/api-docs specifications
 
 // ===== Common Types =====
 export interface ApiResponse<T> {

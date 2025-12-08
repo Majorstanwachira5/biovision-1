@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
 // Script to create sample content for testing
-const API_BASE = 'http://139.59.165.92:5000/api';
+const API_BASE = 'http://68.183.45.149:5000/api';
 const API_KEY = 'your_api_key_here'; // Use the unified API key
 
 const sampleContent = [
@@ -44,13 +44,13 @@ const sampleContent = [
 
 async function createSampleContent() {
   console.log('🌱 Creating sample content for testing...\n');
-  
+
   for (let i = 0; i < sampleContent.length; i++) {
     const content = sampleContent[i];
-    
+
     try {
       console.log(`${i + 1}. Creating: "${content.title}"`);
-      
+
       const response = await fetch(`${API_BASE}/api/v1/content`, {
         method: 'POST',
         headers: {
@@ -59,7 +59,7 @@ async function createSampleContent() {
         },
         body: JSON.stringify(content)
       });
-      
+
       if (response.ok) {
         const result = await response.json();
         console.log(`   ✅ Created successfully (ID: ${result.id || 'unknown'})`);
@@ -67,15 +67,15 @@ async function createSampleContent() {
         const errorText = await response.text();
         console.log(`   ❌ Failed: ${response.status} - ${errorText}`);
       }
-      
+
       // Small delay between requests
       await new Promise(resolve => setTimeout(resolve, 500));
-      
+
     } catch (error) {
       console.log(`   ❌ Error: ${error.message}`);
     }
   }
-  
+
   console.log('\n🎉 Sample content creation completed!');
   console.log('💡 You can now refresh your dashboard to see the Top Performing Stories.');
 }

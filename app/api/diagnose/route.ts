@@ -8,7 +8,7 @@ const getServiceUrls = (): string[] => {
   const urls: string[] = [];
 
   // If we're in production and using the external IP, try localhost first
-  if (process.env.NODE_ENV === 'production' && USER_SERVICE_BASE_URL.includes('139.59.165.92')) {
+  if (process.env.NODE_ENV === 'production' && USER_SERVICE_BASE_URL.includes('68.183.45.149')) {
     urls.push('http://localhost:3010');
   }
 
@@ -24,7 +24,7 @@ async function testConnection(baseUrl: string): Promise<any> {
   try {
     const healthUrl = `${baseUrl}/api/userservice/v1/health/check`;
     console.log(`Testing connection to: ${healthUrl}`);
-    
+
     const response = await fetch(healthUrl, {
       method: 'GET',
       headers: {
@@ -38,7 +38,7 @@ async function testConnection(baseUrl: string): Promise<any> {
     });
 
     const responseText = await response.text();
-    
+
     return {
       url: healthUrl,
       status: response.status,
@@ -97,8 +97,8 @@ export async function GET(request: NextRequest) {
         'Check firewall settings and network connectivity',
         'Consider running: curl http://localhost:3010/api/userservice/v1/health/check on the server'
       ] : []
-    }, { 
-      status: diagnosticResults.some(r => r.success) ? 200 : 503 
+    }, {
+      status: diagnosticResults.some(r => r.success) ? 200 : 503
     });
 
   } catch (error) {
@@ -122,11 +122,11 @@ export async function POST(request: NextRequest) {
 
     console.log(`Testing specific URL: ${testUrl} with operation: ${operation || 'health'}`);
 
-    const endpoint = operation === 'signin' 
+    const endpoint = operation === 'signin'
       ? '/api/userservice/v1/auth/signin'
       : '/api/userservice/v1/health/check';
-    
-    const testData = operation === 'signin' 
+
+    const testData = operation === 'signin'
       ? { email: 'test@example.com', password: 'test123', login_type: 'email' }
       : undefined;
 
