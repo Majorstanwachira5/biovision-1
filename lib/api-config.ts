@@ -8,7 +8,7 @@ import {
 // Unified API configuration
 export const API_CONFIG = {
   API_SERVICE: {
-    BASE_URL: process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000',
+    BASE_URL: process.env.NEXT_PUBLIC_API_URL || 'http://68.183.45.149:5000',
     API_KEY: "", // Unified app doesn't require API key
   },
 
