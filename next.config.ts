@@ -15,7 +15,7 @@ const nextConfig: NextConfig = {
   },
 
   images: {
-    domains: ['images.unsplash.com', 'api.builder.io', '139.59.165.92', 'localhost'],
+    domains: ['images.unsplash.com', 'api.builder.io', '68.183.45.149', 'localhost'],
     formats: ['image/webp', 'image/avif'],
   },
 
@@ -33,14 +33,14 @@ const nextConfig: NextConfig = {
   },
 
   env: {
-    NEXT_PUBLIC_API_URL: 'http://139.59.165.92:5000',
+    NEXT_PUBLIC_API_URL: process.env.NEXT_PUBLIC_API_URL || 'http://68.183.45.149:5000',
   },
 
   async rewrites() {
     return [
       {
         source: '/api/proxy/:path*',
-        destination: 'http://139.59.165.92:5000/:path*',
+        destination: `${process.env.NEXT_PUBLIC_API_URL || 'http://68.183.45.149:5000'}/:path*`,
       },
     ]
   }
