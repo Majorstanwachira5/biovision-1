@@ -19,11 +19,11 @@ if (!fs.existsSync(packagePath)) {
 // Test basic API connectivity
 async function testBiovisionAPI() {
   try {
-    console.log('🔄 Testing BioVision API at http://139.59.165.92:5017...\n');
+    console.log('🔄 Testing BioVision API at http://68.183.45.149:5000...\n');
 
     const apiKey = process.env.NEXT_PUBLIC_BIOVISION_API_KEY || 'GoIKIens0dvNZeO4BytW1yjBiX9Z9K5e4Jag8SYqtA9uTVrr4YR/U7o/+IlsttifMbqfeZcdqvKWmPaksdxwPQ==';
-    const baseUrl = 'http://139.59.165.92:5017';
-    
+    const baseUrl = 'http://68.183.45.149:5000';
+
     // Test health endpoint
     const healthResponse = await fetch(`${baseUrl}/health`, {
       headers: {
@@ -165,12 +165,12 @@ async function testBiovisionAPI() {
     console.log('1. Start your Next.js development server: npm run dev');
     console.log('2. Test the integration in your application');
     console.log('3. Check the browser console for any CORS issues');
-    
+
   } catch (error) {
     console.error('❌ Test failed:', error.message);
     console.error('\nTroubleshooting:');
     console.error('1. Check if the BioVision API service is running');
-    console.error('2. Verify network connectivity to http://139.59.165.92:5017');
+    console.error('2. Verify network connectivity to http://68.183.45.149:5000');
     console.error('3. Confirm the API key is correct');
     console.error('4. Check firewall settings');
     process.exit(1);
