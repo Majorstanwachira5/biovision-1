@@ -1160,6 +1160,16 @@ export const biovisionApi = {
     });
   },
 
+  async deleteSubmission(submissionId: string) {
+    return apiRequest<any>(`${API_CONFIG.ENDPOINTS.SUBMISSIONS}/${submissionId}`, {
+      method: 'DELETE'
+    });
+  },
+
+  async getSubmission(submissionId: string) {
+    return apiRequest<any>(`${API_CONFIG.ENDPOINTS.SUBMISSIONS}/${submissionId}`);
+  },
+
   // Stats
   async getStats() {
     return apiRequest<any>(API_CONFIG.ENDPOINTS.STATS);
