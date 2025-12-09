@@ -129,6 +129,7 @@ jobs:
           username: ${{ secrets.SERVER_USER }}
           key: ${{ secrets.SERVER_SSH_KEY }}
           port: ${{ secrets.SERVER_PORT || 22 }}
+          command_timeout: 10m
           script: |
             set -e
             cd /tmp
@@ -167,8 +168,8 @@ jobs:
                 --restart unless-stopped \
                 ${{ env.IMAGE_NAME }}:latest
               
-              # Cleanup old images
-              docker image prune -f
+              # Cleanup old images with timeout
+              timeout 60 docker image prune -f || echo "Image cleanup timeout, continuing..."
               
               echo "Deployment successful"
             else
