@@ -97,7 +97,7 @@ jobs:
         run: docker save ${{ env.IMAGE_NAME }}:latest | gzip > crm-image.tar.gz
 
       - name: Upload artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: crm-docker-image
           path: crm-image.tar.gz
