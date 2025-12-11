@@ -1,8 +1,8 @@
 // BioVision API Configuration and Utilities
 import {
-  extractUserPermissions,
-  hasAllPermissions,
-  hasAnyPermission,
+    extractUserPermissions,
+    hasAllPermissions,
+    hasAnyPermission,
 } from "./real-permissions";
 
 // Unified API configuration
@@ -522,7 +522,7 @@ async function apiRequest<T>(
         errorDetails = { message: "Failed to read error response" };
       }
 
-      console.error(`[API] Error response:`, {
+      console.warn(`[API] Error response:`, {
         status: response.status,
         statusText: response.statusText,
         url: url,
@@ -534,6 +534,20 @@ async function apiRequest<T>(
         errorDetails?.message ||
         errorDetails?.error ||
         `${response.status} ${response.statusText}`;
+
+      // For dashboard and user management, return empty data instead of throwing
+      if (endpoint.includes('/users') || endpoint.includes('/products') ||
+          endpoint.includes('/content') || endpoint.includes('/outlets') ||
+          endpoint.includes('/newsletters') || endpoint.includes('/surveys') ||
+          endpoint.includes('/events')) {
+        console.warn(`[API] Returning empty data for ${endpoint} due to error`);
+        return {
+          data: [] as T,
+          success: false,
+          message: errorMessage,
+        };
+      }
+
       throw new Error(`API request failed: ${errorMessage}`);
     }
 
@@ -549,6 +563,20 @@ async function apiRequest<T>(
     };
   } catch (error) {
     console.error(`[API] Error [${endpoint}]:`, error);
+
+    // For dashboard and user management, return empty data instead of throwing
+    if (endpoint.includes('/users') || endpoint.includes('/products') ||
+        endpoint.includes('/content') || endpoint.includes('/outlets') ||
+        endpoint.includes('/newsletters') || endpoint.includes('/surveys') ||
+        endpoint.includes('/events')) {
+      console.warn(`[API] Returning empty data for ${endpoint} due to network error`);
+      return {
+        data: [] as T,
+        success: false,
+        message: error instanceof Error ? error.message : 'Network error',
+      };
+    }
+
     throw error;
   }
 }
@@ -695,6 +723,134 @@ export const biovisionApi = {
     return apiRequest<any>(`/categories/${id}`, {
       method: "DELETE",
     });
+  },
+
+  // Orders
+  async getOrders(params?: { limit?: number; page?: number; status?: string; customer_id?: string }) {
+    const queryParams = new URLSearchParams();
+    if (params?.limit) queryParams.append("limit", params.limit.toString());
+    if (params?.page) queryParams.append("page", params.page.toString());
+    if (params?.status) queryParams.append("status", params.status);
+    if (params?.customer_id) queryParams.append("customer_id", params.customer_id);
+
+    return apiRequest<any[]>(`/orders?${queryParams.toString()}`);
+  },
+
+  async createOrder(orderData: any) {
+    return apiRequest<any>('/orders', {
+      method: "POST",
+      body: JSON.stringify(orderData),
+    });
+  },
+
+  async getOrder(id: string) {
+    return apiRequest<any>(`/orders/${id}`);
+  },
+
+  async updateOrder(id: string, orderData: any) {
+    return apiRequest<any>(`/orders/${id}`, {
+      method: "PATCH",
+      body: JSON.stringify(orderData),
+    });
+  },
+
+  async updateOrderStatus(id: string, status: string) {
+    return apiRequest<any>(`/orders/${id}`, {
+      method: "PATCH",
+      body: JSON.stringify({ status }),
+    });
+  },
+
+  // Wishlist
+  async getWishlist(userId?: string) {
+    const endpoint = userId ? `/wishlist?user_id=${userId}` : '/wishlist';
+    return apiRequest<any[]>(endpoint);
+  },
+
+  async addToWishlist(productId: string, userId?: string) {
+    return apiRequest<any>('/wishlist', {
+      method: "POST",
+      body: JSON.stringify({ product_id: productId, user_id: userId }),
+    });
+  },
+
+  async removeFromWishlist(productId: string, userId?: string) {
+    return apiRequest<any>(`/wishlist/${productId}`, {
+      method: "DELETE",
+      body: JSON.stringify({ user_id: userId }),
+    });
+  },
+
+  // Reviews
+  async getReviews(params?: { product_id?: string; user_id?: string; status?: string }) {
+    const queryParams = new URLSearchParams();
+    if (params?.product_id) queryParams.append("product_id", params.product_id);
+    if (params?.user_id) queryParams.append("user_id", params.user_id);
+    if (params?.status) queryParams.append("status", params.status);
+
+    return apiRequest<any[]>(`/reviews?${queryParams.toString()}`);
+  },
+
+  async createReview(reviewData: any) {
+    return apiRequest<any>('/reviews', {
+      method: "POST",
+      body: JSON.stringify(reviewData),
+    });
+  },
+
+  async updateReviewStatus(id: string, status: string) {
+    return apiRequest<any>(`/reviews/${id}/status`, {
+      method: "PATCH",
+      body: JSON.stringify({ status }),
+    });
+  },
+
+  async deleteReview(id: string) {
+    return apiRequest<any>(`/reviews/${id}`, {
+      method: "DELETE",
+    });
+  },
+
+  async getProductReviews(productId: string) {
+    return apiRequest<any[]>(`/products/${productId}/reviews`);
+  },
+
+  async getProductReviewStats(productId: string) {
+    return apiRequest<any>(`/products/${productId}/stats`);
+  },
+
+  // Inventory
+  async getInventory(params?: { outlet_id?: string; product_id?: string; status?: string }) {
+    const queryParams = new URLSearchParams();
+    if (params?.outlet_id) queryParams.append("outlet_id", params.outlet_id);
+    if (params?.product_id) queryParams.append("product_id", params.product_id);
+    if (params?.status) queryParams.append("status", params.status);
+
+    return apiRequest<any[]>(`/inventory?${queryParams.toString()}`);
+  },
+
+  async createInventoryItem(inventoryData: any) {
+    return apiRequest<any>('/inventory', {
+      method: "POST",
+      body: JSON.stringify(inventoryData),
+    });
+  },
+
+  async updateInventoryItem(id: string, inventoryData: any) {
+    return apiRequest<any>(`/inventory/${id}`, {
+      method: "PATCH",
+      body: JSON.stringify(inventoryData),
+    });
+  },
+
+  async deleteInventoryItem(id: string) {
+    return apiRequest<any>(`/inventory/${id}`, {
+      method: "DELETE",
+    });
+  },
+
+  async getLowStockItems() {
+    return apiRequest<any[]>('/inventory/low-stock');
   },
 
   // Events

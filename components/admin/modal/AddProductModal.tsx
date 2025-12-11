@@ -132,6 +132,13 @@ export default function AddProductModal({
     }
   };
 
+  const removeImage = (indexToRemove: number) => {
+    setFormData((prev) => ({
+      ...prev,
+      images: prev.images.filter((_, index) => index !== indexToRemove),
+    }));
+  };
+
   // Load product categories
   const loadCategories = async () => {
     try {
@@ -776,21 +783,38 @@ export default function AddProductModal({
 
                   {formData.images.length > 0 && (
                     <div className="mt-3 p-3 bg-green-50 border border-green-200 rounded-lg">
-                      <p className="text-sm text-green-800 font-medium">
+                      <p className="text-sm text-green-800 font-medium mb-3">
                         ✓ {formData.images.length} image
                         {formData.images.length > 1 ? "s" : ""} uploaded
                         successfully
                       </p>
-                      <div className="mt-2 flex flex-wrap gap-2">
+                      <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-2">
                         {formData.images.map((url, index) => (
-                          <img
-                            key={index}
-                            src={url}
-                            alt={`Upload ${index + 1}`}
-                            className="w-16 h-16 object-cover rounded border"
-                          />
+                          <div key={index} className="relative group">
+                            <img
+                              src={url}
+                              alt={`Upload ${index + 1}`}
+                              className="w-full h-16 object-cover rounded border"
+                            />
+                            <button
+                              type="button"
+                              onClick={() => removeImage(index)}
+                              className="absolute -top-1 -right-1 w-5 h-5 bg-red-500 text-white rounded-full text-xs flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
+                              title="Remove image"
+                            >
+                              ×
+                            </button>
+                            {index === 0 && (
+                              <div className="absolute bottom-0 left-0 right-0 bg-green-600 text-white text-xs text-center py-1 rounded-b">
+                                Main
+                              </div>
+                            )}
+                          </div>
                         ))}
                       </div>
+                      <p className="text-xs text-green-600 mt-2">
+                        💡 First image will be used as the main product image
+                      </p>
                     </div>
                   )}
                 </div>

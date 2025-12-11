@@ -110,11 +110,39 @@ export const NAVIGATION_CONFIG: NavigationItem[] = [
     requiredPermissions: ['system:manage'],
   },
   {
+    id: 'categories',
+    label: 'Categories',
+    href: '/admin/categories',
+    icon: 'Tag',
+    requiredPermissions: ['products:view'],
+  },
+  {
+    id: 'orders',
+    label: 'Orders',
+    href: '/admin/orders',
+    icon: 'ShoppingBag',
+    requiredPermissions: ['orders:view'],
+  },
+  {
+    id: 'wishlist',
+    label: 'Wishlist',
+    href: '/admin/wishlist',
+    icon: 'Heart',
+    requiredPermissions: ['products:view'],
+  },
+  {
     id: 'reviews',
     label: 'Reviews',
     href: '/admin/reviews',
     icon: 'Star',
     requiredPermissions: ['products:view'],
+  },
+  {
+    id: 'inventory',
+    label: 'Inventory',
+    href: '/admin/inventory',
+    icon: 'Package',
+    requiredPermissions: ['inventory:view'],
   },
   {
     id: 'qna',
@@ -177,12 +205,12 @@ export const NAVIGATION_CONFIG: NavigationItem[] = [
 // Define which navigation items are visible to each role
 export const ROLE_NAVIGATION_MAP: Record<string, string[]> = {
   super_admin: [
-    'dashboard', 'analytics', 'users', 'content', 'products', 'outlets',
+    'dashboard', 'analytics', 'users', 'content', 'products', 'categories', 'orders', 'wishlist', 'inventory', 'outlets',
     'surveys', 'events', 'newsletters', 'media', 'settings', 'audit',
     'reviews', 'qna', 'directory', 'news', 'stories', 'learning', 'projects', 'indicators'
   ],
   admin: [
-    'dashboard', 'analytics', 'users', 'content', 'products', 'outlets',
+    'dashboard', 'analytics', 'users', 'content', 'products', 'categories', 'orders', 'wishlist', 'inventory', 'outlets',
     'surveys', 'events', 'newsletters', 'media', 'settings', 'audit',
     'reviews', 'qna', 'directory', 'news', 'stories', 'learning', 'projects', 'indicators'
   ],

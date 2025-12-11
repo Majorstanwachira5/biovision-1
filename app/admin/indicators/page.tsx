@@ -56,23 +56,35 @@ export default function IndicatorsPage() {
     try {
       setLoading(true);
 
-      // Fetch real data from APIs
-      const [usersRes, productsRes, outletsRes, contentRes, eventsRes, newslettersRes] =
-        await Promise.allSettled([
-          biovisionApi.getUsers(),
-          biovisionApi.getProducts(),
-          biovisionApi.getOutlets(),
-          biovisionApi.getContent(),
-          biovisionApi.getEvents(),
-          biovisionApi.getNewsletters(),
-        ]);
+      // Load data with proper error handling - don't fail if some APIs are down
+      const loadApiData = async (apiCall: () => Promise<any>, name: string) => {
+        try {
+          const response = await apiCall();
+          console.log(`[INDICATORS] ${name} API success:`, response?.data?.length || 'N/A');
+          return response?.data || [];
+        } catch (error) {
+          console.warn(`[INDICATORS] ${name} API failed:`, error);
+          return []; // Return empty array instead of failing
+        }
+      };
 
-      const users = usersRes.status === "fulfilled" ? usersRes.value.data || [] : [];
-      const products = productsRes.status === "fulfilled" ? productsRes.value.data || [] : [];
-      const outlets = outletsRes.status === "fulfilled" ? outletsRes.value.data || [] : [];
-      const content = contentRes.status === "fulfilled" ? contentRes.value.data || [] : [];
-      const events = eventsRes.status === "fulfilled" ? eventsRes.value.data || [] : [];
-      const newsletters = newslettersRes.status === "fulfilled" ? newslettersRes.value.data?.data || newslettersRes.value.data || [] : [];
+      // Load all data with individual error handling
+      const [users, products, outlets, content, events, newsletters] = await Promise.all([
+        loadApiData(() => biovisionApi.getUsers(), 'Users'),
+        loadApiData(() => biovisionApi.getProducts(), 'Products'),
+        loadApiData(() => biovisionApi.getOutlets(), 'Outlets'),
+        loadApiData(() => biovisionApi.getContent(), 'Content'),
+        loadApiData(() => biovisionApi.getEvents(), 'Events'),
+        loadApiData(() => biovisionApi.getNewsletters(), 'Newsletters'),
+      ]);
+
+      // Ensure all data is arrays
+      const safeUsers = Array.isArray(users) ? users : [];
+      const safeProducts = Array.isArray(products) ? products : [];
+      const safeOutlets = Array.isArray(outlets) ? outlets : [];
+      const safeContent = Array.isArray(content) ? content : [];
+      const safeEvents = Array.isArray(events) ? events : [];
+      const safeNewsletters = Array.isArray(newsletters) ? newsletters : [];
 
       // Calculate growth rates
       const calculateGrowth = (items: any[], dateField: string) => {
@@ -87,8 +99,8 @@ export default function IndicatorsPage() {
         {
           id: "1",
           title: "Total Users",
-          value: users.length,
-          change: calculateGrowth(users, "created_at"),
+          value: safeUsers.length,
+          change: calculateGrowth(safeUsers, "created_at"),
           trend: "up",
           icon: "Users",
           color: "bg-blue-100 text-blue-600",
@@ -97,8 +109,8 @@ export default function IndicatorsPage() {
         {
           id: "2",
           title: "Active Products",
-          value: products.length,
-          change: calculateGrowth(products, "created_at"),
+          value: safeProducts.length,
+          change: calculateGrowth(safeProducts, "created_at"),
           trend: "up",
           icon: "Package",
           color: "bg-green-100 text-green-600",
@@ -107,8 +119,8 @@ export default function IndicatorsPage() {
         {
           id: "3",
           title: "Total Outlets",
-          value: outlets.length,
-          change: calculateGrowth(outlets, "createdAt"),
+          value: safeOutlets.length,
+          change: calculateGrowth(safeOutlets, "createdAt"),
           trend: "up",
           icon: "ShoppingCart",
           color: "bg-purple-100 text-purple-600",
@@ -117,8 +129,8 @@ export default function IndicatorsPage() {
         {
           id: "4",
           title: "Content Items",
-          value: content.length,
-          change: calculateGrowth(content, "createdAt"),
+          value: safeContent.length,
+          change: calculateGrowth(safeContent, "createdAt"),
           trend: "up",
           icon: "FileText",
           color: "bg-orange-100 text-orange-600",
@@ -127,8 +139,8 @@ export default function IndicatorsPage() {
         {
           id: "5",
           title: "Upcoming Events",
-          value: events.length,
-          change: calculateGrowth(events, "createdAt"),
+          value: safeEvents.length,
+          change: calculateGrowth(safeEvents, "createdAt"),
           trend: "up",
           icon: "Calendar",
           color: "bg-pink-100 text-pink-600",
@@ -137,8 +149,8 @@ export default function IndicatorsPage() {
         {
           id: "6",
           title: "Newsletters Sent",
-          value: newsletters.filter((n: any) => n.status === "sent").length,
-          change: calculateGrowth(newsletters, "createdAt"),
+          value: safeNewsletters.filter((n: any) => n.status === "sent").length,
+          change: calculateGrowth(safeNewsletters, "createdAt"),
           trend: "up",
           icon: "Mail",
           color: "bg-indigo-100 text-indigo-600",
