@@ -12,7 +12,7 @@
  * - Events and newsletters
  * - Orders and reviews
  * - Inventory items
- * - Wishlist entries
+
  *
  * Usage: node scripts/seed-database.js
  */

@@ -144,7 +144,7 @@ const main = async () => {
   console.log('\n🔗 Available Features:');
   console.log('   📂 Categories Management - /admin/categories');
   console.log('   🛒 Orders Management - /admin/orders');
-  console.log('   💝 Wishlist Management - /admin/wishlist');
+
   console.log('   ⭐ Reviews Management - /admin/reviews');
   console.log('   📦 Inventory Management - /admin/inventory');
   console.log('   👥 Users Management - /admin/users');

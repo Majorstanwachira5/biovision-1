@@ -761,25 +761,7 @@ export const biovisionApi = {
     });
   },
 
-  // Wishlist
-  async getWishlist(userId?: string) {
-    const endpoint = userId ? `/wishlist?user_id=${userId}` : '/wishlist';
-    return apiRequest<any[]>(endpoint);
-  },
 
-  async addToWishlist(productId: string, userId?: string) {
-    return apiRequest<any>('/wishlist', {
-      method: "POST",
-      body: JSON.stringify({ product_id: productId, user_id: userId }),
-    });
-  },
-
-  async removeFromWishlist(productId: string, userId?: string) {
-    return apiRequest<any>(`/wishlist/${productId}`, {
-      method: "DELETE",
-      body: JSON.stringify({ user_id: userId }),
-    });
-  },
 
   // Reviews
   async getReviews(params?: { product_id?: string; user_id?: string; status?: string }) {
