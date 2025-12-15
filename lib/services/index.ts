@@ -11,7 +11,7 @@ export { contactService } from './contact.service';
 export { contentService } from './content.service';
 export { eventService } from './event.service';
 export { healthService } from './health.service';
-export { mediaService } from './media.service';
+export { mediaHelpers, mediaService } from './media.service';
 export { newsletterService } from './newsletter.service';
 export { notificationService } from './notification.service';
 export { outletService } from './outlet.service';
