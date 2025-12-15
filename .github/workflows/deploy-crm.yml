@@ -92,21 +92,19 @@ jobs:
       - name: Deploy to AWS EC2
         uses: appleboy/ssh-action@v1.0.3
         with:
-          host: ${{ secrets.AWS_EC2_HOST }}
-          username: ${{ secrets.AWS_EC2_USER }}
+          host: 3.8.94.105
+          username: ec2-user
           key: ${{ secrets.AWS_EC2_SSH_KEY }}
           port: 22
           command_timeout: 15m
-          envs: GITHUB_TOKEN,GITHUB_ACTOR
           script: |
             set -e
             
-            # Set GitHub environment variables for GHCR login
-            export GITHUB_TOKEN="${{ secrets.GITHUB_TOKEN }}"
-            export GITHUB_ACTOR="${{ github.actor }}"
+            # Login to GHCR
+            echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
             
             # Use deployment script
-            /opt/biovision/deploy.sh biovision-crm ${{ env.IMAGE_NAME }}:latest ${{ env.PORT }} .env.crm
+            /opt/biovision/deploy.sh biovision-crm ghcr.io/web-masters-ke/biovision-crm:latest 3001 .env.crm
 
       - name: Sync static assets to S3
         run: |
