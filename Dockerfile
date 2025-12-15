@@ -1,11 +1,11 @@
 # ===========================
 # Stage 1: Builder
 # ===========================
-FROM node:25-alpine AS builder
+FROM node:18-alpine AS builder
 
 # Build arguments for Next.js public env vars
-ARG NEXT_PUBLIC_API_URL=http://68.183.45.149:5000
-ARG NEXT_PUBLIC_AUDIT_SERVICE_URL=http://68.183.45.149:5000
+ARG NEXT_PUBLIC_API_URL=http://3.8.94.105/api
+ARG NEXT_PUBLIC_BACKEND_URL=http://3.8.94.105/api
 
 # Install build tools
 RUN apk add --no-cache bash git python3 make g++
@@ -23,7 +23,7 @@ COPY . .
 
 # Set env vars for build
 ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL
-ENV NEXT_PUBLIC_AUDIT_SERVICE_URL=$NEXT_PUBLIC_AUDIT_SERVICE_URL
+ENV NEXT_PUBLIC_BACKEND_URL=$NEXT_PUBLIC_BACKEND_URL
 
 # Build the application
 RUN npm run build
@@ -31,7 +31,7 @@ RUN npm run build
 # ===========================
 # Stage 2: Production Runner
 # ===========================
-FROM node:25-alpine AS runner
+FROM node:18-alpine AS runner
 
 WORKDIR /app
 
