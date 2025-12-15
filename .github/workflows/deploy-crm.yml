@@ -12,7 +12,7 @@ permissions:
   packages: write
 
 env:
-  IMAGE_NAME: biovision-crm
+  IMAGE_NAME: ghcr.io/${{ github.repository_owner }}/biovision-crm
   CONTAINER_NAME: biovision-crm
   PORT: 3001
 

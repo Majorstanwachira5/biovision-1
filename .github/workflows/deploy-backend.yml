@@ -1,0 +1,90 @@
+name: Deploy Backend
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: 'Environment to deploy to'
+        required: true
+        default: 'production'
+        type: choice
+        options:
+          - production
+          - staging
+  push:
+    branches:
+      - main
+    paths:
+      - 'backend/**'
+      - '.github/workflows/deploy-backend.yml'
+
+env:
+  REGISTRY: ghcr.io
+  IMAGE_NAME: ghcr.io/web-masters-ke/biovision-backend
+
+jobs:
+  deploy:
+    name: Deploy Backend to Production
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
+    environment:
+      name: ${{ github.event.inputs.environment || 'production' }}
+      url: http://68.183.45.149:5000
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Deploy to Server
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.SERVER_HOST }}
+          username: ${{ secrets.SERVER_USER }}
+          key: ${{ secrets.SERVER_SSH_KEY }}
+          port: ${{ secrets.SERVER_PORT || 22 }}
+          script: |
+            echo "🚀 Starting Backend Deployment..."
+            
+            # Navigate to deployment directory
+            cd /opt/biovision
+            
+            # Pull latest backend image
+            echo "📥 Pulling latest backend image..."
+            docker pull ${{ env.IMAGE_NAME }}:latest
+            
+            # Update backend service using docker-compose
+            echo "🔄 Updating backend service..."
+            docker-compose pull backend
+            docker-compose up -d backend
+            
+            # Wait for service to start
+            echo "⏳ Waiting for backend to start..."
+            sleep 15
+            
+            # Health check
+            echo "🧪 Running health check..."
+            if curl -f -s http://localhost:5000/products > /dev/null; then
+              echo "✅ Backend deployment successful!"
+              echo "📊 Service status:"
+              docker-compose ps backend
+            else
+              echo "❌ Backend health check failed!"
+              echo "📋 Container logs:"
+              docker-compose logs --tail=20 backend
+              exit 1
+            fi
+            
+            # Cleanup old images
+            echo "🧹 Cleaning up old images..."
+            docker image prune -f
+            
+            echo "🎉 Deployment completed successfully!"
+
+      - name: Notify Deployment Status
+        if: always()
+        run: |
+          if [ "${{ job.status }}" == "success" ]; then
+            echo "✅ Backend deployed successfully to ${{ github.event.inputs.environment || 'production' }}"
+          else
+            echo "❌ Backend deployment failed"
+          fi
