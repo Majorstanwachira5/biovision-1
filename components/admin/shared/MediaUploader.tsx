@@ -2,6 +2,7 @@
 
 import { biovisionApi } from '@/lib/api-config';
 import { uploadUtils } from '@/lib/upload-utils';
+import { getMediaUrl } from '@/lib/media-utils';
 import { AlertCircle, Eye, File, Image, Trash2, Upload, Video, X } from 'lucide-react';
 import React, { useRef, useState } from 'react';
 
@@ -125,7 +126,7 @@ export const MediaUploader: React.FC<MediaUploaderProps> = ({
           originalName: data.originalName || file.name,
           mimeType: data.mimeType || file.type,
           size: data.size || file.size,
-          path: data.url || data.path || '', // API returns 'url' field
+          path: getMediaUrl(data.url || data.path || ''), // Use CDN-aware URL helper
           type: data.mediaType === 'IMAGE' ? 'image' :
                 data.mediaType === 'VIDEO' ? 'video' :
                 data.mediaType === 'DOCUMENT' ? 'document' : 'other',

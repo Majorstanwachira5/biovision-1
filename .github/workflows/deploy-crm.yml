@@ -1,4 +1,4 @@
-name: Deploy CRM/Admin
+name: Deploy CRM Service
 
 on:
   push:
@@ -20,7 +20,7 @@ jobs:
   security-scan:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v4
         with:
           fetch-depth: 0
 
@@ -30,7 +30,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITLEAKS_LICENSE: ${{ secrets.GITLEAKS_LICENSE }}
 
-      - name: Run Trivy FS Scan (Dependencies & Code)
+      - name: Run Trivy FS Scan
         uses: aquasecurity/trivy-action@master
         with:
           scan-type: 'fs'
@@ -39,7 +39,7 @@ jobs:
           output: 'trivy-fs-results.sarif'
 
       - name: Upload Trivy FS results
-        uses: github/codeql-action/upload-sarif@v4
+        uses: github/codeql-action/upload-sarif@v3
         if: always()
         continue-on-error: true
         with:
@@ -49,26 +49,11 @@ jobs:
     needs: security-scan
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-          cache: 'npm'
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Lint code
-        run: npm run lint || true
+      - uses: actions/checkout@v4
 
       - name: Build Docker image
         run: |
-          docker build \
-            --build-arg NEXT_PUBLIC_API_URL=http://68.183.45.149:5000 \
-            --build-arg NEXT_PUBLIC_AUDIT_SERVICE_URL=http://68.183.45.149:5000 \
-            -t ${{ env.IMAGE_NAME }}:${{ github.sha }} .
+          docker build -t ${{ env.IMAGE_NAME }}:${{ github.sha }} .
           docker tag ${{ env.IMAGE_NAME }}:${{ github.sha }} ${{ env.IMAGE_NAME }}:latest
 
       - name: Run Trivy Container Scan
@@ -79,7 +64,7 @@ jobs:
           output: 'trivy-image-results.sarif'
 
       - name: Upload Trivy Image results
-        uses: github/codeql-action/upload-sarif@v4
+        uses: github/codeql-action/upload-sarif@v3
         if: always()
         continue-on-error: true
         with:
@@ -93,77 +78,43 @@ jobs:
           docker push ghcr.io/${{ github.repository_owner }}/${{ env.IMAGE_NAME }}:latest
           docker push ghcr.io/${{ github.repository_owner }}/${{ env.IMAGE_NAME }}:${{ github.sha }}
 
-      - name: Save Docker image
-        run: docker save ${{ env.IMAGE_NAME }}:latest | gzip > crm-image.tar.gz
-
-      - name: Upload artifact
-        uses: actions/upload-artifact@v5
-        with:
-          name: crm-docker-image
-          path: crm-image.tar.gz
-          retention-days: 1
-
   deploy:
     needs: [security-scan, scan-and-build]
     runs-on: ubuntu-latest
     steps:
-      - name: Download artifact
-        uses: actions/download-artifact@v6
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v2
         with:
-          name: crm-docker-image
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ secrets.AWS_REGION }}
 
-      - name: Deploy on server
+      - name: Deploy to AWS EC2
         uses: appleboy/ssh-action@v1.0.3
         with:
-          host: ${{ secrets.SERVER_HOST }}
-          username: ${{ secrets.SERVER_USER }}
-          key: ${{ secrets.SERVER_SSH_KEY }}
-          port: ${{ secrets.SERVER_PORT || 22 }}
+          host: ${{ secrets.AWS_EC2_HOST }}
+          username: ${{ secrets.AWS_EC2_USER }}
+          key: ${{ secrets.AWS_EC2_SSH_KEY }}
+          port: 22
           command_timeout: 15m
+          envs: GITHUB_TOKEN,GITHUB_ACTOR
           script: |
             set -e
             
-            # Pull image directly from GitHub registry
-            echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
-            docker pull ${{ env.IMAGE_NAME }}:latest
+            # Set GitHub environment variables for GHCR login
+            export GITHUB_TOKEN="${{ secrets.GITHUB_TOKEN }}"
+            export GITHUB_ACTOR="${{ github.actor }}"
             
-            # Start new container with different name
-            docker run -d \
-              --name ${{ env.CONTAINER_NAME }}-new \
-              -p 3002:${{ env.PORT }} \
-              --env-file /opt/biovision/.env.crm \
-              --restart unless-stopped \
-              ${{ env.IMAGE_NAME }}:latest
-            
-            # Wait for health check
-            sleep 10
-            
-            # Check if new container is running
-            if docker ps | grep -q ${{ env.CONTAINER_NAME }}-new; then
-              # Stop old container
-              docker stop ${{ env.CONTAINER_NAME }} || true
-              docker rm ${{ env.CONTAINER_NAME }} || true
-              
-              # Rename new container
-              docker rename ${{ env.CONTAINER_NAME }}-new ${{ env.CONTAINER_NAME }}
-              
-              # Update port mapping
-              docker stop ${{ env.CONTAINER_NAME }}
-              docker rm ${{ env.CONTAINER_NAME }}
-              docker run -d \
-                --name ${{ env.CONTAINER_NAME }} \
-                -p ${{ env.PORT }}:${{ env.PORT }} \
-                --env-file /opt/biovision/.env.crm \
-                --restart unless-stopped \
-                ${{ env.IMAGE_NAME }}:latest
-              
-              # Cleanup old images with timeout
-              timeout 60 docker image prune -f || echo "Image cleanup timeout, continuing..."
-              
-              echo "Deployment successful"
-            else
-              docker stop ${{ env.CONTAINER_NAME }}-new || true
-              docker rm ${{ env.CONTAINER_NAME }}-new || true
-              echo "Deployment failed - new container not running"
-              exit 1
-            fi
+            # Use deployment script
+            /opt/biovision/deploy.sh biovision-crm ${{ env.IMAGE_NAME }}:latest ${{ env.PORT }} .env.crm
+
+      - name: Sync static assets to S3
+        run: |
+          # Sync any static assets to S3 if they exist
+          if [ -d "./public" ]; then
+            aws s3 sync ./public s3://${{ secrets.AWS_S3_BUCKET }}/crm-assets --delete
+          fi
+
+      - name: Invalidate CloudFront cache
+        run: |
+          aws cloudfront create-invalidation --distribution-id E1KXNXTFVEECI0 --paths "/crm-assets/*"

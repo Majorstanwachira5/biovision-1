@@ -1,6 +1,8 @@
 // Media Service API Wrapper
 // Integrates with the media service at http://68.183.45.149:5000/api-docs/
 
+import { getMediaUrl, getThumbnailUrl } from '../media-utils';
+
 const MEDIA_SERVICE_URL = process.env.NEXT_PUBLIC_MEDIA_SERVICE_URL || 'http://68.183.45.149:5000';
 
 export interface MediaFile {
@@ -45,9 +47,6 @@ async function makeMediaRequest(endpoint: string, options: RequestInit = {}) {
 
   const defaultHeaders: Record<string, string> = {};
 
-  // Media service doesn't require API key
-  // Remove API key headers that were causing issues
-
   // Add authorization token if available (if needed)
   if (token) {
     defaultHeaders['Authorization'] = `Bearer ${token}`;
@@ -68,9 +67,15 @@ async function makeMediaRequest(endpoint: string, options: RequestInit = {}) {
     }
   }
 
+  // Increase timeout for uploads
+  const uploadTimeout = parseInt(process.env.NEXT_PUBLIC_UPLOAD_TIMEOUT || '120000');
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), uploadTimeout);
+
   const config: RequestInit = {
     mode: 'cors',
     credentials: 'omit',
+    signal: controller.signal,
     ...options,
     headers: {
       ...defaultHeaders,
@@ -84,11 +89,13 @@ async function makeMediaRequest(endpoint: string, options: RequestInit = {}) {
     method: config.method,
     headers: config.headers,
     bodyType: config.body instanceof FormData ? 'FormData' : typeof config.body,
+    timeout: uploadTimeout,
     formDataEntries: config.body instanceof FormData ? Array.from(config.body.entries()).map(([key, value]) => [key, value instanceof File ? `File: ${value.name} (${value.size} bytes)` : value]) : null
   });
 
   try {
     const response = await fetch(url, config);
+    clearTimeout(timeoutId);
 
     console.log('Media service response status:', response.status);
     console.log('Media service response headers:', Object.fromEntries(response.headers.entries()));
@@ -116,8 +123,14 @@ async function makeMediaRequest(endpoint: string, options: RequestInit = {}) {
     console.log('Media service response text:', textData);
     return textData;
   } catch (error) {
+    clearTimeout(timeoutId);
     console.error('Media Service API Request failed for URL:', url);
     console.error('Error details:', error);
+
+    // Handle timeout errors
+    if (error instanceof Error && error.name === 'AbortError') {
+      throw new Error(`Upload timeout after ${uploadTimeout/1000} seconds. Please try with a smaller file or check your connection.`);
+    }
 
     // If it's a network error, provide more helpful message
     if (error instanceof TypeError && error.message.includes('Failed to fetch')) {
@@ -255,14 +268,14 @@ export const mediaService = {
    * Get media file URL for display
    */
   getFileUrl(filename: string): string {
-    return `${MEDIA_SERVICE_URL}/api/v1/media/file/${filename}`;
+    return getMediaUrl(filename);
   },
 
   /**
    * Get thumbnail URL for images and videos
    */
   getThumbnailUrl(filename: string): string {
-    return `${MEDIA_SERVICE_URL}/api/v1/media/thumbnail/${filename}`;
+    return getThumbnailUrl(filename);
   },
 
   /**
