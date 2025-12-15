@@ -163,3 +163,4 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 - **Actions:** [CI/CD Pipelines](https://github.com/web-masters-ke/biovision-crm-service/actions)
 - **Packages:** [Container Registry](https://github.com/web-masters-ke/biovision-crm-service/pkgs/container/biovision-crm-service)
 # Deploy CRM to AWS Mon Dec 15 17:33:20 EAT 2025
+# CRM Rebuild for AWS - Mon Dec 15 19:07:50 EAT 2025
