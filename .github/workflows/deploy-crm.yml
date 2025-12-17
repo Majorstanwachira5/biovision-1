@@ -79,9 +79,8 @@ jobs:
             docker rm ${{ env.CONTAINER_NAME }} || true
             docker run -d --name ${{ env.CONTAINER_NAME }} \
               -e NODE_ENV=production \
-              -e PORT=8080 \
               -e NEXT_PUBLIC_API_URL=http://35.176.76.88:5000 \
-              -p ${{ env.PORT }}:8080 \
+              -p ${{ env.PORT }}:3001 \
               --restart unless-stopped \
               ${{ env.IMAGE_NAME }}:latest
             docker image prune -f
