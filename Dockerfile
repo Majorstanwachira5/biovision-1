@@ -42,13 +42,13 @@ RUN adduser --system --uid 1001 nextjs
 # Copy package files
 COPY package*.json ./
 
-# Install ONLY production dependencies
-RUN npm ci --omit=dev && npm cache clean --force
+# Install production dependencies + TypeScript for runtime
+RUN npm ci --omit=dev && npm install typescript && npm cache clean --force
 
 # Copy built application
 COPY --from=builder --chown=nextjs:nodejs /app/.next ./.next
 COPY --from=builder --chown=nextjs:nodejs /app/public ./public
-COPY --from=builder --chown=nextjs:nodejs /app/next.config.* ./
+COPY --from=builder --chown=nextjs:nodejs /app/next.config.js ./
 
 # Set correct permissions
 RUN chown -R nextjs:nodejs /app
