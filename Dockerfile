@@ -4,8 +4,8 @@
 FROM node:18-alpine AS builder
 
 # Build arguments for Next.js public env vars
-ARG NEXT_PUBLIC_API_URL=http://3.8.94.105/api
-ARG NEXT_PUBLIC_BACKEND_URL=http://3.8.94.105/api
+ARG NEXT_PUBLIC_API_URL=http://35.176.76.88:5000
+ARG NEXT_PUBLIC_BACKEND_URL=http://35.176.76.88:5000
 
 # Install build tools
 RUN apk add --no-cache bash git python3 make g++
