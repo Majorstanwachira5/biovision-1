@@ -10,18 +10,30 @@ permissions:
   packages: write
 
 env:
-  REGISTRY: ghcr.io
-  IMAGE_NAME: biovision-crm
+  IMAGE_NAME: ghcr.io/${{ github.repository_owner }}/biovision-crm
   CONTAINER_NAME: biovision-crm
   PORT: 3001
 
 jobs:
-  build-and-deploy:
+  security-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Run Trivy FS Scan
+        uses: aquasecurity/trivy-action@master
+        with:
+          scan-type: 'fs'
+          scan-ref: '.'
+          format: 'table'
+
+  build-and-push:
+    needs: security-scan
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
 
-      - name: Set up Node.js
+      - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: '18'
@@ -33,13 +45,10 @@ jobs:
       - name: Build application
         run: npm run build
 
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
-
-      - name: Log in to Container Registry
+      - name: Log in to GitHub Container Registry
         uses: docker/login-action@v3
         with:
-          registry: ${{ env.REGISTRY }}
+          registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
@@ -47,55 +56,32 @@ jobs:
         uses: docker/build-push-action@v5
         with:
           context: .
-          platforms: linux/amd64
           push: true
-          tags: ${{ env.REGISTRY }}/${{ github.repository_owner }}/${{ env.IMAGE_NAME }}:latest
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+          tags: |
+            ${{ env.IMAGE_NAME }}:latest
+            ${{ env.IMAGE_NAME }}:${{ github.sha }}
 
-      - name: Deploy to EC2
+  deploy:
+    needs: build-and-push
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy to AWS EC2
         uses: appleboy/ssh-action@v1.0.3
         with:
           host: ${{ secrets.AWS_EC2_HOST }}
           username: ${{ secrets.AWS_EC2_USER }}
           key: ${{ secrets.AWS_EC2_SSH_KEY }}
           port: 22
-          command_timeout: 10m
           script: |
-            set -e
-            
-            IMAGE_NAME="${{ env.REGISTRY }}/${{ github.repository_owner }}/${{ env.IMAGE_NAME }}:latest"
-            CONTAINER_NAME="${{ env.CONTAINER_NAME }}"
-            PORT="${{ env.PORT }}"
-            
-            echo "🚀 Deploying $CONTAINER_NAME..."
-            
-            # Login to GHCR
-            echo "${{ secrets.GITHUB_TOKEN }}" | sudo docker login ghcr.io -u ${{ github.actor }} --password-stdin
-            
-            # Pull latest image
-            sudo docker pull $IMAGE_NAME
-            
-            # Stop and remove old container
-            sudo docker stop $CONTAINER_NAME || true
-            sudo docker rm $CONTAINER_NAME || true
-            
-            # Start new container
-            sudo docker run -d \
-              --name $CONTAINER_NAME \
-              --restart unless-stopped \
-              -p $PORT:8080 \
+            echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
+            docker pull ${{ env.IMAGE_NAME }}:latest
+            docker stop ${{ env.CONTAINER_NAME }} || true
+            docker rm ${{ env.CONTAINER_NAME }} || true
+            docker run -d --name ${{ env.CONTAINER_NAME }} \
               -e NODE_ENV=production \
               -e PORT=8080 \
-              -e NEXT_PUBLIC_API_URL=http://${{ secrets.AWS_EC2_HOST }}:5000 \
-              $IMAGE_NAME
-            
-            # Wait and verify
-            sleep 15
-            if sudo docker ps | grep -q $CONTAINER_NAME; then
-              echo "✅ $CONTAINER_NAME deployed successfully!"
-            else
-              echo "❌ Deployment failed!"
-              sudo docker logs $CONTAINER_NAME
-              exit 1
-            fi
+              -e NEXT_PUBLIC_API_URL=http://35.176.76.88:5000 \
+              -p ${{ env.PORT }}:8080 \
+              --restart unless-stopped \
+              ${{ env.IMAGE_NAME }}:latest
+            docker image prune -f
