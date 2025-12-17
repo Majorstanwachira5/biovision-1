@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 
 // Backend URL - can be changed via environment variable without rebuild
-const BACKEND_URL = process.env.BACKEND_API_URL || process.env.NEXT_PUBLIC_API_URL || 'http://68.183.45.149:5000';
+const BACKEND_URL = process.env.BACKEND_API_URL || process.env.NEXT_PUBLIC_API_URL || 'http://35.176.76.88:5000';
 
 console.log('[PROXY] Initialized with backend URL:', BACKEND_URL);
 
