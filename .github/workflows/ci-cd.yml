@@ -4,11 +4,11 @@ on:
   push:
     branches:
       - main
-      - develop
+      
   pull_request:
     branches:
       - main
-      - develop
+      
 
 env:
   DOCKER_IMAGE_NAME: biovision-crm-service
