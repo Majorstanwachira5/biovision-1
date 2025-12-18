@@ -9,7 +9,7 @@ const https = require('https');
 const http = require('http');
 
 // Configuration
-const MEDIA_SERVICE_URL = process.env.NEXT_PUBLIC_MEDIA_SERVICE_URL || 'http://68.183.45.149:5000';
+const MEDIA_SERVICE_URL = process.env.NEXT_PUBLIC_MEDIA_SERVICE_URL || 'http://35.176.76.88:5000';
 const TEST_TIMEOUT = 10000;
 
 console.log('🔍 Media Service Deployment Validation');
@@ -114,7 +114,7 @@ async function testMediaEndpoint() {
   console.log('\n📋 Testing Media Endpoint...');
 
   try {
-    const response = await makeRequest(MEDIA_SERVICE_URL + '/media');
+    const response = await makeRequest(MEDIA_SERVICE_URL + '/api/media');
 
     if (response.status === 200) {
       logResult('Media listing endpoint', 'PASS', `Status: ${response.status}`);
@@ -150,7 +150,7 @@ async function testCorsConfiguration() {
   console.log('\n🌐 Testing CORS Configuration...');
 
   try {
-    const response = await makeRequest(MEDIA_SERVICE_URL + '/media', {
+    const response = await makeRequest(MEDIA_SERVICE_URL + '/api/media', {
       method: 'OPTIONS',
       headers: {
         'Origin': 'http://localhost:3001',
@@ -204,7 +204,7 @@ async function testResponsePerformance() {
 
   try {
     const startTime = Date.now();
-    const response = await makeRequest(MEDIA_SERVICE_URL + '/media');
+    const response = await makeRequest(MEDIA_SERVICE_URL + '/api/media');
     const duration = Date.now() - startTime;
 
     if (response.status === 200) {
