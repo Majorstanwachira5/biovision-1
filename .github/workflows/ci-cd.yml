@@ -72,7 +72,7 @@ jobs:
         uses: appleboy/ssh-action@v1.2.4
         with:
           host: 35.176.76.88
-          username: ubuntu
+          username: ec2-user
           key: ${{ secrets.BIOVISION_SSH_KEY }}
           script: |
             aws ecr get-login-password --region ${{ env.AWS_REGION }} | docker login --username AWS --password-stdin ${{ steps.login-ecr.outputs.registry }}
