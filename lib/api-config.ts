@@ -8,7 +8,7 @@ import {
 // Unified API configuration
 export const API_CONFIG = {
   API_SERVICE: {
-    BASE_URL: process.env.NEXT_PUBLIC_API_URL || 'http://3.8.94.105/api',
+    BASE_URL: '/api/backend', // Use Next.js proxy to avoid CORS issues
     API_KEY: "", // Unified app doesn't require API key
   },
 
