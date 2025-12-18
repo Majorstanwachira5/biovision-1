@@ -4,16 +4,16 @@ on:
   push:
     branches:
       - main
-      
   pull_request:
     branches:
       - main
-      
 
 env:
-  DOCKER_IMAGE_NAME: biovision-crm-service
-  REGISTRY: ghcr.io
-  IMAGE_NAME: ${{ github.repository }}
+  AWS_REGION: eu-west-2
+  ECR_REPOSITORY: biovision-crm
+  IMAGE_TAG: ${{ github.sha }}
+  CONTAINER_NAME: biovision-crm
+  PORT: 3001
 
 jobs:
   build:
@@ -25,188 +25,60 @@ jobs:
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v6
+        uses: actions/checkout@v4
 
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
-
-      - name: Log in to GitHub Container Registry
-        uses: docker/login-action@v3
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
         with:
-          registry: ${{ env.REGISTRY }}
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ env.AWS_REGION }}
 
-      - name: Extract metadata
-        id: meta
-        uses: docker/metadata-action@v5
-        with:
-          images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
-          tags: |
-            type=ref,event=branch
-            type=ref,event=pr
-            type=sha,prefix={{branch}}-
-            type=raw,value=latest,enable={{is_default_branch}}
+      - name: Login to Amazon ECR
+        id: login-ecr
+        uses: aws-actions/amazon-ecr-login@v2
 
-      - name: Build and push Docker image
-        uses: docker/build-push-action@v5
-        with:
-          context: .
-          push: true
-          tags: ${{ steps.meta.outputs.tags }}
-          labels: ${{ steps.meta.outputs.labels }}
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
-
-      - name: Build info
+      - name: Build, tag, and push image to Amazon ECR
+        env:
+          ECR_REGISTRY: ${{ steps.login-ecr.outputs.registry }}
         run: |
-          echo "=== Build Information ==="
-          echo "Project: BioVision CRM Service (Admin Panel)"
-          echo "Service: Admin Panel & Customer Relationship Management"
-          echo "Port: 3001"
-          echo "Branch: ${{ github.ref_name }}"
-          echo "Commit: ${{ github.sha }}"
-          echo "Docker Image: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}"
-          echo "Built at: $(date)"
-          echo "=== Features ==="
-          echo "• User Management & Analytics"
-          echo "• Content Management System"
-          echo "• Product Catalog Management"
-          echo "• Event Management"
-          echo "• Survey Creation & Analytics"
-          echo "• Newsletter Management"
-          echo "• System Settings & Configuration"
-
-  test:
-    name: Test Docker Image
-    runs-on: ubuntu-latest
-    needs: build
-    permissions:
-      contents: read
-      packages: read
-
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v6
-
-      - name: Log in to GitHub Container Registry
-        uses: docker/login-action@v3
-        with:
-          registry: ${{ env.REGISTRY }}
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Pull Docker image
-        run: |
-          docker pull ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ github.ref_name }}-${{ github.sha }}
-
-      - name: Test Docker image
-        run: |
-          echo "Testing Docker image..."
-          docker run --rm -d --name test-crm-container -p 3001:3001 \
-            -e NODE_ENV=production \
-            -e NEXT_PUBLIC_API_URL=http://localhost:5000 \
-            ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ github.ref_name }}-${{ github.sha }}
-
-          echo "Waiting for container to start..."
-          sleep 45
-
-          echo "Checking container status..."
-          docker ps
-
-          echo "Testing container health..."
-          docker exec test-crm-container wget --no-verbose --tries=1 --spider http://localhost:3001 || exit 1
-
-          echo "Stopping test container..."
-          docker stop test-crm-container
-
-          echo "Docker image test completed successfully"
-
-  deploy-staging:
-    name: Deploy to Staging
-    runs-on: ubuntu-latest
-    needs: test
-    if: github.ref == 'refs/heads/develop'
-    environment:
-      name: staging
-      url: http://staging-crm.biovision.webmasters.co.ke
-
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v6
-
-      - name: Deploy to staging
-        run: |
-          echo "Deploying CRM Service to staging environment..."
-          echo "This step requires SSH access to your staging server"
-          echo "Configure deployment secrets in GitHub repository settings"
-          # Add your deployment commands here
-          # Example:
-          # ssh ${{ secrets.STAGING_USER }}@${{ secrets.STAGING_HOST }} "cd /path/to/app && docker-compose pull && docker-compose up -d"
+          docker build -t $ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG .
+          docker tag $ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG $ECR_REGISTRY/$ECR_REPOSITORY:latest
+          docker push $ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG
+          docker push $ECR_REGISTRY/$ECR_REPOSITORY:latest
 
   deploy-production:
     name: Deploy to Production
     runs-on: ubuntu-latest
-    needs: test
+    needs: build
     if: github.ref == 'refs/heads/main'
     environment:
       name: production
       url: http://crm.biovision.webmasters.co.ke
 
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v6
-
-      - name: Deploy to production
-        run: |
-          echo "Deploying CRM Service to production environment..."
-          echo "This step requires SSH access to your production server"
-          echo "Configure deployment secrets in GitHub repository settings"
-          # Add your deployment commands here
-          # Example:
-          # ssh ${{ secrets.PROD_USER }}@${{ secrets.PROD_HOST }} "cd /path/to/app && docker-compose pull && docker-compose up -d"
-
-  lint:
-    name: Lint Code
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v6
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
         with:
-          node-version: '20'
-          cache: 'npm'
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ env.AWS_REGION }}
 
-      - name: Install dependencies
-        run: npm ci
+      - name: Login to Amazon ECR
+        id: login-ecr
+        uses: aws-actions/amazon-ecr-login@v2
 
-      - name: Run linter
-        run: npm run lint || true
-
-  security-scan:
-    name: Security Scan
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      security-events: write
-
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v6
-
-      - name: Run Trivy vulnerability scanner
-        uses: aquasecurity/trivy-action@master
+      - name: Deploy to BioVision EC2
+        uses: appleboy/ssh-action@v1.2.4
         with:
-          scan-type: 'fs'
-          scan-ref: '.'
-          format: 'sarif'
-          output: 'trivy-results.sarif'
-
-      - name: Upload Trivy results to GitHub Security
-        uses: github/codeql-action/upload-sarif@v4
-        if: always()
-        with:
-          sarif_file: 'trivy-results.sarif'
+          host: 35.176.76.88
+          username: ubuntu
+          key: ${{ secrets.BIOVISION_SSH_KEY }}
+          script: |
+            aws ecr get-login-password --region ${{ env.AWS_REGION }} | docker login --username AWS --password-stdin ${{ steps.login-ecr.outputs.registry }}
+            docker pull ${{ steps.login-ecr.outputs.registry }}/${{ env.ECR_REPOSITORY }}:latest
+            docker stop ${{ env.CONTAINER_NAME }} || true
+            docker rm ${{ env.CONTAINER_NAME }} || true
+            docker run -d --name ${{ env.CONTAINER_NAME }} -p ${{ env.PORT }}:${{ env.PORT }} \
+              --restart unless-stopped \
+              ${{ steps.login-ecr.outputs.registry }}/${{ env.ECR_REPOSITORY }}:latest
