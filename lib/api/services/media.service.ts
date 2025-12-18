@@ -50,7 +50,7 @@ export interface MediaUpdateParams {
 }
 
 class UnifiedMediaService {
-  private readonly baseEndpoint = '/media';
+  private readonly baseEndpoint = '/api/media';
 
   /**
    * Upload a single file (image, video, or document)

@@ -13,12 +13,12 @@ import { apiRequest, tokenManager } from './api-client';
 
 export const authService = {
   /**
-   * POST /auth/login
+   * POST /api/auth/login
    * Login user with email and password
    */
   async login(data: LoginRequest): Promise<AuthResponse> {
     const response = await apiRequest<AuthResponse>(
-      '/auth/login',
+      '/api/auth/login',
       {
         method: 'POST',
         body: JSON.stringify(data),
@@ -43,12 +43,12 @@ export const authService = {
   },
 
   /**
-   * POST /auth/register
+   * POST /api/auth/register
    * Register a new user
    */
   async register(data: RegisterRequest): Promise<AuthResponse> {
     return apiRequest<AuthResponse>(
-      '/auth/register',
+      '/api/auth/register',
       {
         method: 'POST',
         body: JSON.stringify(data),
@@ -58,12 +58,12 @@ export const authService = {
   },
 
   /**
-   * POST /auth/verify-otp
+   * POST /api/auth/verify-otp
    * Verify OTP code
    */
   async verifyOTP(data: VerifyOTPRequest): Promise<AuthResponse> {
     return apiRequest<AuthResponse>(
-      '/auth/verify-otp',
+      '/api/auth/verify-otp',
       {
         method: 'POST',
         body: JSON.stringify(data),
@@ -73,19 +73,19 @@ export const authService = {
   },
 
   /**
-   * GET /auth/google
+   * GET /api/auth/google
    * Initiate Google OAuth login
    */
   getGoogleLoginUrl(): string {
-    return `${process.env.NEXT_PUBLIC_API_URL || 'http://68.183.45.149:5000'}/auth/google`;
+    return `${process.env.NEXT_PUBLIC_API_URL || 'http://35.176.76.88:5000'}/api/auth/google`;
   },
 
   /**
-   * GET /auth/facebook
+   * GET /api/auth/facebook
    * Initiate Facebook OAuth login
    */
   getFacebookLoginUrl(): string {
-    return `${process.env.NEXT_PUBLIC_API_URL || 'http://68.183.45.149:5000'}/auth/facebook`;
+    return `${process.env.NEXT_PUBLIC_API_URL || 'http://35.176.76.88:5000'}/api/auth/facebook`;
   },
 
   /**
