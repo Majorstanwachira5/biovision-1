@@ -17,7 +17,7 @@
  * Usage: node scripts/seed-database.js
  */
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://68.183.45.149:5000';
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://35.176.76.88:5000';
 
 // Sample image URLs from various sources
 const SAMPLE_IMAGES = {
@@ -101,7 +101,7 @@ const apiRequest = async (endpoint, options = {}) => {
 // Login function
 const login = async () => {
   console.log('🔐 Logging in as admin...');
-  const result = await apiRequest('/auth/login', {
+  const result = await apiRequest('/api/auth/login', {
     method: 'POST',
     body: JSON.stringify({
       email: 'admin@biovision.com',

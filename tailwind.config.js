@@ -118,6 +118,10 @@ module.exports = {
         '.will-change-transform': {
           'will-change': 'transform',
         },
+        // Explicitly add font-helvetica utility
+        '.font-helvetica': {
+          'font-family': 'Helvetica, Arial, sans-serif',
+        },
       })
     }
   ],

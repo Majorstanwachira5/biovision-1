@@ -5,8 +5,8 @@
  * Development: http://localhost:3001
  */
 
-// Base configuration
-export const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://68.183.45.149:5000';
+// Base configuration - Use Next.js API proxy to avoid CORS issues
+export const API_BASE_URL = '/api/backend';
 
 // Token management
 export const tokenManager = {
