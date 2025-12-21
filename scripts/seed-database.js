@@ -101,7 +101,7 @@ const apiRequest = async (endpoint, options = {}) => {
 // Login function
 const login = async () => {
   console.log('🔐 Logging in as admin...');
-  const result = await apiRequest('/api/auth/login', {
+  const result = await apiRequest('/auth/login', {
     method: 'POST',
     body: JSON.stringify({
       email: 'admin@biovision.com',

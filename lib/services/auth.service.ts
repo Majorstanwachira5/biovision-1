@@ -13,12 +13,12 @@ import { apiRequest, tokenManager } from './api-client';
 
 export const authService = {
   /**
-   * POST /api/auth/login
+   * POST /auth/login
    * Login user with email and password
    */
   async login(data: LoginRequest): Promise<AuthResponse> {
     const response = await apiRequest<AuthResponse>(
-      '/api/auth/login',
+      '/auth/login',
       {
         method: 'POST',
         body: JSON.stringify(data),
@@ -43,12 +43,12 @@ export const authService = {
   },
 
   /**
-   * POST /api/auth/register
+   * POST /auth/register
    * Register a new user
    */
   async register(data: RegisterRequest): Promise<AuthResponse> {
     return apiRequest<AuthResponse>(
-      '/api/auth/register',
+      '/auth/register',
       {
         method: 'POST',
         body: JSON.stringify(data),
@@ -58,12 +58,12 @@ export const authService = {
   },
 
   /**
-   * POST /api/auth/verify-otp
+   * POST /auth/verify-otp
    * Verify OTP code
    */
   async verifyOTP(data: VerifyOTPRequest): Promise<AuthResponse> {
     return apiRequest<AuthResponse>(
-      '/api/auth/verify-otp',
+      '/auth/verify-otp',
       {
         method: 'POST',
         body: JSON.stringify(data),
@@ -73,19 +73,19 @@ export const authService = {
   },
 
   /**
-   * GET /api/auth/google
+   * GET /auth/google
    * Initiate Google OAuth login
    */
   getGoogleLoginUrl(): string {
-    return `${process.env.NEXT_PUBLIC_API_URL || 'http://35.176.76.88:5000'}/api/auth/google`;
+    return `${process.env.NEXT_PUBLIC_API_URL || 'http://35.176.76.88:5000'}/auth/google`;
   },
 
   /**
-   * GET /api/auth/facebook
+   * GET /auth/facebook
    * Initiate Facebook OAuth login
    */
   getFacebookLoginUrl(): string {
-    return `${process.env.NEXT_PUBLIC_API_URL || 'http://35.176.76.88:5000'}/api/auth/facebook`;
+    return `${process.env.NEXT_PUBLIC_API_URL || 'http://35.176.76.88:5000'}/auth/facebook`;
   },
 
   /**
@@ -195,8 +195,52 @@ export const authService = {
 
     // 1. NEW CLEAN STRUCTURE: user.role.permissions (Priority)
     if (user.role && Array.isArray(user.role.permissions)) {
+      // FIX: If admin, ensure we have all standard view permissions because backend might only send 'manage'
+      // The sidebar checks for 'view' permissions, but backend sends 'manage'
+      const roleId = (user.role.id || '').toUpperCase();
+      if (roleId === 'ADMIN' || roleId === 'SUPER_ADMIN') {
+          console.log('[AUTH] Enhancing Admin permissions with standard view permissions');
+          // Use a Set to avoid duplicates
+          const enhancedPermissions = new Set([
+              ...user.role.permissions,
+              'system:manage',
+              'users:view', 'users:create', 'users:update', 'users:delete',
+              'content:view', 'content:create', 'content:update', 'content:delete',
+              'products:view', 'products:create', 'products:update', 'products:delete',
+              'outlets:view', 'outlets:create', 'outlets:update', 'outlets:delete',
+              'events:view', 'events:create', 'events:update', 'events:delete',
+              'newsletters:view', 'newsletters:create', 'newsletters:update', 'newsletters:delete',
+              'surveys:view', 'surveys:create', 'surveys:update', 'surveys:delete',
+              'media:view', 'media:upload', 'media:delete',
+              'analytics:view', 'analytics:dashboard',
+              'audit:view',
+              'roles:view',
+              'security:manage',
+              'orders:view',
+              'inventory:view'
+          ]);
+          return Array.from(enhancedPermissions);
+      }
+
       console.log('[AUTH] ✓ Using NEW structure user.role.permissions:', user.role.permissions.length, 'permissions');
       return user.role.permissions;
+    }
+
+    // 1b. FALLBACK: Check for Admin/Super Admin Role Object with missing permissions
+    // This handles the case where the backend returns a role object but no permissions array
+    if (user.role && typeof user.role === 'object' && (user.role.id === 'admin' || user.role.id === 'super_admin')) {
+        console.warn('[AUTH] ⚠️ Role object found but no permissions array. Applying admin fallback.');
+        return [
+            'system:manage', 'users:view', 'users:create', 'users:update', 'users:delete',
+            'content:view', 'content:create', 'content:update', 'content:delete', 'content:publish',
+            'products:view', 'products:create', 'products:update', 'products:delete',
+            'outlets:view', 'outlets:create', 'outlets:update', 'outlets:delete',
+            'events:view', 'events:create', 'events:update', 'events:delete',
+            'newsletters:view', 'newsletters:create', 'newsletters:update', 'newsletters:delete',
+            'surveys:view', 'surveys:create', 'surveys:update', 'surveys:delete',
+            'media:view', 'media:upload', 'media:delete',
+            'analytics:view', 'analytics:dashboard', 'audit:view', 'roles:view', 'security:manage'
+        ];
     }
 
     // 2. OLD STRUCTURE: user.role.role_permissions (Fallback for cached data)

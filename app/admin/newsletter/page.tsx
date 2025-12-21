@@ -1,27 +1,27 @@
 "use client";
 
 import {
-  AlertTriangle,
-  ChevronLeft,
-  ChevronRight,
-  Edit2,
-  Eye,
-  Loader2,
-  Mail,
-  Plus,
-  Search,
-  Trash2,
+    AlertTriangle,
+    ChevronLeft,
+    ChevronRight,
+    Edit2,
+    Eye,
+    Loader2,
+    Mail,
+    Plus,
+    Search,
+    Trash2,
 } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import AddNewsletterModal from "@/components/admin/modal/AddNewsletterModal";
 import { biovisionApi, dataUtils } from "@/lib/api-config";
 import {
-  components,
-  errorStates,
-  getStatusBadgeClass,
-  pagination,
-  typography,
+    components,
+    errorStates,
+    getStatusBadgeClass,
+    pagination,
+    typography,
 } from "@/lib/biovision5-design";
 
 interface Newsletter {
@@ -54,6 +54,7 @@ const NewsletterPage = () => {
   const [error, setError] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
   const [newsletters, setNewsletters] = useState<Newsletter[]>([]);
+  const [debugData, setDebugData] = useState<any>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
   const [showAddModal, setShowAddModal] = useState(false);
@@ -107,6 +108,7 @@ const NewsletterPage = () => {
       setLoading(true);
       setError(null);
       const response = await biovisionApi.getNewsletters();
+      setDebugData(response);
 
       // Handle nested data structure safely
       const newslettersData = extractNewsletterData(response);
@@ -239,6 +241,16 @@ const NewsletterPage = () => {
           />
         </div>
       </section>
+
+      {/* Debug Data View */}
+      {debugData && (
+        <div className="w-full mb-6 p-4 bg-gray-100 rounded-lg border border-gray-300">
+           <h3 className="text-sm font-bold mb-2">Debug API Response:</h3>
+           <pre className="text-xs overflow-auto max-h-60 whitespace-pre-wrap">
+             {JSON.stringify(debugData, null, 2)}
+           </pre>
+        </div>
+      )}
 
       {/* Success/Error Messages */}
       {(error || successMessage) && (

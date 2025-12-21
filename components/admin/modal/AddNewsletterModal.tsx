@@ -126,7 +126,13 @@ export default function AddNewsletterModal({
         title: titleModal.trim(),
         subject: titleModal.trim(),
         body: description.trim(),
-        scheduledAt: scheduledAt
+        scheduledAt: scheduledAt,
+        status: status,
+        category: newsletterCategory,
+        priority: priority,
+        type: templateType,
+        tags: selectedTags,
+        segments: sendToSegments
       };
 
       // Add image if uploaded
