@@ -1,24 +1,20 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
-import {
-  Plus,
-  Search,
-  BarChart3,
-  Users,
-  Clock,
-  Eye,
-  Edit2,
-  Trash2,
-  MoreHorizontal,
-  Activity,
-  Package,
-  ChevronLeft,
-  ChevronRight,
-  FileText
-} from 'lucide-react';
-import { biovisionApi, dataUtils } from '@/lib/api-config';
 import { AddSurveyModal } from '@/components/admin/modal/AddSurveyModal';
+import { biovisionApi, dataUtils } from '@/lib/api-config';
+import {
+    ChevronLeft,
+    ChevronRight,
+    Edit2,
+    Eye,
+    MoreHorizontal,
+    Plus,
+    Search,
+    Trash2,
+    Users
+} from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { useEffect, useState } from 'react';
 
 interface SurveyItem {
   id: string;
@@ -40,6 +36,7 @@ interface DashboardStats {
 }
 
 export default function SurveysManagement() {
+  const router = useRouter();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [surveys, setSurveys] = useState<SurveyItem[]>([]);
@@ -98,7 +95,7 @@ export default function SurveysManagement() {
       const stats: DashboardStats = {
         totalSurveys: surveysData.length, // Real survey count
         totalEvents: events.length, // Real event count
-        totalProducts: products.length, // Real product count  
+        totalProducts: products.length, // Real product count
         totalContent: content.length // Real content count
       };
 
@@ -159,27 +156,7 @@ export default function SurveysManagement() {
 
   // Handle edit survey
   const handleEditSurvey = (survey: SurveyItem) => {
-    const editDetails = `✏️ Edit Survey\n\n` +
-      `📝 Survey: "${survey.title}"\n` +
-      `📊 Current Status: ${survey.status}\n` +
-      `👥 Responses: ${survey.responseCount || 0}\n\n` +
-      `🎯 Edit Options Available:\n` +
-      `• Update survey title and description\n` +
-      `• Modify questions and options\n` +
-      `• Change survey settings\n` +
-      `• Update target outlets\n` +
-      `• Adjust publication status\n\n` +
-      `⚠️ Note: If this survey has responses, some changes may be restricted to preserve data integrity.\n\n` +
-      `In a full implementation, this would:\n` +
-      `• Open the survey editor\n` +
-      `• Pre-populate all current settings\n` +
-      `• Allow safe modifications\n` +
-      `• Show change history`;
-
-    if (confirm(`${editDetails}\n\n🚀 Would you like to proceed with editing "${survey.title}"?`)) {
-      // In a real app, this would open the edit modal or navigate to edit page
-      alert(`🎯 Opening editor for "${survey.title}"...\n\nEditor would load with current survey data for modification.`);
-    }
+    router.push(`/admin/surveys/${survey.id}/questions`);
   };
 
   // Enhanced delete survey handler

@@ -1005,6 +1005,10 @@ export const biovisionApi = {
     return apiRequest<any[]>(endpoint);
   },
 
+  async getSurvey(id: string) {
+    return apiRequest<any>(`${API_CONFIG.ENDPOINTS.SURVEYS}/${id}`);
+  },
+
   async createSurvey(surveyData: any) {
     return apiRequest<any>(API_CONFIG.ENDPOINTS.SURVEYS, {
       method: "POST",
@@ -1100,6 +1104,19 @@ export const biovisionApi = {
     return apiRequest<any>(`${API_CONFIG.ENDPOINTS.SURVEYS_QUESTIONS}/${surveyId}/questions`, {
       method: 'POST',
       body: JSON.stringify(questionData)
+    });
+  },
+
+  async updateSurveyQuestion(surveyId: string, questionId: string, questionData: any) {
+    return apiRequest<any>(`${API_CONFIG.ENDPOINTS.SURVEYS_QUESTIONS}/${surveyId}/questions/${questionId}`, {
+      method: 'PATCH',
+      body: JSON.stringify(questionData)
+    });
+  },
+
+  async deleteSurveyQuestion(surveyId: string, questionId: string) {
+    return apiRequest<any>(`${API_CONFIG.ENDPOINTS.SURVEYS_QUESTIONS}/${surveyId}/questions/${questionId}`, {
+      method: 'DELETE'
     });
   },
 

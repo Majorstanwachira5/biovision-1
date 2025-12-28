@@ -50,5 +50,6 @@
     "jsx",
     "tsx",
     "lucide"
-  ]
+  ],
+  "typescript.autoClosingTags": false
 }
