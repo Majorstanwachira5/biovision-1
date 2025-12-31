@@ -5,18 +5,18 @@ import { useErrorToast, useInfoToast, useSuccessToast, useWarningToast } from '@
 import { biovisionApi } from '@/lib/api-config';
 import {
   Bell,
+  Check,
+  Edit2,
   Eye,
   Globe,
-  Save,
-  User,
-  Users,
   Plus,
-  Trash2,
+  Save,
   ToggleLeft,
   ToggleRight,
-  Edit2,
-  X,
-  Check
+  Trash2,
+  User,
+  Users,
+  X
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
