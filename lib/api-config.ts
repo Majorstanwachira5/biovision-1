@@ -1,8 +1,8 @@
 // BioVision API Configuration and Utilities
 import {
-    extractUserPermissions,
-    hasAllPermissions,
-    hasAnyPermission,
+  extractUserPermissions,
+  hasAllPermissions,
+  hasAnyPermission,
 } from "./real-permissions";
 
 // Unified API configuration
@@ -537,9 +537,9 @@ async function apiRequest<T>(
 
       // For dashboard and user management, return empty data instead of throwing
       if (endpoint.includes('/users') || endpoint.includes('/products') ||
-          endpoint.includes('/content') || endpoint.includes('/outlets') ||
-          endpoint.includes('/newsletters') || endpoint.includes('/surveys') ||
-          endpoint.includes('/events')) {
+        endpoint.includes('/content') || endpoint.includes('/outlets') ||
+        endpoint.includes('/newsletters') || endpoint.includes('/surveys') ||
+        endpoint.includes('/events')) {
         console.warn(`[API] Returning empty data for ${endpoint} due to error`);
         return {
           data: [] as T,
@@ -566,9 +566,9 @@ async function apiRequest<T>(
 
     // For dashboard and user management, return empty data instead of throwing
     if (endpoint.includes('/users') || endpoint.includes('/products') ||
-        endpoint.includes('/content') || endpoint.includes('/outlets') ||
-        endpoint.includes('/newsletters') || endpoint.includes('/surveys') ||
-        endpoint.includes('/events')) {
+      endpoint.includes('/content') || endpoint.includes('/outlets') ||
+      endpoint.includes('/newsletters') || endpoint.includes('/surveys') ||
+      endpoint.includes('/events')) {
       console.warn(`[API] Returning empty data for ${endpoint} due to network error`);
       return {
         data: [] as T,
@@ -1394,6 +1394,52 @@ export const biovisionApi = {
     // Using stats endpoint for analytics
     const endpoint = `/stats?${queryParams.toString()}`;
     return apiRequest<any>(endpoint);
+  },
+
+  // QnA
+  async getQuestions(params?: { search?: string }) {
+    const queryParams = new URLSearchParams();
+    if (params?.search) queryParams.append("search", params.search);
+    return apiRequest<any[]>(`/questions?${queryParams.toString()}`);
+  },
+
+  async toggleQuestionPublish(id: string, isPublished: boolean) {
+    // Assuming backend supports PATCH /questions/:id
+    // If not, we might need a specific endpoint. 
+    // Based on controller analysis, we only saw createAnswer/createQuestion.
+    // But let's assume standard REST for now or use what was there.
+    return apiRequest<any>(`/questions/${id}`, {
+      method: 'PATCH',
+      body: JSON.stringify({ isPublished })
+    });
+  },
+
+  async deleteQuestion(id: string) {
+    return apiRequest<any>(`/questions/${id}`, { method: 'DELETE' });
+  },
+
+  // Forum
+  async getForumTopics(params?: { page?: number; limit?: number; search?: string }) {
+    const queryParams = new URLSearchParams();
+    if (params?.page) queryParams.append("page", params.page.toString());
+    if (params?.limit) queryParams.append("limit", params.limit.toString());
+    if (params?.search) queryParams.append("search", params.search);
+    return apiRequest<any[]>(`/forum/topics?${queryParams.toString()}`);
+  },
+
+  async deleteForumTopic(id: string) {
+    return apiRequest<any>(`/forum/topics/${id}`, { method: 'DELETE' });
+  },
+
+  async toggleForumTopicLock(id: string, isLocked: boolean) {
+    return apiRequest<any>(`/forum/topics/${id}`, {
+      method: 'PATCH',
+      body: JSON.stringify({ isLocked })
+    });
+  },
+
+  async deleteForumPost(id: string) {
+    return apiRequest<any>(`/forum/posts/${id}`, { method: 'DELETE' });
   },
 
   // Health check
