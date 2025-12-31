@@ -1,3 +1,5 @@
+"use client";
+
 import { useAdminUser } from '@/components/admin/AdminUserContext';
 import { useErrorToast, useInfoToast, useSuccessToast, useWarningToast } from '@/components/admin/shared/Toast';
 import { biovisionApi } from '@/lib/api-config';
