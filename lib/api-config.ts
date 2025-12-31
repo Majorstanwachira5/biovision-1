@@ -103,6 +103,9 @@ export const API_CONFIG = {
 
     // Indicators
     INDICATORS: "/indicators",
+
+    // Languages
+    LANGUAGES: "/languages",
   },
 } as const;
 
@@ -1445,8 +1448,34 @@ export const biovisionApi = {
   // Health check
   async checkHealth() {
     return apiRequest<any>('/health');
-  }
+  },
+
+  // Languages
+  async getLanguages() {
+    return apiRequest<any[]>(API_CONFIG.ENDPOINTS.LANGUAGES);
+  },
+
+  async createLanguage(languageData: any) {
+    return apiRequest<any>(API_CONFIG.ENDPOINTS.LANGUAGES, {
+      method: "POST",
+      body: JSON.stringify(languageData),
+    });
+  },
+
+  async updateLanguage(id: string, languageData: any) {
+    return apiRequest<any>(`${API_CONFIG.ENDPOINTS.LANGUAGES}/${id}`, {
+      method: "PATCH",
+      body: JSON.stringify(languageData),
+    });
+  },
+
+  async deleteLanguage(id: string) {
+    return apiRequest<any>(`${API_CONFIG.ENDPOINTS.LANGUAGES}/${id}`, {
+      method: "DELETE",
+    });
+  },
 };
+
 
 // Utility functions for data processing
 export const dataUtils = {
