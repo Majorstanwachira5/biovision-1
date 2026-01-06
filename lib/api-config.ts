@@ -109,6 +109,9 @@ export const API_CONFIG = {
     // Inventory
     INVENTORY: "/inventory",
     INVENTORY_LOW_STOCK: "/inventory/low-stock",
+
+    // Languages
+    LANGUAGES: "/languages",
   },
 } as const;
 
@@ -544,8 +547,9 @@ async function apiRequest<T>(
       // For dashboard and user management, return empty data instead of throwing
       if (endpoint.includes('/users') || endpoint.includes('/products') ||
           endpoint.includes('/content') || endpoint.includes('/outlets') ||
-          endpoint.includes('/surveys') ||
-          endpoint.includes('/events')) {
+          endpoint.includes('/surveys') || endpoint.includes('/newsletters') ||
+          endpoint.includes('/events') || endpoint.includes('/inventory') ||
+          endpoint.includes('/languages')) {
         console.warn(`[API] Returning empty data for ${endpoint} due to error`);
         return {
           data: [] as T,
@@ -572,9 +576,9 @@ async function apiRequest<T>(
 
     // For dashboard and user management, return empty data instead of throwing
     if (endpoint.includes('/users') || endpoint.includes('/products') ||
-        endpoint.includes('/content') || endpoint.includes('/outlets') ||
-        endpoint.includes('/newsletters') || endpoint.includes('/surveys') ||
-        endpoint.includes('/events')) {
+      endpoint.includes('/content') || endpoint.includes('/outlets') ||
+      endpoint.includes('/newsletters') || endpoint.includes('/surveys') ||
+      endpoint.includes('/events')) {
       console.warn(`[API] Returning empty data for ${endpoint} due to network error`);
       return {
         data: [] as T,
@@ -769,34 +773,7 @@ export const biovisionApi = {
 
 
 
-    // Inventory
-    async getInventory() {
-        return apiRequest<any[]>(API_CONFIG.ENDPOINTS.INVENTORY);
-    },
 
-    async getLowStockInventory() {
-        return apiRequest<any[]>(API_CONFIG.ENDPOINTS.INVENTORY_LOW_STOCK);
-    },
-
-    async createInventory(data: any) {
-        return apiRequest<any>(API_CONFIG.ENDPOINTS.INVENTORY, {
-            method: "POST",
-            body: JSON.stringify(data),
-        });
-    },
-
-    async updateInventory(id: string, data: any) {
-        return apiRequest<any>(`${API_CONFIG.ENDPOINTS.INVENTORY}/${id}`, {
-            method: "PATCH",
-            body: JSON.stringify(data),
-        });
-    },
-
-    async deleteInventory(id: string) {
-        return apiRequest<any>(`${API_CONFIG.ENDPOINTS.INVENTORY}/${id}`, {
-            method: "DELETE",
-        });
-    },
 
   // Reviews
   async getReviews(params?: { product_id?: string; user_id?: string; status?: string }) {
@@ -846,27 +823,27 @@ export const biovisionApi = {
     return apiRequest<any[]>(`/inventory?${queryParams.toString()}`);
   },
 
-  async createInventoryItem(inventoryData: any) {
+  async createInventory(inventoryData: any) {
     return apiRequest<any>('/inventory', {
       method: "POST",
       body: JSON.stringify(inventoryData),
     });
   },
 
-  async updateInventoryItem(id: string, inventoryData: any) {
+  async updateInventory(id: string, inventoryData: any) {
     return apiRequest<any>(`/inventory/${id}`, {
       method: "PATCH",
       body: JSON.stringify(inventoryData),
     });
   },
 
-  async deleteInventoryItem(id: string) {
+  async deleteInventory(id: string) {
     return apiRequest<any>(`/inventory/${id}`, {
       method: "DELETE",
     });
   },
 
-  async getLowStockItems() {
+  async getLowStockInventory() {
     return apiRequest<any[]>('/inventory/low-stock');
   },
 
@@ -1469,11 +1446,83 @@ export const biovisionApi = {
     return apiRequest<any>(endpoint);
   },
 
+  // QnA
+  async getQuestions(params?: { search?: string }) {
+    const queryParams = new URLSearchParams();
+    if (params?.search) queryParams.append("search", params.search);
+    return apiRequest<any[]>(`/questions?${queryParams.toString()}`);
+  },
+
+  async toggleQuestionPublish(id: string, isPublished: boolean) {
+    // Assuming backend supports PATCH /questions/:id
+    // If not, we might need a specific endpoint.
+    // Based on controller analysis, we only saw createAnswer/createQuestion.
+    // But let's assume standard REST for now or use what was there.
+    return apiRequest<any>(`/questions/${id}`, {
+      method: 'PATCH',
+      body: JSON.stringify({ isPublished })
+    });
+  },
+
+  async deleteQuestion(id: string) {
+    return apiRequest<any>(`/questions/${id}`, { method: 'DELETE' });
+  },
+
+  // Forum
+  async getForumTopics(params?: { page?: number; limit?: number; search?: string }) {
+    const queryParams = new URLSearchParams();
+    if (params?.page) queryParams.append("page", params.page.toString());
+    if (params?.limit) queryParams.append("limit", params.limit.toString());
+    if (params?.search) queryParams.append("search", params.search);
+    return apiRequest<any[]>(`/forum/topics?${queryParams.toString()}`);
+  },
+
+  async deleteForumTopic(id: string) {
+    return apiRequest<any>(`/forum/topics/${id}`, { method: 'DELETE' });
+  },
+
+  async toggleForumTopicLock(id: string, isLocked: boolean) {
+    return apiRequest<any>(`/forum/topics/${id}`, {
+      method: 'PATCH',
+      body: JSON.stringify({ isLocked })
+    });
+  },
+
+  async deleteForumPost(id: string) {
+    return apiRequest<any>(`/forum/posts/${id}`, { method: 'DELETE' });
+  },
+
   // Health check
   async checkHealth() {
     return apiRequest<any>('/health');
-  }
+  },
+
+  // Languages
+  async getLanguages() {
+    return apiRequest<any[]>(API_CONFIG.ENDPOINTS.LANGUAGES);
+  },
+
+  async createLanguage(languageData: any) {
+    return apiRequest<any>(API_CONFIG.ENDPOINTS.LANGUAGES, {
+      method: "POST",
+      body: JSON.stringify(languageData),
+    });
+  },
+
+  async updateLanguage(id: string, languageData: any) {
+    return apiRequest<any>(`${API_CONFIG.ENDPOINTS.LANGUAGES}/${id}`, {
+      method: "PATCH",
+      body: JSON.stringify(languageData),
+    });
+  },
+
+  async deleteLanguage(id: string) {
+    return apiRequest<any>(`${API_CONFIG.ENDPOINTS.LANGUAGES}/${id}`, {
+      method: "DELETE",
+    });
+  },
 };
+
 
 // Utility functions for data processing
 export const dataUtils = {

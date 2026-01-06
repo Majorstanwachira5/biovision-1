@@ -193,6 +193,13 @@ export const NAVIGATION_CONFIG: NavigationItem[] = [
     href: '/admin/indicators',
     icon: 'Activity',
     requiredPermissions: [], // Everyone can see indicators
+  },
+  {
+    id: 'forum',
+    label: 'Community Forum',
+    href: '/admin/forum',
+    icon: 'MessageSquare',
+    requiredPermissions: ['content:view'],
   }
 ];
 
@@ -201,15 +208,15 @@ export const ROLE_NAVIGATION_MAP: Record<string, string[]> = {
   super_admin: [
     'dashboard', 'analytics', 'users', 'content', 'products', 'categories', 'orders', 'inventory', 'outlets',
     'surveys', 'events', 'newsletters', 'media', 'settings', 'audit',
-    'reviews', 'qna', 'directory', 'news', 'stories', 'learning', 'projects', 'indicators'
+    'reviews', 'qna', 'directory', 'news', 'stories', 'learning', 'projects', 'indicators', 'forum'
   ],
   admin: [
     'dashboard', 'analytics', 'users', 'content', 'products', 'categories', 'orders', 'inventory', 'outlets',
     'surveys', 'events', 'newsletters', 'media', 'settings', 'audit',
-    'reviews', 'qna', 'directory', 'news', 'stories', 'learning', 'projects', 'indicators'
+    'reviews', 'qna', 'directory', 'news', 'stories', 'learning', 'projects', 'indicators', 'forum'
   ],
   content_manager: [
-    'dashboard', 'analytics', 'content', 'events', 'newsletters', 'media', 'projects'
+    'dashboard', 'analytics', 'content', 'events', 'newsletters', 'media', 'projects', 'forum'
   ],
   producer: [
     'dashboard', 'products', 'content', 'media', 'outlets', 'surveys', 'projects'

@@ -139,6 +139,7 @@ export default function ReviewsPage() {
 
   const updateReviewStatus = async (reviewId: string, newStatus: string) => {
     try {
+<<<<<<< HEAD
       const response = await fetch(`/api/reviews/${reviewId}/status`, {
         method: 'PATCH',
         headers: {
@@ -159,6 +160,17 @@ export default function ReviewsPage() {
         }
       } else {
         setError("Failed to update review status");
+=======
+      const response = await biovisionApi.updateReviewStatus(reviewId, newStatus);
+
+      if (response.success) {
+        // Update local state
+        setReviews(reviews.map(review =>
+          review.id === reviewId ? { ...review, status: newStatus as any } : review
+        ));
+      } else {
+        throw new Error(response.message || "Failed to update review status");
+>>>>>>> 6389ed3f6387318bc325de0ccc9067edb5c62b74
       }
     } catch (err) {
       console.error("Error updating review status:", err);
@@ -170,6 +182,7 @@ export default function ReviewsPage() {
     if (!confirm("Are you sure you want to delete this review? This action cannot be undone.")) return;
 
     try {
+<<<<<<< HEAD
       const response = await fetch(`/api/reviews/${reviewId}`, {
         method: 'DELETE',
         headers: {
@@ -186,6 +199,14 @@ export default function ReviewsPage() {
         }
       } else {
         setError("Failed to delete review");
+=======
+      const response = await biovisionApi.deleteReview(reviewId);
+
+      if (response.success) {
+        setReviews(reviews.filter(review => review.id !== reviewId));
+      } else {
+        throw new Error(response.message || "Failed to delete review");
+>>>>>>> 6389ed3f6387318bc325de0ccc9067edb5c62b74
       }
     } catch (err) {
       console.error("Error deleting review:", err);
@@ -199,9 +220,8 @@ export default function ReviewsPage() {
         {[1, 2, 3, 4, 5].map((star) => (
           <Star
             key={star}
-            className={`${size} ${
-              star <= rating ? "text-yellow-400 fill-current" : "text-gray-300"
-            }`}
+            className={`${size} ${star <= rating ? "text-yellow-400 fill-current" : "text-gray-300"
+              }`}
           />
         ))}
       </div>
@@ -605,7 +625,7 @@ export default function ReviewsPage() {
                         <button
                           onClick={() => {
                             updateReviewStatus(selectedReview.id, 'approved');
-                            setSelectedReview({...selectedReview, status: 'approved'});
+                            setSelectedReview({ ...selectedReview, status: 'approved' });
                           }}
                           className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors"
                         >
@@ -614,7 +634,7 @@ export default function ReviewsPage() {
                         <button
                           onClick={() => {
                             updateReviewStatus(selectedReview.id, 'rejected');
-                            setSelectedReview({...selectedReview, status: 'rejected'});
+                            setSelectedReview({ ...selectedReview, status: 'rejected' });
                           }}
                           className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors"
                         >
@@ -626,7 +646,7 @@ export default function ReviewsPage() {
                       <button
                         onClick={() => {
                           updateReviewStatus(selectedReview.id, 'flagged');
-                          setSelectedReview({...selectedReview, status: 'flagged'});
+                          setSelectedReview({ ...selectedReview, status: 'flagged' });
                         }}
                         className="px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 transition-colors"
                       >

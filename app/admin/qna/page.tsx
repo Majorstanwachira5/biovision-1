@@ -2,16 +2,17 @@
 
 import Card from "@/components/admin/shared/Card";
 import PageWrapper from "@/components/admin/shared/PageWrapper";
+import { biovisionApi } from "@/lib/api-config";
 import {
-    ChevronDown,
-    ChevronUp,
-    Edit,
-    Eye,
-    EyeOff,
-    MessageCircle,
-    Plus,
-    Search,
-    Trash2,
+  ChevronDown,
+  ChevronUp,
+  Edit,
+  Eye,
+  EyeOff,
+  MessageCircle,
+  Plus,
+  Search,
+  Trash2,
 } from "lucide-react";
 import { useEffect, useState } from "react";
 
@@ -42,56 +43,54 @@ export default function QnAPage() {
   const loadQnAs = async () => {
     try {
       setLoading(true);
+      const response = await biovisionApi.getQuestions({ search: searchQuery });
 
-      // Fetch questions from backend API (GET /questions - Admin endpoint)
-      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://68.183.45.149:5000'}/questions`, {
-        headers: {
-          'Authorization': `Bearer ${localStorage.getItem('token')}`,
-          'Content-Type': 'application/json',
-        },
-      });
+      if (response.success && response.data) {
+        const questionsData = Array.isArray(response.data) ? response.data : [];
 
-      if (!response.ok) {
-        throw new Error(`Failed to fetch questions: ${response.status}`);
+        const transformedQnAs: QnA[] = questionsData.map((item: any) => ({
+          id: item.id,
+          question: item.content || item.question,
+          answer: item.answer || '',
+          category: item.category || 'General',
+          isPublished: item.status === 'answered' || item.isPublished || false,
+          views: item.views || 0,
+          helpful: item.helpful || 0,
+          createdAt: new Date(item.createdAt).toISOString().split('T')[0],
+          updatedAt: new Date(item.updatedAt || item.createdAt).toISOString().split('T')[0],
+        }));
+        setQnas(transformedQnAs);
+      } else {
+        setQnas([]);
       }
-
-      const data = await response.json();
-      const questionsData = data.data || data;
-
-      // Transform backend data to match our QnA interface
-      const transformedQnAs: QnA[] = questionsData.map((item: any) => ({
-        id: item.id,
-        question: item.content || item.question,
-        answer: item.answer || '',
-        category: item.category || 'General',
-        isPublished: item.status === 'answered' || item.isPublished || false,
-        views: item.views || 0,
-        helpful: item.helpful || 0,
-        createdAt: new Date(item.createdAt).toISOString().split('T')[0],
-        updatedAt: new Date(item.updatedAt || item.createdAt).toISOString().split('T')[0],
-      }));
-
-      setQnas(transformedQnAs);
     } catch (error) {
       console.error("[QNA] Error loading:", error);
-      // Set empty array on error instead of mock data
       setQnas([]);
     } finally {
       setLoading(false);
     }
   };
 
-  const handleTogglePublish = (id: string) => {
-    setQnas((prev) =>
-      prev.map((qna) =>
-        qna.id === id ? { ...qna, isPublished: !qna.isPublished } : qna
-      )
-    );
+  const handleTogglePublish = async (id: string, currentStatus: boolean) => {
+    try {
+      await biovisionApi.toggleQuestionPublish(id, !currentStatus);
+      setQnas((prev) =>
+        prev.map((qna) =>
+          qna.id === id ? { ...qna, isPublished: !currentStatus } : qna
+        )
+      );
+    } catch (err) {
+      console.error("Failed to toggle publish", err);
+    }
   };
 
-  const handleDelete = (id: string) => {
-    if (confirm("Are you sure you want to delete this Q&A?")) {
+  const handleDelete = async (id: string) => {
+    if (!confirm("Are you sure you want to delete this Q&A?")) return;
+    try {
+      await biovisionApi.deleteQuestion(id);
       setQnas((prev) => prev.filter((qna) => qna.id !== id));
+    } catch (err) {
+      console.error("Failed to delete question", err);
     }
   };
 
@@ -208,11 +207,10 @@ export default function QnAPage() {
                     {qna.category}
                   </span>
                   <span
-                    className={`px-2 py-1 rounded-full text-xs font-medium ${
-                      qna.isPublished
+                    className={`px-2 py-1 rounded-full text-xs font-medium ${qna.isPublished
                         ? "bg-green-100 text-green-700"
                         : "bg-gray-100 text-gray-700"
-                    }`}
+                      }`}
                   >
                     {qna.isPublished ? "Published" : "Draft"}
                   </span>
@@ -234,7 +232,7 @@ export default function QnAPage() {
 
               <div className="flex items-center gap-2 ml-4">
                 <button
-                  onClick={() => handleTogglePublish(qna.id)}
+                  onClick={() => handleTogglePublish(qna.id, qna.isPublished)}
                   className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
                   title={qna.isPublished ? "Unpublish" : "Publish"}
                 >

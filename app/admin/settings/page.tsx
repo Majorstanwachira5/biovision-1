@@ -1,20 +1,36 @@
-'use client';
+"use client";
 
 import { useAdminUser } from '@/components/admin/AdminUserContext';
 import { useErrorToast, useInfoToast, useSuccessToast, useWarningToast } from '@/components/admin/shared/Toast';
 import { biovisionApi } from '@/lib/api-config';
 import {
     Bell,
+    Check,
+    Edit2,
     Eye,
+    Globe,
+    Plus,
     Save,
+    ToggleLeft,
+    ToggleRight,
+    Trash2,
     User,
-    Users
+    Users,
+    X
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
 interface BlockedUser {
   id: string;
   username: string;
+}
+
+interface Language {
+  id: string;
+  code: string;
+  name: string;
+  isActive: boolean;
+  isDefault: boolean;
 }
 
 export default function AdminSettings() {
@@ -28,6 +44,13 @@ export default function AdminSettings() {
   const [loading, setLoading] = useState(false);
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
   const [settings, setSettings] = useState<any>({});
+
+  // Language State
+  const [languages, setLanguages] = useState<Language[]>([]);
+  const [isAddingLanguage, setIsAddingLanguage] = useState(false);
+  const [newLanguage, setNewLanguage] = useState({ code: '', name: '' });
+  const [editingLanguage, setEditingLanguage] = useState<string | null>(null);
+  const [editForm, setEditForm] = useState({ code: '', name: '' });
 
   useEffect(() => {
     const fetchSettings = async () => {
@@ -48,6 +71,26 @@ export default function AdminSettings() {
 
     fetchSettings();
   }, []);
+
+  // Fetch languages when tab becomes active
+  useEffect(() => {
+    if (activeTab === 'languages') {
+      fetchLanguages();
+    }
+  }, [activeTab]);
+
+  const fetchLanguages = async () => {
+    try {
+      const response = await biovisionApi.getLanguages();
+      if (response.success) {
+        // Handle wrapped data structure if needed
+        const data = Array.isArray(response.data) ? response.data : (response as any).data || [];
+        setLanguages(Array.isArray(data) ? data : []);
+      }
+    } catch (error) {
+      console.error("Failed to fetch languages:", error);
+    }
+  };
 
   const handleToggle = (key: string, value?: any) => {
     setSettings((prev: any) => ({
@@ -139,8 +182,87 @@ export default function AdminSettings() {
     }
   };
 
+  // Language Actions
+  const handleAddLanguage = async () => {
+    if (!newLanguage.code || !newLanguage.name) {
+      warningToast("Validation Error", "Please fill in all fields");
+      return;
+    }
+
+    try {
+      const response = await biovisionApi.createLanguage(newLanguage);
+      if (response.success) {
+        successToast("Success", "Language added successfully");
+        setNewLanguage({ code: '', name: '' });
+        setIsAddingLanguage(false);
+        fetchLanguages();
+      } else {
+        errorToast("Error", response.message || "Failed to add language");
+      }
+    } catch (err) {
+      errorToast("Error", "Failed to add language");
+    }
+  };
+
+  const handleDeleteLanguage = async (id: string) => {
+    if (!confirm("Are you sure you want to delete this language?")) return;
+    try {
+      const response = await biovisionApi.deleteLanguage(id);
+      if (response.success) {
+        successToast("Success", "Language deleted");
+        fetchLanguages();
+      } else {
+        errorToast("Error", response.message || "Failed to delete");
+      }
+    } catch (err) {
+      errorToast("Error", "Failed to delete language");
+    }
+  };
+
+  const handleToggleLanguageStatus = async (lang: Language) => {
+    try {
+      const response = await biovisionApi.updateLanguage(lang.id, { isActive: !lang.isActive });
+      if (response.success) {
+        fetchLanguages();
+      }
+    } catch (err) {
+      errorToast("Error", "Failed to update status");
+    }
+  };
+
+  const handleSetDefaultLanguage = async (lang: Language) => {
+    try {
+      const response = await biovisionApi.updateLanguage(lang.id, { isDefault: true });
+      if (response.success) {
+        fetchLanguages();
+        successToast("Success", `${lang.name} set as default`);
+      }
+    } catch (err) {
+      errorToast("Error", "Failed to update default language");
+    }
+  };
+
+  const startEditing = (lang: Language) => {
+    setEditingLanguage(lang.id);
+    setEditForm({ code: lang.code, name: lang.name });
+  };
+
+  const saveEditing = async (id: string) => {
+    try {
+      const response = await biovisionApi.updateLanguage(id, editForm);
+      if (response.success) {
+        setEditingLanguage(null);
+        fetchLanguages();
+        successToast("Success", "Language updated");
+      }
+    } catch (err) {
+      errorToast("Error", "Failed to update language");
+    }
+  };
+
   const tabs = [
     { id: 'account', label: 'Account Information', icon: User },
+    { id: 'languages', label: 'Languages', icon: Globe },
     { id: 'privacy', label: 'Privacy & Display', icon: Eye },
     { id: 'notifications', label: 'Email Notifications', icon: Bell },
     { id: 'blocked', label: 'Blocked Users', icon: Users, danger: true },
@@ -148,7 +270,7 @@ export default function AdminSettings() {
 
   return (
     <div className="min-h-screen bg-[#F5F5F5]">
-      {loading && !Object.keys(settings).length ? (
+      {loading && !Object.keys(settings).length && activeTab !== 'languages' ? (
         <div className="flex justify-center items-center min-h-screen">
           <div className="w-16 h-16 border-4 border-green-600 border-t-transparent rounded-full animate-spin"></div>
         </div>
@@ -160,7 +282,7 @@ export default function AdminSettings() {
               <div>
                 <h1 className="text-2xl font-semibold text-gray-900">Settings</h1>
                 <p className="text-sm text-gray-600 mt-1">
-                  Manage your account settings here
+                  Manage your account and system settings here
                   {hasUnsavedChanges && <span className="text-amber-600 ml-2">⚠️ Unsaved changes</span>}
                 </p>
               </div>
@@ -184,33 +306,32 @@ export default function AdminSettings() {
           {/* Content */}
           <div className="px-6 py-6">
             <div className="bg-white rounded-lg border border-gray-100">
-            {/* Tab Navigation */}
-            <div className="border-b border-gray-200 px-6 py-4">
-              <nav className="flex space-x-8">
-                {tabs.map((tab) => {
-                  const Icon = tab.icon;
-                  return (
-                    <button
-                      key={tab.id}
-                      onClick={() => setActiveTab(tab.id)}
-                      className={`flex items-center gap-2 px-3 py-2 text-sm font-medium border-b-2 transition-colors ${
-                        activeTab === tab.id
-                          ? 'text-green-600 border-green-600'
-                          : tab.danger
-                          ? 'text-red-600 border-transparent hover:border-red-300'
-                          : 'text-gray-500 border-transparent hover:border-gray-300 hover:text-gray-700'
-                      }`}
-                    >
-                      <Icon className="w-4 h-4" />
-                      {tab.label}
-                    </button>
-                  );
-                })}
-              </nav>
-            </div>
+              {/* Tab Navigation */}
+              <div className="border-b border-gray-200 px-6 py-4">
+                <nav className="flex space-x-8 overflow-x-auto">
+                  {tabs.map((tab) => {
+                    const Icon = tab.icon;
+                    return (
+                      <button
+                        key={tab.id}
+                        onClick={() => setActiveTab(tab.id)}
+                        className={`flex items-center gap-2 px-3 py-2 text-sm font-medium border-b-2 transition-colors whitespace-nowrap ${activeTab === tab.id
+                            ? 'text-green-600 border-green-600'
+                            : tab.danger
+                              ? 'text-red-600 border-transparent hover:border-red-300'
+                              : 'text-gray-500 border-transparent hover:border-gray-300 hover:text-gray-700'
+                          }`}
+                      >
+                        <Icon className="w-4 h-4" />
+                        {tab.label}
+                      </button>
+                    );
+                  })}
+                </nav>
+              </div>
 
-            {/* Content */}
-            <div className="p-6">
+              {/* Content */}
+              <div className="p-6">
                 {/* Account Information */}
                 {activeTab === 'account' && (
                   <div className="space-y-6">
@@ -277,6 +398,139 @@ export default function AdminSettings() {
                           {loading ? 'Saving...' : 'Save Changes'}
                         </button>
                       </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* Languages Tab */}
+                {activeTab === 'languages' && (
+                  <div className="space-y-6">
+                    <div className="flex items-center justify-between">
+                      <h2 className="text-lg font-semibold text-gray-900">Supported Languages</h2>
+                      <button
+                        onClick={() => setIsAddingLanguage(true)}
+                        className="flex items-center gap-2 px-3 py-2 bg-green-600 text-white rounded-md text-sm hover:bg-green-700"
+                      >
+                        <Plus size={16} /> Add Language
+                      </button>
+                    </div>
+
+                    {isAddingLanguage && (
+                      <div className="bg-gray-50 p-4 rounded-lg flex items-end gap-3 border border-gray-200">
+                        <div>
+                          <label className="text-xs font-semibold text-gray-600">Code (iso)</label>
+                          <input
+                            type="text"
+                            className="w-20 px-3 py-2 border rounded-md text-sm uppercase"
+                            placeholder="EN"
+                            value={newLanguage.code}
+                            onChange={e => setNewLanguage({ ...newLanguage, code: e.target.value.toLowerCase() })}
+                          />
+                        </div>
+                        <div className="flex-1">
+                          <label className="text-xs font-semibold text-gray-600">Name</label>
+                          <input
+                            type="text"
+                            className="w-full px-3 py-2 border rounded-md text-sm"
+                            placeholder="English"
+                            value={newLanguage.name}
+                            onChange={e => setNewLanguage({ ...newLanguage, name: e.target.value })}
+                          />
+                        </div>
+                        <button
+                          onClick={handleAddLanguage}
+                          className="px-4 py-2 bg-green-600 text-white rounded-md text-sm"
+                        >Save</button>
+                        <button
+                          onClick={() => setIsAddingLanguage(false)}
+                          className="px-4 py-2 bg-white border border-gray-300 text-gray-600 rounded-md text-sm"
+                        >Cancel</button>
+                      </div>
+                    )}
+
+                    <div className="overflow-hidden border border-gray-200 rounded-lg">
+                      <table className="min-w-full divide-y divide-gray-200">
+                        <thead className="bg-gray-50">
+                          <tr>
+                            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Name</th>
+                            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Code</th>
+                            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Is Default</th>
+                            <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                          </tr>
+                        </thead>
+                        <tbody className="bg-white divide-y divide-gray-200">
+                          {languages.map((lang) => (
+                            <tr key={lang.id}>
+                              <td className="px-6 py-4 whitespace-nowrap">
+                                {editingLanguage === lang.id ? (
+                                  <input
+                                    className="border rounded px-2 py-1 text-sm w-full"
+                                    value={editForm.name}
+                                    onChange={e => setEditForm({ ...editForm, name: e.target.value })}
+                                  />
+                                ) : (
+                                  <div className="text-sm font-medium text-gray-900">{lang.name}</div>
+                                )}
+                              </td>
+                              <td className="px-6 py-4 whitespace-nowrap">
+                                {editingLanguage === lang.id ? (
+                                  <input
+                                    className="border rounded px-2 py-1 text-sm w-16 uppercase"
+                                    value={editForm.code}
+                                    onChange={e => setEditForm({ ...editForm, code: e.target.value })}
+                                  />
+                                ) : (
+                                  <div className="text-sm text-gray-500 uppercase">{lang.code}</div>
+                                )}
+                              </td>
+                              <td className="px-6 py-4 whitespace-nowrap">
+                                <button
+                                  onClick={() => handleToggleLanguageStatus(lang)}
+                                  className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${lang.isActive ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-800'}`}
+                                >
+                                  {lang.isActive ? <ToggleRight className="w-4 h-4 mr-1" /> : <ToggleLeft className="w-4 h-4 mr-1" />}
+                                  {lang.isActive ? 'Active' : 'Inactive'}
+                                </button>
+                              </td>
+                              <td className="px-6 py-4 whitespace-nowrap">
+                                {lang.isDefault ? (
+                                  <span className="text-green-600 text-sm font-semibold flex items-center gap-1">
+                                    <Check size={14} /> Default
+                                  </span>
+                                ) : (
+                                  <button
+                                    onClick={() => handleSetDefaultLanguage(lang)}
+                                    className="text-gray-400 hover:text-green-600 text-sm"
+                                  >Set as default</button>
+                                )}
+                              </td>
+                              <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                                {editingLanguage === lang.id ? (
+                                  <div className="flex justify-end gap-2">
+                                    <button onClick={() => saveEditing(lang.id)} className="text-green-600 hover:text-green-900"><Check size={16} /></button>
+                                    <button onClick={() => setEditingLanguage(null)} className="text-gray-400 hover:text-gray-600"><X size={16} /></button>
+                                  </div>
+                                ) : (
+                                  <div className="flex justify-end gap-3">
+                                    <button onClick={() => startEditing(lang)} className="text-indigo-600 hover:text-indigo-900"><Edit2 size={16} /></button>
+                                    {!lang.isDefault && (
+                                      <button onClick={() => handleDeleteLanguage(lang.id)} className="text-red-600 hover:text-red-900"><Trash2 size={16} /></button>
+                                    )}
+                                  </div>
+                                )}
+                              </td>
+                            </tr>
+                          ))}
+                          {languages.length === 0 && (
+                            <tr>
+                              <td colSpan={5} className="px-6 py-10 text-center text-gray-500 text-sm">
+                                No languages found. Add one to get started.
+                              </td>
+                            </tr>
+                          )}
+                        </tbody>
+                      </table>
                     </div>
                   </div>
                 )}
@@ -570,8 +824,8 @@ export default function AdminSettings() {
                     </div>
                   </div>
                 )}
+              </div>
             </div>
-          </div>
           </div>
         </>
       )}
