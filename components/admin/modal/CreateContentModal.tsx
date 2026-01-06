@@ -151,7 +151,7 @@ function CreateContentModal ({
         title: titleModal.trim(),
         slug: slug,
         type: apiType,
-        body: description.trim(),
+        content: description.trim(), // Changed from 'body' to 'content'
         status: status === 'published' ? 'published' : 'draft'
       };
 

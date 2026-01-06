@@ -23,6 +23,7 @@ export const settingsSchema = z.object({
   emailOnDirectMessage: z.boolean().optional(),
   emailOnMention: z.boolean().optional(),
   browserNotifications: z.boolean().optional(),
+  blockedUsers: z.array(z.any()).optional(),
 });
 
 /**

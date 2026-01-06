@@ -1,4 +1,8 @@
+import { auditHelpers } from '@/lib/audit/logger';
 import API_URLS from '@/lib/config/api-urls';
+import { rateLimiters } from '@/lib/security/rate-limit';
+import logger from '@/lib/utils/logger';
+import { safeValidateInput, settingsSchema } from '@/lib/validation/schemas';
 import { NextRequest, NextResponse } from 'next/server';
 
 // Backend API URL
@@ -64,13 +68,19 @@ export async function GET(request: NextRequest) {
       );
     }
 
-    // Fetch settings from backend
-    const data = await backendRequest('/api/settings', 'GET', token);
+    // Fetch preferences and blocked users from backend
+    const [preferences, blockedUsers] = await Promise.all([
+      backendRequest('/users/me/preferences', 'GET', token),
+      backendRequest('/users/me/blocked', 'GET', token)
+    ]);
 
     logger.debug('Settings fetched successfully');
     return NextResponse.json({
       success: true,
-      data: data.data || data
+      data: {
+        ...(preferences.data || preferences),
+        blockedUsers: blockedUsers.data || blockedUsers
+      }
     });
   } catch (error) {
     logger.error('Settings GET error', error);
@@ -110,7 +120,8 @@ export async function PATCH(request: NextRequest) {
     }
 
     // Update settings in backend
-    const data = await backendRequest('/api/settings', 'PATCH', token, validation.data);
+    const { blockedUsers, ...preferences } = validation.data as any;
+    const data = await backendRequest('/users/me/preferences', 'PATCH', token, preferences);
 
     // Audit log
     await auditHelpers.logDataOperation('update', 'settings', undefined, undefined, undefined, request as any);
@@ -143,8 +154,8 @@ export async function POST(request: NextRequest) {
 
     const body = await request.json();
 
-    // Create settings in backend
-    const data = await backendRequest('/api/settings', 'POST', token, body);
+    // Create settings in backend (fallback to preferences)
+    const data = await backendRequest('/users/me/preferences', 'PATCH', token, body);
 
     return NextResponse.json({
       success: true,

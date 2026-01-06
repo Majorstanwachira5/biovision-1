@@ -1,6 +1,5 @@
 "use client";
 
-import { biovisionApi } from "@/lib/api-config";
 import { CheckCircle, Eye, Filter, Flag, Search, Star, Trash2, XCircle } from "lucide-react";
 import { useEffect, useState } from "react";
 
@@ -45,11 +44,24 @@ export default function ReviewsPage() {
   const loadReviews = async () => {
     try {
       setLoading(true);
-      const response = await biovisionApi.getReviews();
-      if (response.success && response.data) {
-        setReviews(Array.isArray(response.data) ? response.data : []);
+      // Use local API endpoint instead of external service
+      const response = await fetch('/api/reviews', {
+        method: 'GET',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+      });
+
+      if (response.ok) {
+        const result = await response.json();
+        if (result.success && result.data) {
+          setReviews(Array.isArray(result.data) ? result.data : []);
+        } else {
+          console.warn("Reviews API returned no data, using mock data");
+          setReviews(generateMockReviews());
+        }
       } else {
-        console.warn("Reviews API returned no data, using mock data");
+        console.warn("Reviews API failed, using mock data");
         setReviews(generateMockReviews());
       }
     } catch (err) {
@@ -127,20 +139,27 @@ export default function ReviewsPage() {
 
   const updateReviewStatus = async (reviewId: string, newStatus: string) => {
     try {
-      // This endpoint needs to be implemented
-      await fetch(`${process.env.NEXT_PUBLIC_API_URL}/admin/reviews/${reviewId}/status`, {
+      const response = await fetch(`/api/reviews/${reviewId}/status`, {
         method: 'PATCH',
         headers: {
-          'Authorization': `Bearer ${localStorage.getItem('token')}`,
           'Content-Type': 'application/json'
         },
         body: JSON.stringify({ status: newStatus })
       });
 
-      // Update local state
-      setReviews(reviews.map(review =>
-        review.id === reviewId ? { ...review, status: newStatus as any } : review
-      ));
+      if (response.ok) {
+        const result = await response.json();
+        if (result.success) {
+          // Update local state
+          setReviews(reviews.map(review =>
+            review.id === reviewId ? { ...review, status: newStatus as any } : review
+          ));
+        } else {
+          setError(result.error || "Failed to update review status");
+        }
+      } else {
+        setError("Failed to update review status");
+      }
     } catch (err) {
       console.error("Error updating review status:", err);
       setError("Failed to update review status");
@@ -151,16 +170,23 @@ export default function ReviewsPage() {
     if (!confirm("Are you sure you want to delete this review? This action cannot be undone.")) return;
 
     try {
-      // This endpoint needs to be implemented
-      await fetch(`${process.env.NEXT_PUBLIC_API_URL}/admin/reviews/${reviewId}`, {
+      const response = await fetch(`/api/reviews/${reviewId}`, {
         method: 'DELETE',
         headers: {
-          'Authorization': `Bearer ${localStorage.getItem('token')}`,
           'Content-Type': 'application/json'
         }
       });
 
-      setReviews(reviews.filter(review => review.id !== reviewId));
+      if (response.ok) {
+        const result = await response.json();
+        if (result.success) {
+          setReviews(reviews.filter(review => review.id !== reviewId));
+        } else {
+          setError(result.error || "Failed to delete review");
+        }
+      } else {
+        setError("Failed to delete review");
+      }
     } catch (err) {
       console.error("Error deleting review:", err);
       setError("Failed to delete review");
@@ -380,7 +406,7 @@ export default function ReviewsPage() {
                             />
                           ) : (
                             <span className="text-sm font-medium text-gray-600">
-                              {review.user.name.charAt(0).toUpperCase()}
+                              {review.user.name ? review.user.name.charAt(0).toUpperCase() : 'U'}
                             </span>
                           )}
                         </div>

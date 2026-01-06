@@ -8,7 +8,7 @@ import {
 // Unified API configuration
 export const API_CONFIG = {
   API_SERVICE: {
-    BASE_URL: process.env.NEXT_PUBLIC_API_URL || 'http://35.176.76.88:5000',
+    BASE_URL: '/api',
     API_KEY: "", // Unified app doesn't require API key
   },
 
@@ -47,6 +47,7 @@ export const API_CONFIG = {
     NEWSLETTERS: "/newsletters",
     NEWSLETTERS_SUBSCRIBE: "/newsletters/subscribe",
     NEWSLETTERS_UNSUBSCRIBE: "/newsletters/unsubscribe",
+    NEWSLETTERS_SUBSCRIBERS: "/newsletters/subscribers",
 
     // Surveys
     SURVEYS: "/surveys",
@@ -75,9 +76,10 @@ export const API_CONFIG = {
     // Outlet Product Availability
     OUTLET_PRODUCT_AVAILABILITY: "/outlet-product-availability",
 
-    // Settings
-    SETTINGS: "/api/settings",
-    BLOCKED_USERS: "/api/blocked-users",
+    // Settings & Preferences
+    USER_PREFERENCES: "/users/me/preferences",
+    BLOCKED_USERS: "/users/me/blocked",
+    SETTINGS: "/settings", // Corrected per Swagger (global/admin)
 
     // App
     HEALTH_CHECK: "/",
@@ -103,6 +105,10 @@ export const API_CONFIG = {
 
     // Indicators
     INDICATORS: "/indicators",
+
+    // Inventory
+    INVENTORY: "/inventory",
+    INVENTORY_LOW_STOCK: "/inventory/low-stock",
   },
 } as const;
 
@@ -538,7 +544,7 @@ async function apiRequest<T>(
       // For dashboard and user management, return empty data instead of throwing
       if (endpoint.includes('/users') || endpoint.includes('/products') ||
           endpoint.includes('/content') || endpoint.includes('/outlets') ||
-          endpoint.includes('/newsletters') || endpoint.includes('/surveys') ||
+          endpoint.includes('/surveys') ||
           endpoint.includes('/events')) {
         console.warn(`[API] Returning empty data for ${endpoint} due to error`);
         return {
@@ -762,6 +768,35 @@ export const biovisionApi = {
   },
 
 
+
+    // Inventory
+    async getInventory() {
+        return apiRequest<any[]>(API_CONFIG.ENDPOINTS.INVENTORY);
+    },
+
+    async getLowStockInventory() {
+        return apiRequest<any[]>(API_CONFIG.ENDPOINTS.INVENTORY_LOW_STOCK);
+    },
+
+    async createInventory(data: any) {
+        return apiRequest<any>(API_CONFIG.ENDPOINTS.INVENTORY, {
+            method: "POST",
+            body: JSON.stringify(data),
+        });
+    },
+
+    async updateInventory(id: string, data: any) {
+        return apiRequest<any>(`${API_CONFIG.ENDPOINTS.INVENTORY}/${id}`, {
+            method: "PATCH",
+            body: JSON.stringify(data),
+        });
+    },
+
+    async deleteInventory(id: string) {
+        return apiRequest<any>(`${API_CONFIG.ENDPOINTS.INVENTORY}/${id}`, {
+            method: "DELETE",
+        });
+    },
 
   // Reviews
   async getReviews(params?: { product_id?: string; user_id?: string; status?: string }) {
@@ -1242,8 +1277,11 @@ export const biovisionApi = {
     });
   },
 
-  async getNewsletterSubscribers(newsletterId: string) {
-    return apiRequest<any[]>(`${API_CONFIG.ENDPOINTS.NEWSLETTERS}/${newsletterId}/subscribers`);
+  async getNewsletterSubscribers(newsletterId?: string) {
+    if (newsletterId) {
+       return apiRequest<any[]>(`${API_CONFIG.ENDPOINTS.NEWSLETTERS}/${newsletterId}/subscribers`);
+    }
+    return apiRequest<any[]>(API_CONFIG.ENDPOINTS.NEWSLETTERS_SUBSCRIBERS);
   },
 
   async getNewsletterLogs(newsletterId: string) {
@@ -1358,13 +1396,48 @@ export const biovisionApi = {
 
   // Settings
   async getSystemSettings() {
-    return apiRequest<any>(API_CONFIG.ENDPOINTS.SETTINGS);
+    try {
+      // Fetch user preferences and blocked users in parallel
+      const [preferencesRes, blockedUsersRes] = await Promise.all([
+        apiRequest<any>(API_CONFIG.ENDPOINTS.USER_PREFERENCES),
+        apiRequest<any[]>(API_CONFIG.ENDPOINTS.BLOCKED_USERS)
+      ]);
+
+      if (preferencesRes.success) {
+        return {
+          success: true,
+          data: {
+            ...preferencesRes.data,
+            blockedUsers: blockedUsersRes.success ? blockedUsersRes.data : []
+          }
+        };
+      }
+      return preferencesRes;
+    } catch (error) {
+      console.error("[API] Error fetching combined settings:", error);
+      throw error;
+    }
   },
 
   async updateSystemSettings(settings: any) {
-    return apiRequest<any>(API_CONFIG.ENDPOINTS.SETTINGS, {
+    // Separate preferences from blocked users if necessary
+    const { blockedUsers, ...preferences } = settings;
+
+    return apiRequest<any>(API_CONFIG.ENDPOINTS.USER_PREFERENCES, {
       method: 'PATCH',
-      body: JSON.stringify(settings)
+      body: JSON.stringify(preferences)
+    });
+  },
+
+  async blockUser(userId: string) {
+    return apiRequest<any>(`${API_CONFIG.ENDPOINTS.BLOCKED_USERS}/${userId}`, {
+      method: 'POST'
+    });
+  },
+
+  async unblockUser(userId: string) {
+    return apiRequest<any>(`${API_CONFIG.ENDPOINTS.BLOCKED_USERS}/${userId}`, {
+      method: 'DELETE'
     });
   },
 

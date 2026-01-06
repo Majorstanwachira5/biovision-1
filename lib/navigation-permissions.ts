@@ -229,6 +229,9 @@ export const ROLE_NAVIGATION_MAP: Record<string, string[]> = {
   ],
   outlet_manager: [
     'dashboard', 'outlets', 'products', 'analytics'
+  ],
+  farmer: [
+    'dashboard', 'products', 'content', 'media', 'outlets', 'newsletters', 'projects'
   ]
 };
 

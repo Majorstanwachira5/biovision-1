@@ -1,8 +1,8 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
-import { Eye, Trash2, Download, Search, Filter, Grid, List, ChevronLeft, ChevronRight, Image, Video, File, RefreshCw } from 'lucide-react';
 import { biovisionApi } from '@/lib/api-config';
+import { ChevronLeft, ChevronRight, Eye, File, Grid, Image, List, RefreshCw, Search, Trash2, Video } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
 
 interface MediaItem {
   id: number;
@@ -61,11 +61,11 @@ export const MediaGallery: React.FC<MediaGalleryProps> = ({
     try {
       setLoading(true);
       setError(null);
-      
+
       console.log('[MEDIA-GALLERY] Loading media...', { category: filterCategory, page: currentPage });
-      
+
       const response = await biovisionApi.getMediaList(
-        currentPage, 
+        currentPage,
         itemsPerPage,
         filterCategory !== 'all' ? filterCategory : undefined
       );
@@ -73,7 +73,7 @@ export const MediaGallery: React.FC<MediaGalleryProps> = ({
       if (response.success && response.data) {
         const mediaData = Array.isArray(response.data) ? response.data : []; // response.data is already the array
         const pagination = (response as any).pagination || { totalPages: 1 }; // Assuming pagination is directly on response
-        
+
         setMediaList(mediaData);
         setTotalPages(pagination.totalPages || 1);
         console.log('[MEDIA-GALLERY] Loaded media items:', mediaData.length);
@@ -91,7 +91,7 @@ export const MediaGallery: React.FC<MediaGalleryProps> = ({
 
     // Search filter
     if (searchQuery) {
-      filtered = filtered.filter(media => 
+      filtered = filtered.filter(media =>
         media.originalName.toLowerCase().includes(searchQuery.toLowerCase()) ||
         media.filename.toLowerCase().includes(searchQuery.toLowerCase())
       );
@@ -174,7 +174,7 @@ export const MediaGallery: React.FC<MediaGalleryProps> = ({
               Refresh
             </button>
           </div>
-          
+
           {/* Controls */}
           <div className="flex items-center gap-4">
             {/* Type Filter */}
@@ -253,8 +253,8 @@ export const MediaGallery: React.FC<MediaGalleryProps> = ({
               <div
                 key={media.id}
                 className={`group relative border-2 rounded-lg p-2 cursor-pointer transition-all duration-200 ${
-                  isSelected 
-                    ? 'border-green-500 bg-green-50' 
+                  isSelected
+                    ? 'border-green-500 bg-green-50'
                     : 'border-gray-200 hover:border-gray-300'
                 }`}
                 onClick={() => handleMediaClick(media)}
@@ -266,6 +266,7 @@ export const MediaGallery: React.FC<MediaGalleryProps> = ({
                       src={media.path}
                       alt={media.originalName}
                       className="w-full h-full object-cover"
+                      loading="lazy"
                     />
                   ) : (
                     <div className="w-full h-full flex items-center justify-center text-gray-400">
@@ -323,8 +324,8 @@ export const MediaGallery: React.FC<MediaGalleryProps> = ({
               <div
                 key={media.id}
                 className={`flex items-center gap-4 p-4 border rounded-lg cursor-pointer transition-all duration-200 ${
-                  isSelected 
-                    ? 'border-green-500 bg-green-50' 
+                  isSelected
+                    ? 'border-green-500 bg-green-50'
                     : 'border-gray-200 hover:border-gray-300'
                 }`}
                 onClick={() => handleMediaClick(media)}
@@ -336,6 +337,7 @@ export const MediaGallery: React.FC<MediaGalleryProps> = ({
                       src={media.path}
                       alt={media.originalName}
                       className="w-16 h-16 object-cover rounded border"
+                      loading="lazy"
                     />
                   ) : (
                     <div className="w-16 h-16 bg-gray-100 rounded border flex items-center justify-center">
@@ -418,7 +420,7 @@ export const MediaGallery: React.FC<MediaGalleryProps> = ({
           <Image className="w-12 h-12 text-gray-400 mx-auto mb-4" />
           <h3 className="text-lg font-medium text-gray-900 mb-2">No media found</h3>
           <p className="text-gray-500">
-            {searchQuery || filterType !== 'all' || filterCategory !== 'all' 
+            {searchQuery || filterType !== 'all' || filterCategory !== 'all'
               ? 'Try adjusting your search or filters'
               : 'Upload some files to get started'
             }

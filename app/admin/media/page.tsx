@@ -1,10 +1,9 @@
 'use client';
 
-import React, { useState } from 'react';
-import { Upload, Image, Video, File, Folder, Settings, RefreshCw } from 'lucide-react';
-import AdminLayout from '@/components/admin/layout/AdminLayout';
-import MediaUploader from '@/components/admin/shared/MediaUploader';
 import MediaGallery from '@/components/admin/shared/MediaGallery';
+import MediaUploader from '@/components/admin/shared/MediaUploader';
+import { File, Folder, Image, Upload } from 'lucide-react';
+import React, { useState } from 'react';
 
 export default function MediaManagementPage() {
   const [activeTab, setActiveTab] = useState<'upload' | 'gallery'>('gallery');
@@ -32,15 +31,15 @@ export default function MediaManagementPage() {
     { value: 'general', label: 'General', icon: Folder },
   ];
 
-  const TabButton = ({ 
-    id, 
-    label, 
-    icon: Icon, 
-    isActive 
-  }: { 
-    id: 'upload' | 'gallery'; 
-    label: string; 
-    icon: React.ComponentType<any>; 
+  const TabButton = ({
+    id,
+    label,
+    icon: Icon,
+    isActive
+  }: {
+    id: 'upload' | 'gallery';
+    label: string;
+    icon: React.ComponentType<any>;
     isActive: boolean;
   }) => (
     <button
@@ -113,7 +112,7 @@ export default function MediaManagementPage() {
                 <p className="text-gray-600 mb-6">
                   Upload images, videos, and other files to your media library. Files will be organized by category and made available across your platform.
                 </p>
-                
+
                 <MediaUploader
                   category={selectedCategory !== 'all' ? selectedCategory : 'general'}
                   onMediaUploaded={handleUploadComplete}
@@ -151,6 +150,18 @@ export default function MediaManagementPage() {
         {activeTab === 'gallery' && (
           <div className="w-full mt-4 mb-4 bg-gray-50 rounded-xl p-6">
             <h3 className="font-semibold text-gray-900 mb-4">Media Usage by Category</h3>
+
+            {/* Debug Info */}
+            <div className="mb-4 p-4 bg-blue-50 border border-blue-200 rounded-lg">
+              <h4 className="font-medium text-blue-900 mb-2">Debug Information</h4>
+              <div className="text-sm text-blue-800 space-y-1">
+                <p><strong>Media Service URL:</strong> {process.env.NEXT_PUBLIC_MEDIA_SERVICE_URL || 'Not configured'}</p>
+                <p><strong>CDN Base URL:</strong> {process.env.NEXT_PUBLIC_CDN_BASE_URL || 'Not configured'}</p>
+                <p><strong>Media Base URL:</strong> {process.env.NEXT_PUBLIC_MEDIA_BASE_URL || 'Not configured'}</p>
+                <p><strong>Expected Image URL Format:</strong> {process.env.NEXT_PUBLIC_MEDIA_SERVICE_URL || 'http://35.176.76.88:5000'}/api/v1/media/file/[filename]</p>
+              </div>
+            </div>
+
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               {categories.slice(1).map((category) => {
                 const IconComponent = category.icon;

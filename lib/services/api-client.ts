@@ -6,7 +6,7 @@
  */
 
 // Base configuration - Direct backend connection
-export const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://35.176.76.88:5000';
+export const API_BASE_URL = '/api';
 
 // Token management
 export const tokenManager = {

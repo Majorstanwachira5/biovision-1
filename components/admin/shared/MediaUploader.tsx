@@ -1,8 +1,8 @@
 'use client';
 
 import { biovisionApi } from '@/lib/api-config';
-import { uploadUtils } from '@/lib/upload-utils';
 import { getMediaUrl } from '@/lib/media-utils';
+import { uploadUtils } from '@/lib/upload-utils';
 import { AlertCircle, Eye, File, Image, Trash2, Upload, Video, X } from 'lucide-react';
 import React, { useRef, useState } from 'react';
 
@@ -137,6 +137,13 @@ export const MediaUploader: React.FC<MediaUploaderProps> = ({
           createdAt: data.createdAt || new Date().toISOString()
         };
 
+        console.log('[MEDIA-UPLOADER] Generated media item:', {
+          originalUrl: data.url || data.path,
+          processedUrl: newMedia.path,
+          filename: newMedia.filename,
+          type: newMedia.type
+        });
+
         setMediaList(prev => [...prev, newMedia]);
         onMediaUploaded?.(newMedia);
       }
@@ -256,9 +263,11 @@ export const MediaUploader: React.FC<MediaUploaderProps> = ({
                 <div className="flex-shrink-0">
                   {media.type === 'image' && media.path ? (
                     <img
-                      src={media.path}
+                      src={media.path.startsWith('http') ? media.path : `${process.env.NEXT_PUBLIC_MEDIA_SERVICE_URL || 'http://35.176.76.88:5000'}${media.path.startsWith('/') ? media.path : '/api/v1/media/file/' + media.path}`}
                       alt={media.originalName}
                       className="w-12 h-12 object-cover rounded border"
+                      crossOrigin="anonymous"
+                      loading="lazy"
                     />
                   ) : (
                     <div className="w-12 h-12 bg-gray-100 rounded border flex items-center justify-center">
@@ -281,7 +290,7 @@ export const MediaUploader: React.FC<MediaUploaderProps> = ({
                 <div className="flex items-center gap-1">
                   {media.path && (
                     <a
-                      href={media.path}
+                      href={media.path.startsWith('http') ? media.path : `${process.env.NEXT_PUBLIC_MEDIA_SERVICE_URL || 'http://35.176.76.88:5000'}${media.path.startsWith('/') ? media.path : '/api/v1/media/file/' + media.path}`}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="p-1 text-blue-600 hover:bg-blue-50 rounded"

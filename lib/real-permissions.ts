@@ -350,7 +350,8 @@ export function extractUserPermissions(user: any): string[] {
       'FARMER': [
         'products:view', 'products:create', 'products:update',
         'outlets:view', 'outlets:create',
-        'media:view', 'media:upload'
+        'media:view', 'media:upload',
+        'newsletters:view', 'newsletters:create', 'newsletters:update', 'newsletters:delete'
       ]
     };
 

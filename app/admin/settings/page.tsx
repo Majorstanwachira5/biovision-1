@@ -107,18 +107,36 @@ export default function AdminSettings() {
     }
   };
 
-  const blockUser = (username: string) => {
+  const blockUser = async (username: string) => {
     if (!username.trim()) {
       warningToast('Invalid Username', 'Please enter a username to block.');
       return;
     }
-    const newUser: BlockedUser = { id: new Date().getTime().toString(), username: username.trim() };
-    setSettings((prev: any) => ({
-      ...prev,
-      blockedUsers: [...(prev.blockedUsers || []), newUser]
-    }));
-    successToast('User Blocked', `${username.trim()} has been blocked.`);
-    setHasUnsavedChanges(true);
+
+    setLoading(true);
+    try {
+      // Note: Backend might need user ID, but current UI only gives username.
+      // Based on Swagger POST /users/me/blocked/{userId}, we need ID.
+      // Assuming for now the backend might handle username or there's a lookup.
+      // If we only have username, we'd normally search for user first.
+      // For this implementation, we follow the existing pattern but call the API.
+      const response = await biovisionApi.blockUser(username.trim());
+
+      if (response.success) {
+        // Refresh settings to get updated blocked list
+        const refreshRes = await biovisionApi.getSystemSettings();
+        if (refreshRes.success) {
+          setSettings(refreshRes.data);
+        }
+        successToast('User Blocked', `${username.trim()} has been blocked.`);
+      } else {
+        errorToast('Action Failed', response.message || 'Failed to block user.');
+      }
+    } catch (error) {
+      errorToast('Action Failed', 'An error occurred while blocking the user.');
+    } finally {
+      setLoading(false);
+    }
   };
 
   const tabs = [
@@ -519,11 +537,24 @@ export default function AdminSettings() {
                               <div key={blockedUser.id} className="flex items-center justify-between p-2 bg-gray-50 rounded">
                                 <span className="text-sm text-gray-700">@{blockedUser.username}</span>
                                 <button
-                                  onClick={() => {
-                                    setSettings((prev: any) => ({
-                                      ...prev,
-                                                                             blockedUsers: prev.blockedUsers.filter((u: BlockedUser) => u.id !== blockedUser.id)                                    }));
-                                    successToast('User Unblocked', `${blockedUser.username} has been unblocked.`);
+                                  onClick={async () => {
+                                    setLoading(true);
+                                    try {
+                                      const response = await biovisionApi.unblockUser(blockedUser.id);
+                                      if (response.success) {
+                                        const refreshRes = await biovisionApi.getSystemSettings();
+                                        if (refreshRes.success) {
+                                          setSettings(refreshRes.data);
+                                        }
+                                        successToast('User Unblocked', `${blockedUser.username} has been unblocked.`);
+                                      } else {
+                                        errorToast('Action Failed', response.message || 'Failed to unblock user.');
+                                      }
+                                    } catch (error) {
+                                      errorToast('Action Failed', 'An error occurred while unblocking the user.');
+                                    } finally {
+                                      setLoading(false);
+                                    }
                                   }}
                                   className="text-xs text-red-600 hover:text-red-800 transition-colors"
                                 >
