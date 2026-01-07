@@ -1,12 +1,11 @@
 /**
  * Unified API Client
  * Complete integration with backend API
- * Production: http://68.183.45.149:5000
- * Development: http://localhost:3001
+ * Uses Next.js API routes/rewrites for proper CORS handling
  */
 
-// Base configuration - Direct backend connection
-export const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://35.176.76.88:5000';
+// Base configuration - Use Next.js API routes/rewrites
+export const API_BASE_URL = '/api';
 
 // Token management
 export const tokenManager = {

@@ -143,6 +143,37 @@ export default function AnalyticsPage() {
         0
       );
 
+      // --- GA4 DATA INTEGRATION ---
+      let activeUsers = users.length; // Default fall back
+      let gaTraffic = [];
+      let gaTopPages = [];
+
+      try {
+        const [trafficRes, topPagesRes] = await Promise.all([
+          biovisionApi.getAnalyticsTraffic('30daysAgo', 'today'),
+          biovisionApi.getAnalyticsTopPages('30daysAgo', 'today')
+        ]);
+
+        if (trafficRes.success && Array.isArray(trafficRes.data)) {
+          gaTraffic = trafficRes.data;
+          // Get latest active users from GA if available
+          const lastDay = gaTraffic[gaTraffic.length - 1];
+          if (lastDay) {
+            activeUsers = lastDay.activeUsers;
+          }
+        }
+
+        if (topPagesRes.success && Array.isArray(topPagesRes.data)) {
+          gaTopPages = topPagesRes.data;
+        }
+
+        console.log('[ANALYTICS] GA4 Data:', { traffic: gaTraffic.length, topPages: gaTopPages.length });
+
+      } catch (err) {
+        console.warn('[ANALYTICS] Failed to fetch GA4 data', err);
+      }
+      // -----------------------------
+
       // Real media breakdown
       const imageCount = media.filter(
         (m: any) => m.type === "image" || m.mimeType?.startsWith("image/")
@@ -177,7 +208,7 @@ export default function AnalyticsPage() {
         certifiedProducts,
         pendingProducts,
         totalUsers: users.length,
-        activeUsers: users.length,
+        activeUsers: activeUsers, // data from GA4 or fallback
         contentViews: totalViews,
         platformGrowth: 0,
         avgSessionDuration: 0,
@@ -317,10 +348,10 @@ export default function AnalyticsPage() {
                 <p className="text-2xl font-bold text-[#2c2a29]">
                   {analytics.totalProducts > 0
                     ? Math.round(
-                        (analytics.certifiedProducts /
-                          analytics.totalProducts) *
-                          100
-                      )
+                      (analytics.certifiedProducts /
+                        analytics.totalProducts) *
+                      100
+                    )
                     : 0}
                   %
                 </p>
@@ -362,9 +393,8 @@ export default function AnalyticsPage() {
             <p className="text-2xl font-bold text-[#2E7D32]">
               {analytics.avgSessionDuration === 0
                 ? "0m 0s"
-                : `${Math.floor(analytics.avgSessionDuration / 60)}m ${
-                    analytics.avgSessionDuration % 60
-                  }s`}
+                : `${Math.floor(analytics.avgSessionDuration / 60)}m ${analytics.avgSessionDuration % 60
+                }s`}
             </p>
             <p className="text-sm text-gray-600">Avg Session</p>
           </div>
@@ -477,10 +507,10 @@ export default function AnalyticsPage() {
                     {analytics.mediaStats.totalImages} files (
                     {analytics.mediaStats.totalMedia > 0
                       ? Math.round(
-                          (analytics.mediaStats.totalImages /
-                            analytics.mediaStats.totalMedia) *
-                            100
-                        )
+                        (analytics.mediaStats.totalImages /
+                          analytics.mediaStats.totalMedia) *
+                        100
+                      )
                       : 0}
                     %)
                   </span>
@@ -489,13 +519,12 @@ export default function AnalyticsPage() {
                   <div
                     className="bg-blue-600 h-2 rounded-full"
                     style={{
-                      width: `${
-                        analytics.mediaStats.totalMedia > 0
-                          ? (analytics.mediaStats.totalImages /
-                              analytics.mediaStats.totalMedia) *
-                            100
-                          : 0
-                      }%`,
+                      width: `${analytics.mediaStats.totalMedia > 0
+                        ? (analytics.mediaStats.totalImages /
+                          analytics.mediaStats.totalMedia) *
+                        100
+                        : 0
+                        }%`,
                     }}
                   ></div>
                 </div>
@@ -505,10 +534,10 @@ export default function AnalyticsPage() {
                     {analytics.mediaStats.totalVideos} files (
                     {analytics.mediaStats.totalMedia > 0
                       ? Math.round(
-                          (analytics.mediaStats.totalVideos /
-                            analytics.mediaStats.totalMedia) *
-                            100
-                        )
+                        (analytics.mediaStats.totalVideos /
+                          analytics.mediaStats.totalMedia) *
+                        100
+                      )
                       : 0}
                     %)
                   </span>
@@ -517,13 +546,12 @@ export default function AnalyticsPage() {
                   <div
                     className="bg-purple-600 h-2 rounded-full"
                     style={{
-                      width: `${
-                        analytics.mediaStats.totalMedia > 0
-                          ? (analytics.mediaStats.totalVideos /
-                              analytics.mediaStats.totalMedia) *
-                            100
-                          : 0
-                      }%`,
+                      width: `${analytics.mediaStats.totalMedia > 0
+                        ? (analytics.mediaStats.totalVideos /
+                          analytics.mediaStats.totalMedia) *
+                        100
+                        : 0
+                        }%`,
                     }}
                   ></div>
                 </div>
