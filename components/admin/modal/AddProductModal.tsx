@@ -58,6 +58,11 @@ export default function AddProductModal({
   const [selectedOutletIds, setSelectedOutletIds] = useState<string[]>([]);
   const [error, setError] = useState<string | null>(null);
 
+  // Translations
+  const [lang, setLang] = useState('en');
+  const [nameTranslations, setNameTranslations] = useState<any>({});
+  const [descriptionTranslations, setDescriptionTranslations] = useState<any>({});
+
   // Close modal when clicking outside
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
@@ -198,7 +203,9 @@ export default function AddProductModal({
         description: formData.description.trim(),
         price: parseFloat(formData.price?.toString() || "0"),
         stock: 0,
-        categoryId: formData.categoryId
+        categoryId: formData.categoryId,
+        nameTranslations: nameTranslations,
+        descriptionTranslations: descriptionTranslations
       };
 
       // Add optional nutritional info
@@ -282,6 +289,9 @@ export default function AddProductModal({
     setShowFileUpload(false);
     setShowCertifications(false);
     setSelectedOutletIds([]);
+    setLang('en');
+    setNameTranslations({});
+    setDescriptionTranslations({});
   };
 
   // Reset form when modal closes
@@ -377,14 +387,42 @@ export default function AddProductModal({
               </div>
             )}
 
+            {/* Language Switcher */}
+            <div className="w-full flex justify-end mb-2">
+              <div className="flex bg-gray-100 p-1 rounded-lg">
+                <button
+                  type="button"
+                  onClick={() => setLang('en')}
+                  className={`px-3 py-1 rounded-md text-sm font-medium transition-colors ${lang === 'en' ? 'bg-white shadow text-green-700' : 'text-gray-500 hover:text-gray-700'}`}
+                >
+                  English
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setLang('sw')}
+                  className={`px-3 py-1 rounded-md text-sm font-medium transition-colors ${lang === 'sw' ? 'bg-white shadow text-green-700' : 'text-gray-500 hover:text-gray-700'}`}
+                >
+                  Swahili
+                </button>
+              </div>
+            </div>
+
             {/* Title Input */}
             <div className="w-full mb-3">
               <input
                 type="text"
                 name="name"
-                value={formData.name}
-                onChange={handleInputChange}
-                placeholder="Title goes here"
+                value={lang === 'en' ? formData.name : (nameTranslations[lang] || '')}
+                onChange={(e) => {
+                  if (lang === 'en') {
+                    handleInputChange(e);
+                    // Also set English translation
+                    setNameTranslations((prev: any) => ({ ...prev, en: e.target.value }));
+                  } else {
+                    setNameTranslations((prev: any) => ({ ...prev, [lang]: e.target.value }));
+                  }
+                }}
+                placeholder={lang === 'en' ? "Title goes here" : "Andika jina hapa"}
                 className="w-full text-[#2C2A29]/60 text-lg sm:text-xl font-bold leading-normal tracking-[-0.6px] p-3 text-center border border-[#2C2A29]/40 rounded-[15px] focus:outline-none focus:ring-2 focus:ring-[#2E7D32] focus:border-transparent placeholder:text-[#2C2A29]/60"
               />
             </div>
@@ -399,11 +437,10 @@ export default function AddProductModal({
                   <button
                     key={tag}
                     onClick={() => toggleTag(tag)}
-                    className={`text-sm font-normal leading-[150%] px-4 py-1.5 rounded-[30px] cursor-pointer transition-colors ${
-                      selectedTags.includes(tag)
-                        ? "bg-[#2E7D32] text-[#FDFBF6]"
-                        : "bg-[#2E7D32]/10 text-[#2C2A29] hover:bg-[#2E7D32]/20"
-                    }`}
+                    className={`text-sm font-normal leading-[150%] px-4 py-1.5 rounded-[30px] cursor-pointer transition-colors ${selectedTags.includes(tag)
+                      ? "bg-[#2E7D32] text-[#FDFBF6]"
+                      : "bg-[#2E7D32]/10 text-[#2C2A29] hover:bg-[#2E7D32]/20"
+                      }`}
                   >
                     {tag}
                   </button>
@@ -418,9 +455,16 @@ export default function AddProductModal({
               </h2>
               <textarea
                 name="description"
-                value={formData.description}
-                onChange={handleInputChange}
-                placeholder="Write a brief description..."
+                value={lang === 'en' ? formData.description : (descriptionTranslations[lang] || '')}
+                onChange={(e) => {
+                  if (lang === 'en') {
+                    handleInputChange(e);
+                    setDescriptionTranslations((prev: any) => ({ ...prev, en: e.target.value }));
+                  } else {
+                    setDescriptionTranslations((prev: any) => ({ ...prev, [lang]: e.target.value }));
+                  }
+                }}
+                placeholder={lang === 'en' ? "Write a brief description..." : "Andika maelezo mafupi..."}
                 rows={3}
                 className="w-full text-[#2C2A29]/60 text-base font-normal leading-[150%] p-3 border border-[#2C2A29]/40 rounded-[10px] focus:outline-none focus:ring-2 focus:ring-[#2E7D32] focus:border-transparent placeholder:text-[#2C2A29]/60 resize-none"
               />
@@ -668,11 +712,10 @@ export default function AddProductModal({
                   <button
                     key={category}
                     onClick={() => toggleTag(category)}
-                    className={`text-sm font-normal leading-[150%] px-4 py-1.5 rounded-[30px] cursor-pointer transition-colors ${
-                      selectedTags.includes(category)
-                        ? "bg-[#2E7D32] text-[#FDFBF6]"
-                        : "bg-[#2E7D32]/10 text-[#2C2A29] hover:bg-[#2E7D32]/20"
-                    }`}
+                    className={`text-sm font-normal leading-[150%] px-4 py-1.5 rounded-[30px] cursor-pointer transition-colors ${selectedTags.includes(category)
+                      ? "bg-[#2E7D32] text-[#FDFBF6]"
+                      : "bg-[#2E7D32]/10 text-[#2C2A29] hover:bg-[#2E7D32]/20"
+                      }`}
                   >
                     {category}
                   </button>

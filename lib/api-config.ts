@@ -106,6 +106,10 @@ export const API_CONFIG = {
 
     // Languages
     LANGUAGES: "/languages",
+
+    // Analytics
+    ANALYTICS_TRAFFIC: "/analytics/traffic",
+    ANALYTICS_TOP_PAGES: "/analytics/top-pages",
   },
 } as const;
 
@@ -1473,6 +1477,17 @@ export const biovisionApi = {
     return apiRequest<any>(`${API_CONFIG.ENDPOINTS.LANGUAGES}/${id}`, {
       method: "DELETE",
     });
+  },
+
+  // Analytics
+  async getAnalyticsTraffic(startDate: string = '30daysAgo', endDate: string = 'today') {
+    const queryParams = new URLSearchParams({ startDate, endDate });
+    return apiRequest<any[]>(`${API_CONFIG.ENDPOINTS.ANALYTICS_TRAFFIC}?${queryParams.toString()}`);
+  },
+
+  async getAnalyticsTopPages(startDate: string = '30daysAgo', endDate: string = 'today') {
+    const queryParams = new URLSearchParams({ startDate, endDate });
+    return apiRequest<any[]>(`${API_CONFIG.ENDPOINTS.ANALYTICS_TOP_PAGES}?${queryParams.toString()}`);
   },
 };
 
