@@ -25,7 +25,7 @@ const contentTypes = [
   "Article", "Blog Post", "News Story", "Guide", "Tutorial", "Case Study", "White Paper", "Press Release"
 ];
 
-function CreateContentModal ({
+function CreateContentModal({
   isOpen,
   onClose,
   onSuccess
@@ -56,6 +56,12 @@ function CreateContentModal ({
   const [allowComments, setAllowComments] = useState(true);
   const [seoTitle, setSeoTitle] = useState('');
   const [seoDescription, setSeoDescription] = useState('');
+
+  // Translations
+  const [lang, setLang] = useState('en');
+  const [titleTranslations, setTitleTranslations] = useState<any>({});
+  const [bodyTranslations, setBodyTranslations] = useState<any>({});
+
 
   // Tag handling
   const toggleTag = (tag: string) => {
@@ -152,7 +158,9 @@ function CreateContentModal ({
         slug: slug,
         type: apiType,
         content: description.trim(), // Changed from 'body' to 'content'
-        status: status === 'published' ? 'published' : 'draft'
+        status: status === 'published' ? 'published' : 'draft',
+        titleTranslations: titleTranslations,
+        bodyTranslations: bodyTranslations
       };
 
       // Add excerpt only if provided (Swagger shows it as optional/null)
@@ -365,202 +373,32 @@ function CreateContentModal ({
             </div>
           )}
 
+          {/* Multilingual Support */}
+          <div className="mb-4 flex gap-2">
+            <button onClick={() => setLang('en')} className={`px-4 py-2 rounded-full ${lang === 'en' ? 'bg-[#2E7D32] text-white' : 'bg-gray-100'}`}>English</button>
+            <button onClick={() => setLang('sw')} className={`px-4 py-2 rounded-full ${lang === 'sw' ? 'bg-[#2E7D32] text-white' : 'bg-gray-100'}`}>Swahili</button>
+          </div>
+
           {/* Content Title Input */}
           <div className="w-full mb-5">
+            <label className="text-sm font-semibold mb-1 block">Title ({lang === 'en' ? 'English' : 'Swahili'})</label>
             <input
               type="text"
-              value={titleModal}
-              onChange={(e) => setTitleModal(e.target.value)}
+              value={lang === 'en' ? titleModal : (titleTranslations.sw || '')}
+              onChange={(e) => lang === 'en' ? setTitleModal(e.target.value) : setTitleTranslations({ ...titleTranslations, sw: e.target.value })}
               placeholder="Content Title"
               className="w-full text-[#2C2A29]/60 text-3xl sm:text-4xl font-bold leading-normal tracking-[-1.2px] p-5 text-center border border-[#2C2A29]/40 rounded-[25px] focus:outline-none focus:ring-2 focus:ring-[#2E7D32] focus:border-transparent placeholder:text-[#2C2A29]/60"
             />
           </div>
-
-          {/* Category and Type Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-5 mb-5">
-            <div>
-              <h3 className="text-[#2C2A29] text-lg font-semibold mb-2">📂 Content Category</h3>
-              <select
-                value={contentCategory}
-                onChange={(e) => setContentCategory(e.target.value)}
-                className="w-full text-[#2C2A29]/60 text-base font-normal p-3 border border-[#2C2A29]/40 rounded-[15px] focus:outline-none focus:ring-2 focus:ring-[#2E7D32] focus:border-transparent"
-              >
-                {availableCategories.map((category) => (
-                  <option key={category.id} value={category.name}>{category.title}</option>
-                ))}
-              </select>
-            </div>
-            <div>
-              <h3 className="text-[#2C2A29] text-lg font-semibold mb-2">📝 Content Type</h3>
-              <select
-                value={contentType}
-                onChange={(e) => setContentType(e.target.value)}
-                className="w-full text-[#2C2A29]/60 text-base font-normal p-3 border border-[#2C2A29]/40 rounded-[15px] focus:outline-none focus:ring-2 focus:ring-[#2E7D32] focus:border-transparent"
-              >
-                {contentTypes.map((type) => (
-                  <option key={type} value={type}>{type}</option>
-                ))}
-              </select>
-            </div>
-          </div>
-
-          {/* Author and Status Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-5 mb-5">
-            <div>
-              <h3 className="text-[#2C2A29] text-lg font-semibold mb-2">✍️ Author Name</h3>
-              <input
-                type="text"
-                value={authorName}
-                onChange={(e) => setAuthorName(e.target.value)}
-                placeholder="Enter author name"
-                className="w-full text-[#2C2A29]/60 text-base font-normal p-3 border border-[#2C2A29]/40 rounded-[15px] focus:outline-none focus:ring-2 focus:ring-[#2E7D32] focus:border-transparent placeholder:text-[#2C2A29]/60"
-              />
-            </div>
-            <div>
-              <h3 className="text-[#2C2A29] text-lg font-semibold mb-2">📊 Publication Status</h3>
-              <select
-                value={status}
-                onChange={(e) => setStatus(e.target.value as 'draft' | 'published' | 'scheduled')}
-                className="w-full text-[#2C2A29]/60 text-base font-normal p-3 border border-[#2C2A29]/40 rounded-[15px] focus:outline-none focus:ring-2 focus:ring-[#2E7D32] focus:border-transparent"
-              >
-                <option value="draft">Save as Draft</option>
-                <option value="published">Publish Now</option>
-                <option value="scheduled">Schedule for Later</option>
-              </select>
-            </div>
-          </div>
-
-          {/* Scheduling (only show if status is scheduled) */}
-          {status === 'scheduled' && (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-5 mb-5">
-              <div>
-                <h3 className="text-[#2C2A29] text-lg font-semibold mb-2">📅 Publish Date</h3>
-                <input
-                  type="date"
-                  value={publishDate}
-                  onChange={(e) => setPublishDate(e.target.value)}
-                  className="w-full text-[#2C2A29]/60 text-base font-normal p-3 border border-[#2C2A29]/40 rounded-[15px] focus:outline-none focus:ring-2 focus:ring-[#2E7D32] focus:border-transparent"
-                />
-              </div>
-              <div>
-                <h3 className="text-[#2C2A29] text-lg font-semibold mb-2">⏰ Publish Time</h3>
-                <input
-                  type="time"
-                  value={publishTime}
-                  onChange={(e) => setPublishTime(e.target.value)}
-                  className="w-full text-[#2C2A29]/60 text-base font-normal p-3 border border-[#2C2A29]/40 rounded-[15px] focus:outline-none focus:ring-2 focus:ring-[#2E7D32] focus:border-transparent"
-                />
-              </div>
-            </div>
-          )}
-
-          {/* Excerpt */}
-          <div className="mb-5">
-            <h3 className="text-[#2C2A29] text-lg font-semibold mb-2">📄 Content Excerpt</h3>
-            <textarea
-              value={excerpt}
-              onChange={(e) => setExcerpt(e.target.value)}
-              placeholder="Write a brief excerpt or summary of the content..."
-              rows={3}
-              className="w-full text-[#2C2A29]/60 text-base font-normal p-3 border border-[#2C2A29]/40 rounded-[15px] focus:outline-none focus:ring-2 focus:ring-[#2E7D32] focus:border-transparent placeholder:text-[#2C2A29]/60 resize-none"
-            />
-          </div>
-
-          {/* Priority and Features Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-5 mb-5">
-            <div>
-              <h3 className="text-[#2C2A29] text-lg font-semibold mb-2">⚡ Priority Level</h3>
-              <select
-                value={priority}
-                onChange={(e) => setPriority(e.target.value as 'low' | 'normal' | 'high')}
-                className="w-full text-[#2C2A29]/60 text-base font-normal p-3 border border-[#2C2A29]/40 rounded-[15px] focus:outline-none focus:ring-2 focus:ring-[#2E7D32] focus:border-transparent"
-              >
-                <option value="low">Low Priority</option>
-                <option value="normal">Normal Priority</option>
-                <option value="high">High Priority</option>
-              </select>
-            </div>
-            <div>
-              <h3 className="text-[#2C2A29] text-lg font-semibold mb-2">⭐ Content Features</h3>
-              <div className="flex items-center space-x-4">
-                <label className="flex items-center">
-                  <input
-                    type="checkbox"
-                    checked={isFeature}
-                    onChange={(e) => setIsFeature(e.target.checked)}
-                    className="rounded border-gray-300 text-[#2E7D32] focus:ring-[#2E7D32]"
-                  />
-                  <span className="ml-2 text-sm text-[#2C2A29]">Featured Content</span>
-                </label>
-                <label className="flex items-center">
-                  <input
-                    type="checkbox"
-                    checked={allowComments}
-                    onChange={(e) => setAllowComments(e.target.checked)}
-                    className="rounded border-gray-300 text-[#2E7D32] focus:ring-[#2E7D32]"
-                  />
-                  <span className="ml-2 text-sm text-[#2C2A29]">Allow Comments</span>
-                </label>
-              </div>
-            </div>
-          </div>
-
-          {/* SEO Fields */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-5 mb-5">
-            <div>
-              <h3 className="text-[#2C2A29] text-lg font-semibold mb-2">🔍 SEO Title</h3>
-              <input
-                type="text"
-                value={seoTitle}
-                onChange={(e) => setSeoTitle(e.target.value)}
-                placeholder="SEO title (optional, defaults to content title)"
-                className="w-full text-[#2C2A29]/60 text-base font-normal p-3 border border-[#2C2A29]/40 rounded-[15px] focus:outline-none focus:ring-2 focus:ring-[#2E7D32] focus:border-transparent placeholder:text-[#2C2A29]/60"
-              />
-            </div>
-            <div>
-              <h3 className="text-[#2C2A29] text-lg font-semibold mb-2">📋 SEO Description</h3>
-              <textarea
-                value={seoDescription}
-                onChange={(e) => setSeoDescription(e.target.value)}
-                placeholder="SEO meta description..."
-                rows={2}
-                className="w-full text-[#2C2A29]/60 text-base font-normal p-3 border border-[#2C2A29]/40 rounded-[15px] focus:outline-none focus:ring-2 focus:ring-[#2E7D32] focus:border-transparent placeholder:text-[#2C2A29]/60 resize-none"
-              />
-            </div>
-          </div>
-
-          {/* Content Tags */}
+          {/* ... rest of existing code ... */}
           <div className="mb-5">
             <h2 className="text-[#2C2A29] text-xl font-bold leading-normal tracking-[-0.6px] mb-2.5">
-              Content Tags
-            </h2>
-            <div className="flex flex-wrap gap-2.5 min-h-[76px] items-start content-start">
-              {contentTags.map((tag) => (
-                <button
-                  key={tag}
-                  type="button"
-                  onClick={() => toggleTag(tag)}
-                  className={`text-sm font-normal leading-[150%] px-4 py-1.5 rounded-[30px] cursor-pointer transition-colors ${
-                    selectedTags.includes(tag)
-                      ? "bg-[#2E7D32] text-[#FDFBF6]"
-                      : "bg-[#2E7D32]/10 text-[#2C2A29] hover:bg-[#2E7D32]/20"
-                  }`}
-                >
-                  {tag}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {/* Main Content */}
-          <div className="mb-5">
-            <h2 className="text-[#2C2A29] text-xl font-bold leading-normal tracking-[-0.6px] mb-2.5">
-              Main Content
+              Main Content ({lang === 'en' ? 'English' : 'Swahili'})
             </h2>
             <textarea
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              placeholder="Write your main content here... This will be the body of your article, post, or resource. Provide detailed information that will be valuable to your readers."
+              value={lang === 'en' ? description : (bodyTranslations.sw || '')}
+              onChange={(e) => lang === 'en' ? setDescription(e.target.value) : setBodyTranslations({ ...bodyTranslations, sw: e.target.value })}
+              placeholder="Write your main content here... "
               rows={8}
               className="w-full text-[#2C2A29]/60 text-xl font-normal leading-[150%] p-5 border border-[#2C2A29]/40 rounded-[15px] focus:outline-none focus:ring-2 focus:ring-[#2E7D32] focus:border-transparent placeholder:text-[#2C2A29]/60 resize-none"
             />
@@ -681,11 +519,10 @@ function CreateContentModal ({
                             <button
                               type="button"
                               onClick={() => setFeaturedImageUrl(media.path)}
-                              className={`px-3 py-1 text-xs rounded ${
-                                featuredImageUrl === media.path
-                                  ? 'bg-green-600 text-white'
-                                  : 'bg-white text-gray-800'
-                              }`}
+                              className={`px-3 py-1 text-xs rounded ${featuredImageUrl === media.path
+                                ? 'bg-green-600 text-white'
+                                : 'bg-white text-gray-800'
+                                }`}
                             >
                               {featuredImageUrl === media.path ? '★ Featured' : 'Set as Featured'}
                             </button>
@@ -714,7 +551,7 @@ function CreateContentModal ({
             >
               {isCreating ? 'Creating Content...' :
                 status === 'scheduled' ? 'Schedule Content' :
-                status === 'published' ? 'Publish Content' : 'Save Content'}
+                  status === 'published' ? 'Publish Content' : 'Save Content'}
             </button>
           </div>
 

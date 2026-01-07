@@ -10,7 +10,7 @@ import { authService } from '../api-config';
 // CONFIGURATION
 // ============================================================================
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001';
+const API_BASE_URL = '/api'; // Use Next.js API routes/rewrites
 
 // ============================================================================
 // TYPES & INTERFACES
