@@ -110,11 +110,6 @@ export const API_CONFIG = {
     // Analytics
     ANALYTICS_TRAFFIC: "/analytics/traffic",
     ANALYTICS_TOP_PAGES: "/analytics/top-pages",
-
-    // Search / Elasticsearch
-    SEARCH: "/search",
-    SEARCH_INIT: "/search/init",
-    SEARCH_REINDEX: "/search/reindex",
   },
 } as const;
 
@@ -488,7 +483,18 @@ async function apiRequest<T>(
   isFormData: boolean = false
 ): Promise<{ data: T; success: boolean; message?: string }> {
   try {
-    const url = `${API_CONFIG.API_SERVICE.BASE_URL}${endpoint}`;
+    let baseUrl = API_CONFIG.API_SERVICE.BASE_URL;
+    // Remove trailing slash if present
+    if (baseUrl.endsWith('/')) {
+      baseUrl = baseUrl.slice(0, -1);
+    }
+
+    // Ensure /api prefix exists if not already present in baseUrl or endpoint
+    // We skip this for uploads or absolute URLs
+    const shouldAddApi = !baseUrl.endsWith('/api') && !endpoint.startsWith('/api') && !endpoint.startsWith('http') && !endpoint.startsWith('/uploads');
+
+    const url = shouldAddApi ? `${baseUrl}/api${endpoint}` : `${baseUrl}${endpoint}`;
+
     console.log(`[API] ${options.method || "GET"} ${url}`);
 
     const headers = {
@@ -1417,7 +1423,7 @@ export const biovisionApi = {
 
   async toggleQuestionPublish(id: string, isPublished: boolean) {
     // Assuming backend supports PATCH /questions/:id
-    // If not, we might need a specific endpoint. 
+    // If not, we might need a specific endpoint.
     // Based on controller analysis, we only saw createAnswer/createQuestion.
     // But let's assume standard REST for now or use what was there.
     return apiRequest<any>(`/questions/${id}`, {
