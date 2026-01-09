@@ -631,12 +631,12 @@ export default function AdminSettings() {
                             <RefreshCw className="w-5 h-5 text-orange-600" />
                           </div>
                           <div>
-                            <h3 className="font-semibold text-gray-900">Reindex Products</h3>
-                            <p className="text-xs text-gray-500">Update all products in index</p>
+                            <h3 className="font-semibold text-gray-900">Reindex All Data</h3>
+                            <p className="text-xs text-gray-500">Update products, content & events</p>
                           </div>
                         </div>
                         <p className="text-sm text-gray-600 mb-4">
-                          Reindex all products in the database. Run this after making bulk changes or if search results seem outdated.
+                          Reindex all data (products, content, events) in the database. Run this after making bulk changes or if search results seem outdated.
                         </p>
                         <button
                           onClick={handleReindexProducts}
