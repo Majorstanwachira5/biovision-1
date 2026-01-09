@@ -489,7 +489,18 @@ async function apiRequest<T>(
   isFormData: boolean = false
 ): Promise<{ data: T; success: boolean; message?: string }> {
   try {
-    const url = `${API_CONFIG.API_SERVICE.BASE_URL}${endpoint}`;
+    let baseUrl = API_CONFIG.API_SERVICE.BASE_URL;
+    // Remove trailing slash if present
+    if (baseUrl.endsWith('/')) {
+      baseUrl = baseUrl.slice(0, -1);
+    }
+
+    // Ensure /api prefix exists if not already present in baseUrl or endpoint
+    // We skip this for uploads or absolute URLs
+    const shouldAddApi = !baseUrl.endsWith('/api') && !endpoint.startsWith('/api') && !endpoint.startsWith('http') && !endpoint.startsWith('/uploads');
+
+    const url = shouldAddApi ? `${baseUrl}/api${endpoint}` : `${baseUrl}${endpoint}`;
+
     console.log(`[API] ${options.method || "GET"} ${url}`);
 
     const headers = {
@@ -1535,6 +1546,23 @@ export const biovisionApi = {
   async getAnalyticsTopPages(startDate: string = '30daysAgo', endDate: string = 'today') {
     const queryParams = new URLSearchParams({ startDate, endDate });
     return apiRequest<any[]>(`${API_CONFIG.ENDPOINTS.ANALYTICS_TOP_PAGES}?${queryParams.toString()}`);
+  },
+
+  // Search / Elasticsearch
+  async search(query: string) {
+    return apiRequest<any[]>(`${API_CONFIG.ENDPOINTS.SEARCH}?q=${encodeURIComponent(query)}`);
+  },
+
+  async initSearchIndex() {
+    return apiRequest<{ message: string }>(`${API_CONFIG.ENDPOINTS.SEARCH_INIT}`, {
+      method: "POST",
+    });
+  },
+
+  async reindexProducts() {
+    return apiRequest<{ message: string; count: number }>(`${API_CONFIG.ENDPOINTS.SEARCH_REINDEX}`, {
+      method: "POST",
+    });
   },
 };
 

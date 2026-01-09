@@ -3,15 +3,15 @@
 import { AddSurveyModal } from '@/components/admin/modal/AddSurveyModal';
 import { biovisionApi, dataUtils } from '@/lib/api-config';
 import {
-    ChevronLeft,
-    ChevronRight,
-    Edit2,
-    Eye,
-    MoreHorizontal,
-    Plus,
-    Search,
-    Trash2,
-    Users
+  ChevronLeft,
+  ChevronRight,
+  Edit2,
+  Eye,
+  MoreHorizontal,
+  Plus,
+  Search,
+  Trash2,
+  Users
 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
@@ -116,10 +116,17 @@ export default function SurveysManagement() {
 
     try {
       console.log(`[SURVEYS] Deleting survey ${surveyId}`);
-      setSurveys(prev => prev.filter(item => item.id !== surveyId));
+
+      const response = await biovisionApi.deleteSurvey(surveyId);
+
+      if (response.success) {
+        setSurveys(prev => prev.filter(item => item.id !== surveyId));
+      } else {
+        throw new Error(response.message || 'Failed to delete survey');
+      }
     } catch (err) {
       console.error('[SURVEYS] Delete error:', err);
-      setError('Failed to delete survey');
+      setError(err instanceof Error ? err.message : 'Failed to delete survey');
     }
   };
 
@@ -604,9 +611,9 @@ export default function SurveysManagement() {
                     <td className="py-4 px-6 text-sm text-gray-600">{dataUtils.formatDate(survey.createdAt)}</td>
                     <td className="py-4 px-6">
                       <span className={`inline-flex px-2 py-1 text-xs font-medium rounded-full ${survey.status === 'active' ? 'text-green-700 bg-green-100' :
-                          survey.status === 'draft' ? 'text-yellow-700 bg-yellow-100' :
-                            survey.status === 'completed' ? 'text-blue-700 bg-blue-100' :
-                              'text-gray-700 bg-gray-100'
+                        survey.status === 'draft' ? 'text-yellow-700 bg-yellow-100' :
+                          survey.status === 'completed' ? 'text-blue-700 bg-blue-100' :
+                            'text-gray-700 bg-gray-100'
                         }`}>
                         {survey.status.charAt(0).toUpperCase() + survey.status.slice(1)}
                       </span>

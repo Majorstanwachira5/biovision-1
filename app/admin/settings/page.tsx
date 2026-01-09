@@ -4,19 +4,22 @@ import { useAdminUser } from '@/components/admin/AdminUserContext';
 import { useErrorToast, useInfoToast, useSuccessToast, useWarningToast } from '@/components/admin/shared/Toast';
 import { biovisionApi } from '@/lib/api-config';
 import {
-    Bell,
-    Check,
-    Edit2,
-    Eye,
-    Globe,
-    Plus,
-    Save,
-    ToggleLeft,
-    ToggleRight,
-    Trash2,
-    User,
-    Users,
-    X
+  Bell,
+  Check,
+  Edit2,
+  Eye,
+  Globe,
+  Plus,
+  Save,
+  Search,
+  ToggleLeft,
+  ToggleRight,
+  Trash2,
+  User,
+  Users,
+  X,
+  RefreshCw,
+  Database
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
@@ -51,6 +54,11 @@ export default function AdminSettings() {
   const [newLanguage, setNewLanguage] = useState({ code: '', name: '' });
   const [editingLanguage, setEditingLanguage] = useState<string | null>(null);
   const [editForm, setEditForm] = useState({ code: '', name: '' });
+
+  // Elasticsearch State
+  const [isInitializingIndex, setIsInitializingIndex] = useState(false);
+  const [isReindexing, setIsReindexing] = useState(false);
+  const [lastReindexCount, setLastReindexCount] = useState<number | null>(null);
 
   useEffect(() => {
     const fetchSettings = async () => {
@@ -150,36 +158,18 @@ export default function AdminSettings() {
     }
   };
 
-  const blockUser = async (username: string) => {
+  const blockUser = (username: string) => {
     if (!username.trim()) {
       warningToast('Invalid Username', 'Please enter a username to block.');
       return;
     }
-
-    setLoading(true);
-    try {
-      // Note: Backend might need user ID, but current UI only gives username.
-      // Based on Swagger POST /users/me/blocked/{userId}, we need ID.
-      // Assuming for now the backend might handle username or there's a lookup.
-      // If we only have username, we'd normally search for user first.
-      // For this implementation, we follow the existing pattern but call the API.
-      const response = await biovisionApi.blockUser(username.trim());
-
-      if (response.success) {
-        // Refresh settings to get updated blocked list
-        const refreshRes = await biovisionApi.getSystemSettings();
-        if (refreshRes.success) {
-          setSettings(refreshRes.data);
-        }
-        successToast('User Blocked', `${username.trim()} has been blocked.`);
-      } else {
-        errorToast('Action Failed', response.message || 'Failed to block user.');
-      }
-    } catch (error) {
-      errorToast('Action Failed', 'An error occurred while blocking the user.');
-    } finally {
-      setLoading(false);
-    }
+    const newUser: BlockedUser = { id: new Date().getTime().toString(), username: username.trim() };
+    setSettings((prev: any) => ({
+      ...prev,
+      blockedUsers: [...(prev.blockedUsers || []), newUser]
+    }));
+    successToast('User Blocked', `${username.trim()} has been blocked.`);
+    setHasUnsavedChanges(true);
   };
 
   // Language Actions
@@ -260,9 +250,46 @@ export default function AdminSettings() {
     }
   };
 
+  // Elasticsearch Actions
+  const handleInitSearchIndex = async () => {
+    setIsInitializingIndex(true);
+    try {
+      const response = await biovisionApi.initSearchIndex();
+      if (response.success) {
+        successToast("Index Initialized", response.data?.message || "Elasticsearch index has been initialized successfully.");
+      } else {
+        errorToast("Initialization Failed", response.message || "Failed to initialize search index.");
+      }
+    } catch (err: any) {
+      errorToast("Error", err.message || "Failed to initialize search index. Make sure Elasticsearch is running.");
+    } finally {
+      setIsInitializingIndex(false);
+    }
+  };
+
+  const handleReindexProducts = async () => {
+    setIsReindexing(true);
+    setLastReindexCount(null);
+    try {
+      const response = await biovisionApi.reindexProducts();
+      if (response.success) {
+        const count = response.data?.count || 0;
+        setLastReindexCount(count);
+        successToast("Reindexing Complete", `Successfully indexed ${count} products.`);
+      } else {
+        errorToast("Reindexing Failed", response.message || "Failed to reindex products.");
+      }
+    } catch (err: any) {
+      errorToast("Error", err.message || "Failed to reindex products. Make sure Elasticsearch is running.");
+    } finally {
+      setIsReindexing(false);
+    }
+  };
+
   const tabs = [
     { id: 'account', label: 'Account Information', icon: User },
     { id: 'languages', label: 'Languages', icon: Globe },
+    { id: 'search', label: 'Search / Elasticsearch', icon: Search },
     { id: 'privacy', label: 'Privacy & Display', icon: Eye },
     { id: 'notifications', label: 'Email Notifications', icon: Bell },
     { id: 'blocked', label: 'Blocked Users', icon: Users, danger: true },
@@ -316,10 +343,10 @@ export default function AdminSettings() {
                         key={tab.id}
                         onClick={() => setActiveTab(tab.id)}
                         className={`flex items-center gap-2 px-3 py-2 text-sm font-medium border-b-2 transition-colors whitespace-nowrap ${activeTab === tab.id
-                            ? 'text-green-600 border-green-600'
-                            : tab.danger
-                              ? 'text-red-600 border-transparent hover:border-red-300'
-                              : 'text-gray-500 border-transparent hover:border-gray-300 hover:text-gray-700'
+                          ? 'text-green-600 border-green-600'
+                          : tab.danger
+                            ? 'text-red-600 border-transparent hover:border-red-300'
+                            : 'text-gray-500 border-transparent hover:border-gray-300 hover:text-gray-700'
                           }`}
                       >
                         <Icon className="w-4 h-4" />
@@ -531,6 +558,115 @@ export default function AdminSettings() {
                           )}
                         </tbody>
                       </table>
+                    </div>
+                  </div>
+                )}
+
+                {/* Search / Elasticsearch Tab */}
+                {activeTab === 'search' && (
+                  <div className="space-y-6">
+                    <div>
+                      <h2 className="text-lg font-semibold text-gray-900">Search / Elasticsearch</h2>
+                      <p className="text-sm text-gray-500 mt-1">
+                        Manage your Elasticsearch search index for products and content.
+                      </p>
+                    </div>
+
+                    {/* Status Card */}
+                    <div className="bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 rounded-xl p-6">
+                      <div className="flex items-center gap-3 mb-4">
+                        <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
+                          <Database className="w-6 h-6 text-blue-600" />
+                        </div>
+                        <div>
+                          <h3 className="font-semibold text-gray-900">Elasticsearch Status</h3>
+                          <p className="text-sm text-gray-500">
+                            {lastReindexCount !== null
+                              ? `Last indexed: ${lastReindexCount} products`
+                              : 'Manage your search index'}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Actions */}
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                      {/* Initialize Index */}
+                      <div className="bg-white border border-gray-200 rounded-xl p-6">
+                        <div className="flex items-center gap-3 mb-4">
+                          <div className="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center">
+                            <Database className="w-5 h-5 text-green-600" />
+                          </div>
+                          <div>
+                            <h3 className="font-semibold text-gray-900">Initialize Index</h3>
+                            <p className="text-xs text-gray-500">Create the search index schema</p>
+                          </div>
+                        </div>
+                        <p className="text-sm text-gray-600 mb-4">
+                          Initialize the Elasticsearch index with the correct mappings. Run this once when setting up search for the first time.
+                        </p>
+                        <button
+                          onClick={handleInitSearchIndex}
+                          disabled={isInitializingIndex}
+                          className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors font-medium"
+                        >
+                          {isInitializingIndex ? (
+                            <>
+                              <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                              Initializing...
+                            </>
+                          ) : (
+                            <>
+                              <Database className="w-5 h-5" />
+                              Initialize Search Index
+                            </>
+                          )}
+                        </button>
+                      </div>
+
+                      {/* Reindex Products */}
+                      <div className="bg-white border border-gray-200 rounded-xl p-6">
+                        <div className="flex items-center gap-3 mb-4">
+                          <div className="w-10 h-10 bg-orange-100 rounded-lg flex items-center justify-center">
+                            <RefreshCw className="w-5 h-5 text-orange-600" />
+                          </div>
+                          <div>
+                            <h3 className="font-semibold text-gray-900">Reindex All Data</h3>
+                            <p className="text-xs text-gray-500">Update products, content & events</p>
+                          </div>
+                        </div>
+                        <p className="text-sm text-gray-600 mb-4">
+                          Reindex all data (products, content, events) in the database. Run this after making bulk changes or if search results seem outdated.
+                        </p>
+                        <button
+                          onClick={handleReindexProducts}
+                          disabled={isReindexing}
+                          className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-orange-600 text-white rounded-lg hover:bg-orange-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors font-medium"
+                        >
+                          {isReindexing ? (
+                            <>
+                              <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                              Reindexing...
+                            </>
+                          ) : (
+                            <>
+                              <RefreshCw className="w-5 h-5" />
+                              Reindex All Products
+                            </>
+                          )}
+                        </button>
+                      </div>
+                    </div>
+
+                    {/* Info Box */}
+                    <div className="bg-amber-50 border border-amber-200 rounded-xl p-4">
+                      <h4 className="font-medium text-amber-800 mb-2">📌 Important Notes</h4>
+                      <ul className="text-sm text-amber-700 space-y-1 list-disc list-inside">
+                        <li>Ensure Elasticsearch is running before using these actions.</li>
+                        <li>Initialize the index only once unless you need to reset the schema.</li>
+                        <li>Reindexing may take time depending on the number of products.</li>
+                        <li>Products are automatically indexed when created or updated.</li>
+                      </ul>
                     </div>
                   </div>
                 )}
@@ -791,24 +927,12 @@ export default function AdminSettings() {
                               <div key={blockedUser.id} className="flex items-center justify-between p-2 bg-gray-50 rounded">
                                 <span className="text-sm text-gray-700">@{blockedUser.username}</span>
                                 <button
-                                  onClick={async () => {
-                                    setLoading(true);
-                                    try {
-                                      const response = await biovisionApi.unblockUser(blockedUser.id);
-                                      if (response.success) {
-                                        const refreshRes = await biovisionApi.getSystemSettings();
-                                        if (refreshRes.success) {
-                                          setSettings(refreshRes.data);
-                                        }
-                                        successToast('User Unblocked', `${blockedUser.username} has been unblocked.`);
-                                      } else {
-                                        errorToast('Action Failed', response.message || 'Failed to unblock user.');
-                                      }
-                                    } catch (error) {
-                                      errorToast('Action Failed', 'An error occurred while unblocking the user.');
-                                    } finally {
-                                      setLoading(false);
-                                    }
+                                  onClick={() => {
+                                    setSettings((prev: any) => ({
+                                      ...prev,
+                                      blockedUsers: prev.blockedUsers.filter((u: BlockedUser) => u.id !== blockedUser.id)
+                                    }));
+                                    successToast('User Unblocked', `${blockedUser.username} has been unblocked.`);
                                   }}
                                   className="text-xs text-red-600 hover:text-red-800 transition-colors"
                                 >

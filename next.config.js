@@ -22,10 +22,20 @@ const nextConfig = {
   },
 
   async rewrites() {
+    let apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://35.176.76.88:5000';
+    // Remove trailing slash
+    if (apiUrl.endsWith('/')) {
+      apiUrl = apiUrl.slice(0, -1);
+    }
+    // Ensure it ends with /api
+    if (!apiUrl.endsWith('/api')) {
+      apiUrl += '/api';
+    }
+
     return [
       {
         source: '/api/:path*',
-        destination: `${process.env.NEXT_PUBLIC_API_URL || 'http://35.176.76.88:5000'}/:path*`
+        destination: `${apiUrl}/:path*`
       }
     ];
   },
