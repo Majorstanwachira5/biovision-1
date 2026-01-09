@@ -110,6 +110,11 @@ export const API_CONFIG = {
     // Analytics
     ANALYTICS_TRAFFIC: "/analytics/traffic",
     ANALYTICS_TOP_PAGES: "/analytics/top-pages",
+
+    // Search / Elasticsearch
+    SEARCH: "/search",
+    SEARCH_INIT: "/search/init",
+    SEARCH_REINDEX: "/search/reindex",
   },
 } as const;
 
@@ -1488,6 +1493,23 @@ export const biovisionApi = {
   async getAnalyticsTopPages(startDate: string = '30daysAgo', endDate: string = 'today') {
     const queryParams = new URLSearchParams({ startDate, endDate });
     return apiRequest<any[]>(`${API_CONFIG.ENDPOINTS.ANALYTICS_TOP_PAGES}?${queryParams.toString()}`);
+  },
+
+  // Search / Elasticsearch
+  async search(query: string) {
+    return apiRequest<any[]>(`${API_CONFIG.ENDPOINTS.SEARCH}?q=${encodeURIComponent(query)}`);
+  },
+
+  async initSearchIndex() {
+    return apiRequest<{ message: string }>(`${API_CONFIG.ENDPOINTS.SEARCH_INIT}`, {
+      method: "POST",
+    });
+  },
+
+  async reindexProducts() {
+    return apiRequest<{ message: string; count: number }>(`${API_CONFIG.ENDPOINTS.SEARCH_REINDEX}`, {
+      method: "POST",
+    });
   },
 };
 
