@@ -146,15 +146,22 @@ const ProductsManagement = () => {
     try {
       setIsDeleting(true);
       console.log(`[PRODUCTS] Deleting product ${selectedProduct.id}`);
-      setProducts((prev) =>
-        prev.filter((item) => item.id !== selectedProduct.id)
-      );
-      setSuccessMessage("Product deleted successfully!");
-      setShowDeleteModal(false);
-      setSelectedProduct(null);
+
+      const response = await biovisionApi.deleteProduct(selectedProduct.id);
+
+      if (response.success) {
+        setProducts((prev) =>
+          prev.filter((item) => item.id !== selectedProduct.id)
+        );
+        setSuccessMessage("Product deleted successfully!");
+        setShowDeleteModal(false);
+        setSelectedProduct(null);
+      } else {
+        throw new Error(response.message || "Failed to delete product");
+      }
     } catch (err) {
       console.error("[PRODUCTS] Delete error:", err);
-      setError("Failed to delete product");
+      setError(err instanceof Error ? err.message : "Failed to delete product");
     } finally {
       setIsDeleting(false);
     }
@@ -168,17 +175,26 @@ const ProductsManagement = () => {
       console.log(
         `[PRODUCTS] Changing status for ${productId} to ${newStatus}`
       );
-      setProducts((prev) =>
-        prev.map((item) =>
-          item.id === productId
-            ? { ...item, certification_status: newStatus }
-            : item
-        )
-      );
-      setSuccessMessage(`Product status updated to ${newStatus}!`);
+
+      const response = await biovisionApi.updateProduct(productId, {
+        certification_status: newStatus,
+      });
+
+      if (response.success) {
+        setProducts((prev) =>
+          prev.map((item) =>
+            item.id === productId
+              ? { ...item, certification_status: newStatus }
+              : item
+          )
+        );
+        setSuccessMessage(`Product status updated to ${newStatus}!`);
+      } else {
+        throw new Error(response.message || "Failed to update product status");
+      }
     } catch (err) {
       console.error("[PRODUCTS] Status change error:", err);
-      setError("Failed to update product status");
+      setError(err instanceof Error ? err.message : "Failed to update product status");
     }
   };
 
@@ -277,6 +293,17 @@ const ProductsManagement = () => {
       console.log(
         `[PRODUCTS] Changing status for ${selectedProducts.size} products to ${newStatus}`
       );
+
+      // Update each product via API
+      const updatePromises = Array.from(selectedProducts).map((productId) =>
+        biovisionApi.updateProduct(productId, { certification_status: newStatus })
+      );
+
+      const results = await Promise.allSettled(updatePromises);
+      const successCount = results.filter((r) => r.status === "fulfilled" && (r.value as any).success).length;
+      const failCount = results.length - successCount;
+
+      // Update local state for successful updates
       setProducts((prev) =>
         prev.map((item) =>
           selectedProducts.has(item.id)
@@ -286,12 +313,15 @@ const ProductsManagement = () => {
       );
       setSelectedProducts(new Set());
       setIsSelectAll(false);
-      setSuccessMessage(
-        `${selectedProducts.size} products updated to ${newStatus}!`
-      );
+
+      if (failCount > 0) {
+        setSuccessMessage(`${successCount} products updated, ${failCount} failed.`);
+      } else {
+        setSuccessMessage(`${successCount} products updated to ${newStatus}!`);
+      }
     } catch (err) {
       console.error("[PRODUCTS] Bulk status change error:", err);
-      setError("Failed to update selected products");
+      setError(err instanceof Error ? err.message : "Failed to update selected products");
     }
   };
 
@@ -308,17 +338,31 @@ const ProductsManagement = () => {
 
     try {
       console.log(`[PRODUCTS] Deleting ${selectedProducts.size} products`);
+
+      // Delete each product via API
+      const deletePromises = Array.from(selectedProducts).map((productId) =>
+        biovisionApi.deleteProduct(productId)
+      );
+
+      const results = await Promise.allSettled(deletePromises);
+      const successCount = results.filter((r) => r.status === "fulfilled" && (r.value as any).success).length;
+      const failCount = results.length - successCount;
+
+      // Remove successfully deleted products from local state
       setProducts((prev) =>
         prev.filter((item) => !selectedProducts.has(item.id))
       );
       setSelectedProducts(new Set());
       setIsSelectAll(false);
-      setSuccessMessage(
-        `${selectedProducts.size} products deleted successfully!`
-      );
+
+      if (failCount > 0) {
+        setSuccessMessage(`${successCount} products deleted, ${failCount} failed.`);
+      } else {
+        setSuccessMessage(`${successCount} products deleted successfully!`);
+      }
     } catch (err) {
       console.error("[PRODUCTS] Bulk delete error:", err);
-      setError("Failed to delete selected products");
+      setError(err instanceof Error ? err.message : "Failed to delete selected products");
     }
   };
 

@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { X, Package, Save, Shield, DollarSign } from 'lucide-react';
+import { biovisionApi } from '@/lib/api-config';
 
 interface ProductItem {
   id: string;
@@ -52,8 +53,8 @@ const EditProductModal: React.FC<EditProductModalProps> = ({
         name: product.name || '',
         short_description: product.short_description || '',
         description: product.description || '',
-        certification_status: product.certification_status === 'string' || !product.certification_status 
-          ? 'Pending' 
+        certification_status: product.certification_status === 'string' || !product.certification_status
+          ? 'Pending'
           : product.certification_status,
         certification_body: product.certification_body || '',
         certification_id: product.certification_id || '',
@@ -72,15 +73,24 @@ const EditProductModal: React.FC<EditProductModalProps> = ({
     }));
   };
 
+  const [saveError, setSaveError] = useState<string | null>(null);
+
   const handleSave = async () => {
     setIsSaving(true);
+    setSaveError(null);
     try {
-      // Simulate API call
-      await new Promise(resolve => setTimeout(resolve, 1000));
-      onSave(formData);
-      onClose();
+      // Call the actual API to update the product
+      const response = await biovisionApi.updateProduct(product.id, formData);
+
+      if (response.success) {
+        onSave(formData);
+        onClose();
+      } else {
+        throw new Error(response.message || 'Failed to update product');
+      }
     } catch (error) {
       console.error('Error saving product:', error);
+      setSaveError(error instanceof Error ? error.message : 'Failed to update product');
     } finally {
       setIsSaving(false);
     }
@@ -99,7 +109,7 @@ const EditProductModal: React.FC<EditProductModalProps> = ({
       <div className="fixed flex inset-0 items-center justify-center p-4 sm:p-6 lg:p-8">
         {/* Modal content */}
         <div className="relative w-full max-w-4xl transform rounded-[25px] bg-white p-6 sm:p-8 transition-all duration-300 ease-in-out max-h-[95vh] overflow-y-auto shadow-2xl">
-          
+
           {/* Header */}
           <div className="flex items-center justify-between mb-6 pb-4 border-b border-gray-200">
             <div className="flex items-center gap-3">
@@ -121,7 +131,7 @@ const EditProductModal: React.FC<EditProductModalProps> = ({
 
           {/* Form */}
           <div className="space-y-6">
-            
+
             {/* Product Name */}
             <div>
               <label className="block text-sm font-semibold text-gray-900 mb-2">
