@@ -1,7 +1,7 @@
 # ===========================
 # Stage 1: Builder
 # ===========================
-FROM node:18-alpine AS builder
+FROM node:25-alpine AS builder
 
 # Build arguments for Next.js public env vars
 ARG NEXT_PUBLIC_API_URL=http://35.176.76.88:5000
@@ -31,7 +31,7 @@ RUN npm run build
 # ===========================
 # Stage 2: Production Runner
 # ===========================
-FROM node:18-alpine AS runner
+FROM node:25-alpine AS runner
 
 WORKDIR /app
 
